@@ -547,3 +547,51 @@ Fontes:
 - https://github.com/ROCKNIX/distribution/blob/next/packages/security/libgpg-error/package.mk
 - https://github.com/GNOME/libsoup/blob/3.8.2/meson.build
 - https://github.com/GNOME/glib-networking/blob/2.90.1/meson.build
+
+## Manifesto de fontes e checksums verificados para o bloco de rede — 15/12/2026
+
+Foram conferidos os arquivos de checksum publicados pelos projetos ou o digest SHA-256 do asset oficial do release. Estes valores ficam fixados para as futuras receitas, sujeitos a nova validação no download do host de build.
+
+| Fonte | Versão | Arquivo | SHA-256 | Origem do checksum |
+|---|---:|---|---|---|
+| libtasn1 | 4.21.0 | `libtasn1-4.21.0.tar.gz` | `1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87` | SHA-256 oficial publicado em Base64 no anúncio GNU, convertido para hexadecimal. |
+| libpsl | 0.23.3 | `libpsl-0.23.3.tar.gz` | `93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be` | Digest SHA-256 do asset do release oficial GitHub, tag 0.23.3 assinada/verificada. |
+| glib-networking | 2.90.1 | `glib-networking-2.90.1.tar.xz` | `ea95636590098355a05e3027579dba1a9a950b05e456b2488ea03d82e4b6c18a` | Arquivo oficial GNOME `.sha256sum`. |
+| libsoup | 3.8.2 | `libsoup-3.8.2.tar.xz` | `9e15633566bf262f052a7cd5b873538df83477b966ac5c7ca9705b2d0bad9570` | Arquivo oficial GNOME `.sha256sum`. |
+
+### Observações de integridade e segurança
+
+- libsoup 3.8.2 é a versão marcada como `LATEST-IS-3.8.2` no diretório oficial GNOME 3.8, com publicação em 13/12/2026.
+- glib-networking 2.90.1 é marcada como versão atual do diretório GNOME 2.90, publicada em 23/10/2026. O NEWS oficial registra correções de segurança no backend GnuTLS, incluindo crescimento de memória durante handshake TLS; por isso não regredir para versões anteriores sem justificativa.
+- libpsl 0.23.3 tem asset tarball oficial e assinatura separada; receita deve usar o arquivo do release, não um tarball GitHub gerado automaticamente.
+- libtasn1 4.21.0 foi anunciado pelo GNU em 08/01/2026. A receita deve usar o tarball oficial e, se o host tiver GPG, verificar a assinatura detached além do checksum.
+- O checksum confirma integridade do arquivo baixado em relação ao valor publicado; não prova segurança absoluta, compatibilidade ARM64 nem sucesso do build.
+
+### Manifesto de download para as futuras receitas
+
+```text
+libtasn1:
+https://ftp.gnu.org/gnu/libtasn1/libtasn1-4.21.0.tar.gz
+sha256 1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87
+
+libpsl:
+https://github.com/rockdaboot/libpsl/releases/download/0.23.3/libpsl-0.23.3.tar.gz
+sha256 93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be
+
+glib-networking:
+https://download.gnome.org/sources/glib-networking/2.90/glib-networking-2.90.1.tar.xz
+sha256 ea95636590098355a05e3027579dba1a9a950b05e456b2488ea03d82e4b6c18a
+
+libsoup:
+https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.2.tar.xz
+sha256 9e15633566bf262f052a7cd5b873538df83477b966ac5c7ca9705b2d0bad9570
+```
+
+Fontes:
+- https://ftp.gnu.org/gnu/libtasn1/
+- https://www.openwall.com/lists/oss-security/2026/01/08/5
+- https://github.com/rockdaboot/libpsl/releases/tag/0.23.3
+- https://download.gnome.org/sources/glib-networking/2.90/glib-networking-2.90.1.sha256sum
+- https://download.gnome.org/sources/glib-networking/2.90/glib-networking-2.90.1.news
+- https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.2.sha256sum
+- https://download.gnome.org/sources/libsoup/3.8/
