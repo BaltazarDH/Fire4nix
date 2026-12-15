@@ -20,11 +20,11 @@ unpack() {
 
 make_target() {
   make -C "${PKG_BUILD}" \
-    CC="${CC}" \
+    CC="${CC:-cc}" \
     PKG_CONFIG="${PKG_CONFIG:-pkg-config}" \
-    CPPFLAGS="${CPPFLAGS}" \
-    CFLAGS="${CFLAGS}" \
-    LDFLAGS="${LDFLAGS}"
+    CPPFLAGS="${CPPFLAGS:-}" \
+    CFLAGS="${CFLAGS:-}" \
+    LDFLAGS="${LDFLAGS:-}"
 }
 
 makeinstall_target() {
