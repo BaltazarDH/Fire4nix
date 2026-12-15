@@ -1,10 +1,10 @@
 # Fire4Nix — receitas experimentais ROCKNIX
 
-## Estado mais recente — 2026-12-15 17:56 UTC
+## Estado auditado — 2026-12-15 18:10 UTC
 
-A auditoria atual encontrou 1,7 GiB livres no volume de 32 GiB e nenhum container ROCKNIX ativo. A imagem Docker local inicia um shell, mas isoladamente não dispõe das ferramentas de build/cross-compilador configurados. O compilador AArch64 no checkout ROCKNIX existe, porém o sysroot está incompleto (99 itens ausentes) e não há stamps das dependências WPE. Portanto, **não iniciar build** nesta máquina.
+A auditoria encontrou 1,7 GiB livres no volume de 32 GiB e nenhum container ROCKNIX ativo. A imagem Docker local inicia um shell, mas precisa do checkout montado e das ferramentas/ambiente ROCKNIX para construir. O compilador AArch64 GCC 16.2.0 existe, porém o sysroot está incompleto (99 itens ausentes) e os únicos stamps target observados são `toolchain`, `glibc` e `libxcrypt`. O `install_pkg` contém só `glibc-2.44` e `libxcrypt-4.5.2`, sem WPE/launcher. Portanto, **não iniciar build** nesta máquina.
 
-O workflow de GitHub Actions também não forneceu runner: sete execuções automáticas terminaram sem jobs/logs, e o dispatch manual do pacote `wpewebkit` retornou HTTP 403 para o token de integração. Nenhum WPE foi compilado e nenhum artefato foi produzido. Os testes estáticos locais passaram, mas não comprovam compilação AArch64. Ver [COLLAB_NOTES.md](../../COLLAB_NOTES.md) para os detalhes da auditoria.
+As 13 alterações não rastreadas no checkout ROCKNIX foram comparadas com o overlay Fire4Nix e são idênticas. O checkout local está em `197692608a91c4c474266384ce7f198554867858`; `origin/next` está em `0ecdf311d929cd4ec16941c97835e1a8ecf38583`, dois commits à frente apenas por alteração no recipe `mame-lr`. O workflow anterior terminou sem jobs/logs; dispatch manual retornou HTTP 403. Nenhum WPE foi compilado e nenhum artefato foi publicado. Ver [STATUS_COMPLETO.md](../../docs/STATUS_COMPLETO.md), [BUILD_REPRODUCIBLE.md](../../docs/BUILD_REPRODUCIBLE.md) e [RELATORIO_SYNCHRONIZACAO.md](../../docs/RELATORIO_SYNCHRONIZACAO.md).
 
 Este diretório contém **rascunhos de receitas package.mk** para integrar o WPE WebKit 2.54.5 ao build system ROCKNIX (RK3326/AArch64).
 
@@ -98,7 +98,7 @@ O sistema de build resolve `PKG_DEPENDS_TARGET` recursivamente; as receitas exis
 
 O stamp agregado da toolchain e o compilador GCC AArch64 existem, mas não há stamps target das dependências WPE listadas abaixo. O sysroot atual é `/workspaces/rocknix-distribution/build.ROCKNIX-RK3326.aarch64/toolchain/aarch64-rocknix-linux-gnu/sysroot`; contém somente a base da toolchain, não o grafo WPE.
 
-Todos os comandos são **para execução manual posterior**, no container já aberto, a partir de `/workspaces/rocknix-distribution`. Pare após qualquer gate falhar:
+Todos os comandos são **para execução manual posterior** em um Linux/Docker preparado conforme [BUILD_REPRODUCIBLE.md](../../docs/BUILD_REPRODUCIBLE.md). Pare após qualquer gate falhar:
 
 1. **libtasn1** — depende da toolchain/Autotools host já construída.
 
@@ -186,16 +186,9 @@ Não copiar bibliotecas Mali/EGL/GLES/GBM/Wayland/DRM genéricas para o bundle. 
 
 ### Estado observado do toolchain
 
-Em 2026-12-15, o container `ecstatic_ptolemy` permanece ativo e não há compilação de pacotes em execução. O stamp agregado `toolchain/build_target` e o compilador GCC 16.2.0 AArch64 estão presentes. O sysroot contém glibc, mas ainda não contém metadados de GLib/FreeType nem headers EGL/GBM/libdrm; portanto, não está pronto para compilar WPE. OpenSSL 3.6.3 está instalado apenas como ferramenta host. Esta inspeção e os testes locais não são validação de execução no R36H.
+O snapshot da manhã de 2026-12-15 registrou GCC 16.2.0 e o stamp agregado da toolchain, mas o container aberto naquela hora não está disponível na auditoria mais recente. O sysroot não tem metadata de GLib/FreeType nem headers EGL/GBM/libdrm necessários ao WPE. Consulte o estado atual no início deste README e em [STATUS_COMPLETO.md](../../docs/STATUS_COMPLETO.md).
 
-Para continuar manualmente no container existente (não executado nesta revisão):
-
-```sh
-cd /workspaces/rocknix-distribution
-PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
-```
-
-O build direcionado resolve as dependências do launcher e deve reutilizar stamps válidos. Não usar `make clean`, não iniciar build de imagem e não instalar no dispositivo até validar o bundle e a lista de dependências ELF.
+Para build manual em um Linux/Docker com espaço suficiente, use os pins e o comando reproduzível em [BUILD_REPRODUCIBLE.md](../../docs/BUILD_REPRODUCIBLE.md); não presuma que o container ainda existe. Não usar `make clean`, não iniciar build de imagem e não instalar no dispositivo.
 
 ### Integridade dos pacotes
 
@@ -203,19 +196,8 @@ Os checksums dos tarballs libtasn1 4.21.0 e libpsl 0.23.3 foram conferidos contr
 
 ## GitHub Actions — compilação cruzada direcionada
 
-O workflow `.github/workflows/rocknix-wpe-build.yml` foi adicionado à branch `feature/ssh-deploy-rocknix`.
+O workflow `.github/workflows/rocknix-wpe-build.yml` executa apenas `scripts/build <package>` para RK3326/AArch64, não a imagem completa. Usa o ROCKNIX auditado `197692608a91c4c474266384ce7f198554867858` e a imagem builder pinada por digest. `workflow_dispatch` permite escolher um dos seis alvos Fire4Nix e um ref ROCKNIX; pushes de recipes/scripts do overlay usam `fire4nix-launcher`.
 
-- Em push que altera `packaging/rocknix/**`, o workflow clona a branch `next` do ROCKNIX, registra o commit exato, aplica o overlay e verifica os scripts.
-- Usa a imagem de build oficial `ghcr.io/rocknix/rocknix-build:latest`; não constrói a imagem completa do ROCKNIX.
-- O alvo padrão é `fire4nix-launcher`, cuja árvore de dependências inclui WPE WebKit e as receitas experimentais.
-- A compilação só começa se o runner tiver pelo menos 35 GiB livres após limpeza de ferramentas pré-instaladas. Esse limite é uma proteção operacional, não uma garantia de que o build caberá.
-- O tempo máximo do job é de seis horas. O resultado de instalação dos pacotes, a revisão ROCKNIX usada e o log são publicados como artefato por sete dias.
-- Também é possível iniciar manualmente o workflow na aba **Actions** e escolher um pacote individual.
+O runner deve ter 35 GiB livres depois de checkout e pull do builder. O workflow executa testes estáticos, aplica o overlay sem sobrescrita, passa ao container somente PROJECT/DEVICE/ARCH/BUILD_DIR/BUILD_PACKAGE, registra os commits e versão do cross-compiler, valida ELF AArch64 do stage escolhido e exige WPE libraries/processes nos alvos WPE/launcher. Logs e metadata são preservados; o tarball de stages só é produzido após a validação.
 
-O primeiro run deve ser tratado como experimento. Runner padrão pode não ter armazenamento, RAM ou tempo suficientes para compilar todo o grafo WPE. Falhas por limite do runner não demonstram incompatibilidade do código com RK3326. Nenhum artefato deve ser instalado no R36H antes da auditoria ELF, dependências, sandbox e TLS.
-
-A documentação ROCKNIX recomenda 200 GB livres para uma compilação completa de dispositivo; este workflow tenta somente um pacote e suas dependências, não uma imagem de sistema. A disponibilidade de espaço do runner é medida antes de iniciar o build.
-
-### Resultado da primeira tentativa do workflow
-
-A execução inicial do GitHub Actions (run `49483733067`) terminou em falha e a API retornou zero jobs. Assim, não há evidência de que um runner tenha iniciado; clone, overlay, pull do container e build não foram executados. Os endpoints consultados não expuseram a causa detalhada. Tratar como falha anterior ao job, não como erro do WPE ou incompatibilidade RK3326. Não foi gerado artefato e não houve compilação. Investigar validação/acionamento do workflow antes de repetir a execução.
+O `install_pkg` da máquina auditada contém apenas `glibc-2.44` e `libxcrypt-4.5.2`; não há artefato WPE publicado. As execuções automáticas anteriores (incluindo run `49609927031`) encerraram sem jobs/logs, e o dispatch manual retornou HTTP 403 para o token disponível. A causa de não agendamento continua desconhecida. Não tratar a falha de agendamento como erro de build ou como evidência de incompatibilidade WPE. Veja [RELATORIO_SYNCHRONIZACAO.md](../../docs/RELATORIO_SYNCHRONIZACAO.md) para o estado do run da sincronização.

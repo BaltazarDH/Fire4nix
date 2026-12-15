@@ -71,6 +71,8 @@ Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere
 
 Veja `docs/ARCHITECTURE.md`, `docs/ROCKNIX-COMPATIBILITY.md`, `docs/WPE-ARM64-RESEARCH.md`, `docs/INPUT-CONTROLLER-AUDIT.md`, `docs/STATUS-2026-12-14.md` e `docs/STATUS-2026-12-15.md`.
 
+Para continuar o trabalho de WPE sem depender do Codespace, consulte [`docs/STATUS_COMPLETO.md`](docs/STATUS_COMPLETO.md), [`docs/BUILD_REPRODUCIBLE.md`](docs/BUILD_REPRODUCIBLE.md), [`docs/DEPENDENCIES_ROCKNIX.md`](docs/DEPENDENCIES_ROCKNIX.md) e [`docs/RELATORIO_SYNCHRONIZACAO.md`](docs/RELATORIO_SYNCHRONIZACAO.md).
+
 A auditoria estática confirmou a sintaxe principal do perfil gptokeyb contra o código upstream consultado. A sensibilidade do analógico não foi alterada: depende de teste físico no R36S/R36H.
 
 O repositório é uma base nova e seletiva, não uma migração integral do repositório histórico Baltdh/Fire4nix.

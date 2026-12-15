@@ -1,5 +1,17 @@
 # Fire4Nix collaboration notes
 
+## Sincronização e continuidade — auditoria iniciada em 2026-12-15 18:10 UTC
+
+- Fire4Nix estava limpo e igual a `origin/feature/ssh-deploy-rocknix` no commit-base `986c535`; essa auditoria confirmou zero commits de divergência antes das alterações desta tarefa.
+- ROCKNIX é `https://github.com/ROCKNIX/distribution.git`. O checkout local `next` está em `197692608a91c4c474266384ce7f198554867858`; `origin/next` avançou para `0ecdf311d929cd4ec16941c97835e1a8ecf38583` (dois commits). A única diferença de arquivo é o checksum de `mame-lr`; não afeta WPE.
+- Não há alterações rastreadas locais do ROCKNIX. Os 13 arquivos não rastreados são os seis recipes, três fontes do launcher e quatro overrides do overlay; os 13 foram comparados com `packaging/rocknix/` e todos deram `MATCH`. Não foram removidos nem commitados no ROCKNIX.
+- Toolchain local: GCC 16.2.0 `aarch64-rocknix-linux-gnu`; sysroot `build.ROCKNIX-RK3326.aarch64/toolchain/aarch64-rocknix-linux-gnu/sysroot`; stamps target apenas `toolchain`, `glibc`, `libxcrypt`.
+- O stage de pacotes local tem somente `glibc-2.44` e `libxcrypt-4.5.2`; os ELF amostrados são AArch64. Não existe stage WPE/launcher, tarball WPE em `sources`, nem artefato GitHub WPE.
+- Volume: 32 GiB, 1,7 GiB livres. Não executar build neste volume nem remover toolchain/sysroot. Docker não tem container ativo; imagem local é digest `sha256:c51ef6d26d4620534043ccccec76a8008bededcbb20998dfba239ed1b0dfce01`.
+- O workflow anterior `49609927031` terminou em falha com zero jobs e sem logs. Dispatch manual do workflow retornou HTTP 403 para o token de integração. A causa de agendamento não foi exposta; isso não é falha de compilação.
+- A partir deste snapshot, `docs/STATUS_COMPLETO.md`, `docs/BUILD_REPRODUCIBLE.md`, `docs/DEPENDENCIES_ROCKNIX.md` e `docs/RELATORIO_SYNCHRONIZACAO.md` são os documentos de continuidade. O relatório registra commits e arquivos publicados.
+- Próxima ação técnica: runner autorizado com pelo menos 35 GiB livres; selecionar `fire4nix-launcher` e o pin ROCKNIX acima no workflow; exigir `AARCH64_ARTIFACT_VALIDATION=PASS` e auditar o artifact antes de qualquer teste de dispositivo.
+
 ## Estado da auditoria — 2026-12-15 17:56 UTC
 
 - Fire4Nix está em `feature/ssh-deploy-rocknix`, limpo e sincronizado com `origin` no commit `af53d7c`.
@@ -57,7 +69,7 @@
 
 ## Manual incremental continuation
 
-The ordered commands, prerequisite gates, artifact checks, and AArch64 verification are in `packaging/rocknix/README.md`. Run only after expanding available storage to at least the existing 35 GiB CI gate. The first package command, inside the existing container, is:
+The ordered commands, prerequisite gates, artifact checks, and AArch64 verification are in `packaging/rocknix/README.md` and `docs/BUILD_REPRODUCIBLE.md`. Run only on a Linux/Docker runner with at least the 35 GiB gate. No existing container is available in the current environment.
 
 ```sh
 cd /workspaces/rocknix-distribution
