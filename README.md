@@ -69,7 +69,7 @@ Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere
 
 `sh tests/test_launcher.sh` executa smoke tests com Flatpak e gptokeyb simulados. Isso não comprova renderização, GPU, uinput ou funcionamento físico do controle.
 
-Veja `docs/ARCHITECTURE.md`, `docs/ROCKNIX-COMPATIBILITY.md`, `docs/WPE-ARM64-RESEARCH.md`, `docs/INPUT-CONTROLLER-AUDIT.md` e `docs/STATUS-2026-12-14.md`.
+Veja `docs/ARCHITECTURE.md`, `docs/ROCKNIX-COMPATIBILITY.md`, `docs/WPE-ARM64-RESEARCH.md`, `docs/INPUT-CONTROLLER-AUDIT.md`, `docs/STATUS-2026-12-14.md` e `docs/STATUS-2026-12-15.md`.
 
 A auditoria estática confirmou a sintaxe principal do perfil gptokeyb contra o código upstream consultado. A sensibilidade do analógico não foi alterada: depende de teste físico no R36S/R36H.
 
