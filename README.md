@@ -204,6 +204,34 @@ Conclusões:
 - `/tmp` é tmpfs com `rw,nosuid,nodev`; não é persistente e não deve ser usado para armazenar o motor instalado.
 - Estratégia de implantação: manter aplicação, binários portáteis, perfis e cache persistente sob `/storage/Fire4Nix` (ou diretório dedicado ali), sem gravar em `/usr` ou na raiz SquashFS. Não alterar opções de montagem.
 
+### Ferramentas locais para inspeção de binários (2026-12-15)
+
+Comando executado no R36H:
+
+```sh
+command -v tar gzip xz zstd patchelf readelf
+```
+
+Saída:
+
+```text
+/usr/bin/tar
+/usr/bin/gzip
+/usr/bin/xz
+/usr/bin/patchelf
+/usr/bin/readelf
+```
+
+Conclusões:
+
+- Disponíveis: `tar`, `gzip`, `xz`, `patchelf` e `readelf`.
+- `zstd` não foi encontrado no PATH pelo comando acima. Isso não impede trabalhar com arquivos TAR, GZIP ou XZ; apenas não devemos presumir suporte local a arquivos Zstandard.
+- `readelf` permite inspecionar arquitetura, cabeçalhos ELF e dependências declaradas de binários ARM64.
+- `patchelf` está disponível para diagnóstico/ajustes de intérprete e caminhos de bibliotecas, mas não devemos alterar binários de terceiros antes de identificar incompatibilidades concretas.
+- `tar`, `gzip` e `xz` permitem extrair formatos comuns diretamente no armazenamento persistente. Fazer extrações de teste em diretório isolado sob `/storage`, nunca em `/usr` ou na raiz SquashFS.
+
+Próxima etapa: identificar a arquitetura e as dependências dinâmicas do ambiente e validar a compatibilidade de um pacote portátil ARM64. Ainda não foi instalado nem executado qualquer motor de navegador.
+
 ### Instalação Fire4Nix no equipamento
 
 - Instalação online concluída com `ONLINE_INSTALL_OK=1` em `/storage/Fire4Nix`.
