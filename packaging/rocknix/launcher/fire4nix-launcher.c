@@ -32,7 +32,7 @@ on_view_closed(WPEView *view, gpointer user_data)
     g_main_loop_quit(loop);
 }
 
-static void
+static gboolean
 on_load_failed(WebKitWebView *view,
                WebKitLoadEvent load_event,
                const gchar *failing_uri,
@@ -45,6 +45,7 @@ on_load_failed(WebKitWebView *view,
     g_printerr("Fire4Nix: failed to load %s: %s\n",
                failing_uri ? failing_uri : "(unknown URI)",
                error ? error->message : "unknown error");
+    return FALSE;
 }
 
 static gchar *
