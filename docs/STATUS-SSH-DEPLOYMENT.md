@@ -56,7 +56,7 @@ sh scripts/fire4nix-check.sh
 - Instala em `~/Fire4Nix`, preserva backup timestampado e tenta rollback se a instalação falhar.
 - Adicionado `docs/ONLINE-INSTALL-ROCKNIX.md` com comando de download, diagnóstico, abertura manual e reversão.
 - README agora documenta o método online.
-- O script aceita uma referência explícita (branch, tag ou SHA). O padrão foi fixado no SHA imutável `5ddfed7b92149630b52bb1d9a6b5c3ff1d7b28de5f1304dfc649bead889bca7f`; o usuário pode informar outra referência como argumento.
+- O script aceita uma referência explícita (branch, tag ou SHA). O padrão foi fixado no SHA imutável `f549b22d5e0d2afbd6b3003e80e9b6d3dfc2d90c775183b8345e0460a3b82ffe`; o usuário pode informar outra referência como argumento.
 - O download precisa ocorrer enquanto o repositório estiver público. Depois da instalação, a cópia local não depende de acesso ao GitHub.
 - Não requer Git, Python, SSH, token, sudo nem instalação de pacotes no ROCKNIX.
 
