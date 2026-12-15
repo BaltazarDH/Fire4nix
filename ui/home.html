@@ -78,7 +78,8 @@ keyboard.addEventListener('click',e=>{const key=e.target.closest('button');if(!k
 document.addEventListener('keydown',e=>{
 if(e.key==='Escape'&&!keyboard.hidden){keyboard.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus();return;}
 if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
-if(keyboard.contains(document.activeElement)||document.activeElement===input)return;
+if(keyboard.contains(document.activeElement))return;
+if(document.activeElement===input&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
 const current=document.activeElement;
 const selector='a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';
 const candidates=Array.from(document.querySelectorAll(selector)).filter(el=>!el.closest('[hidden]')&&el.getClientRects().length>0);
