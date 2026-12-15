@@ -692,3 +692,9 @@ Fontes: https://wpewebkit.org/about/get-wpe.html ; https://wpewebkit.org/about/f
 A documentação oficial confirma que o ROCKNIX permite construir e instalar pacotes individualmente por `scripts/build <pacote>` e `scripts/install <pacote>`, com `PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64`. Portanto, não precisamos começar com uma imagem completa RK3326 nem com build mundial. A melhor rota agora é preparar um host Linux com checkout compatível do ROCKNIX, adicionar uma receita experimental WPE 2.54.5 e compilar somente o pacote e as dependências necessárias, aproveitando o toolchain/sysroot exato da distribuição. A implantação isolada em `/storage/Fire4Nix` ainda terá de ser validada; não instalar arquivos no rootfs. Detalhes e plano em `docs/WPE-ARM64-RESEARCH.md`.
 
 Fontes: https://rocknix.org/contribute/build/ ; https://rocknix.org/contribute/packages/ ; https://github.com/ROCKNIX/distribution/blob/next/Makefile.
+
+### Auditoria de dependências do WPE
+
+A inspeção preliminar do CMake upstream e das receitas ROCKNIX encontrou dependências de sistema significativas para WPE: GLib, HarfBuzz com ICU, ICU, JPEG/PNG, SQLite, zlib, WebP, libepoxy, libsoup 3, libxkbcommon e libxml2, além de TLS e componentes condicionais. ROCKNIX já mantém receitas para várias delas, mas HarfBuzz padrão está sem ICU e a busca não localizou libsoup3. A receita WebP está sob `projects/ROCKNIX`. Portanto, o WPE exigirá um grafo de dependências e bundle bem maior que um único executável. A lista ainda precisa ser comparada ao tag exato 2.54.5 antes de criar receita. Não houve build. Detalhes em `docs/WPE-ARM64-RESEARCH.md`.
+
+Fonte técnica: https://github.com/WebKit/WebKit/blob/main/Source/cmake/OptionsWPE.cmake
