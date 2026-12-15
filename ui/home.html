@@ -23,6 +23,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#071522
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{display:flex;align-items:center;gap:8px;min-height:50px;font-weight:650;font-size:13px}.ico{width:27px;height:27px;border-radius:7px;background:#314456;display:grid;place-items:center;color:var(--accent);font-weight:800;flex:0 0 auto}.tile small{display:block;font-size:10px;color:var(--muted);font-weight:450}
 #favorites{display:flex;flex-direction:column;gap:6px}.fav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 9px;border-radius:8px;background:#111a24;border:1px solid var(--line);font-size:12px}.fav a{color:var(--text);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fav button{padding:2px 7px;font-size:12px}
 .empty{color:var(--muted);font-size:12px;padding:7px 0}
+.storage-status{color:var(--muted);font-size:11px;min-height:14px;margin:4px 0 8px}.storage-status.error{color:#ffb4a9}.storage-status.ok{color:var(--accent2)}
 .keyboard{margin:8px 0 12px;padding:8px;background:#111a24;border:1px solid var(--line);border-radius:9px}
 .keyboard[hidden]{display:none}.keyrow{display:flex;gap:4px;margin:4px 0}.key{flex:1;min-width:0;padding:8px 2px;font-size:12px;font-weight:650;border-radius:6px}.key.wide{flex:1.8}.key.action{background:#30485d;color:#dff4ff}.key:focus{background:var(--accent);color:#071522}
 footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;border-top:1px solid var(--line);padding:7px 2px 0}
@@ -57,6 +58,7 @@ footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);fo
 <section>
 <h2>Favoritos</h2>
 <div id="favorites"><div class="empty">Nenhum favorito salvo ainda.</div></div>
+<div id="favoriteStatus" class="storage-status" role="status" aria-live="polite"></div>
 <h2 style="margin-top:17px">Controles do portátil</h2>
 <div class="empty">Direcional: navegar · A: selecionar · B: voltar · X: próximo foco · Analógico esquerdo: ponteiro · R3: clicar</div>
 </section>
@@ -122,11 +124,13 @@ if(best){e.preventDefault();best.focus();}
 });
 input.addEventListener('click',()=>{cursor=input.selectionStart||0;});
 input.addEventListener('keyup',()=>{cursor=input.selectionStart||0;});
-function read(){try{const data=JSON.parse(localStorage.getItem('fire4nix.favorites')||'[]');if(!Array.isArray(data))return[];return data.filter(item=>item&&typeof item.url==='string'&&/^https?:\/\//i.test(item.url));}catch(_){return[]}}
-function write(items){try{localStorage.setItem('fire4nix.favorites',JSON.stringify(items));}catch(_){}}
-function render(){const items=read();list.textContent='';if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='Nenhum favorito salvo ainda.';list.appendChild(e);return;}items.forEach((item,i)=>{const row=document.createElement('div');row.className='fav';const a=document.createElement('a');a.href=item.url;a.textContent=item.title||item.url;const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Remover favorito');b.addEventListener('click',()=>{const next=read();next.splice(i,1);write(next);render();});row.append(a,b);list.appendChild(row);});}
-document.getElementById('saveFavorite').addEventListener('click',()=>{const url=resolveAddress(input.value);if(!/^https?:\/\//i.test(url)){input.focus();return;}const items=read();if(!items.some(x=>x.url===url)){let title=url;try{title=new URL(url).hostname;}catch(_){}items.push({url,title});write(items);}render();});
+function read(){try{const data=JSON.parse(localStorage.getItem('fire4nix.favorites')||'[]');if(!Array.isArray(data))return[];return data.filter(item=>item&&typeof item.url==='string'&&/^https?:\/\//i.test(item.url));}catch(_){return null}}
+function write(items){try{localStorage.setItem('fire4nix.favorites',JSON.stringify(items));return true;}catch(_){return false}}
+function storageMessage(message,type){const status=document.getElementById('favoriteStatus');status.textContent=message;status.className='storage-status'+(type?' '+type:'');}
+function render(){const items=read();list.textContent='';if(items===null){const e=document.createElement('div');e.className='empty';e.textContent='Não foi possível ler os favoritos neste motor.';list.appendChild(e);storageMessage('O armazenamento local está bloqueado ou indisponível. Os favoritos não podem ser garantidos.','error');return;}if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='Nenhum favorito salvo ainda.';list.appendChild(e);return;}items.forEach((item,i)=>{const row=document.createElement('div');row.className='fav';const a=document.createElement('a');a.href=item.url;a.textContent=item.title||item.url;const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Remover favorito');b.addEventListener('click',()=>{const next=read();if(!next||!write(next.filter((_,index)=>index!==i))){storageMessage('Não foi possível remover o favorito.','error');return;}storageMessage('Favorito removido.','ok');render();});row.append(a,b);list.appendChild(row);});}
+document.getElementById('saveFavorite').addEventListener('click',()=>{const url=resolveAddress(input.value);if(!/^https?:\/\//i.test(url)){storageMessage('Digite um endereço HTTP ou HTTPS válido antes de salvar.','error');input.focus();return;}const items=read();if(items===null){storageMessage('Armazenamento local indisponível; favorito não salvo.','error');return;}if(items.some(x=>x.url===url)){storageMessage('Este endereço já está nos favoritos.','ok');return;}let title=url;try{title=new URL(url).hostname;}catch(_){}items.push({url,title});if(!write(items)){storageMessage('Falha ao gravar. O motor bloqueou o armazenamento local.','error');return;}storageMessage('Favorito salvo neste navegador.','ok');render();});
 render();
+})();render();
 })();
 </script>
 </body>
