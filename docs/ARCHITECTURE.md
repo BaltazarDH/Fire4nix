@@ -11,7 +11,7 @@ Fire4Nix será um shell pequeno. O motor de renderização será uma dependênci
 - `scripts/fire4nix-launch.sh`: seleção explícita ou automática do motor e abertura da URL.
 - `scripts/fire4nix-session.sh`: ciclo de vida do auxiliar de controle e do processo do navegador.
 - `input/fire4nix.gptk`: perfil de mapeamento lógico SDL para gptokeyb/ROCKNIX.
-- `ui/`: interface local 640x480; teclado virtual permanece na próxima fase.
+- `ui/`: interface local 640x480, campo de endereço, favoritos e teclado virtual navegável pelo controle.
 - `tests/`: testes host-side com executáveis simulados.
 
 ## Ordem de seleção
@@ -29,7 +29,9 @@ O launcher não deve assumir que Flatpak existe nem tentar instalar pacotes auto
 
 ## Controle do portátil
 
-O perfil gptokeyb foi recuperado do repositório histórico e usa nomes lógicos SDL, não números físicos de botões. O wrapper de sessão:
+O perfil gptokeyb foi recuperado do repositório histórico e usa nomes lógicos SDL, não números físicos de botões. O teclado virtual da página inicial permite inserir letras, números e pontuação sem teclado físico. O foco das teclas pode ser movido por Tab ou pelas setas do controle; Enter/A seleciona a tecla. O caret do campo de endereço é mantido pela interface.
+
+O wrapper de sessão:
 
 - inicia o auxiliar somente para abertura interativa;
 - permite desativação por `FIRE4NIX_GAMEPAD=0`;
