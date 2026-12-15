@@ -803,3 +803,15 @@ O Makefile agora consulta `wpe-webkit-2.0` e `gio-unix-2.0`; este segundo módul
 ### Correção do fluxo de criação do display
 
 O launcher foi simplificado para seguir o fluxo de seleção automática documentado do WPEPlatform: define `WPE_PLATFORM=wayland` e cria `WebKitWebView` sem passar a propriedade `display`. O WPEPlatform instancia/conecta o backend Wayland padrão. Depois o launcher obtém o `WPEView`, define o título e solicita fullscreen via `WPEToplevel`. Isso substitui uma versão intermediária da documentação que mencionava `wpe_display_get_default()` e a propriedade `display`; esses passos não estão mais no código atual.
+
+## Auditoria final de checksums e licença das receitas
+
+Os checksums usados nos dois pacotes novos foram conferidos contra fontes independentes:
+- libtasn1 4.21.0: o anúncio oficial GNU publica SHA-256 Base64 `HYpESiI8xUZCQHdzRuEl3lHY5qvwuLrHQqyEYJFn3Ic=`; o valor hexadecimal usado no `package.mk` é `1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87`. O `configure` dessa versão confirma `--disable-doc`, `--disable-static` e `--enable-shared`.
+- libpsl 0.23.3: SHA-256 do tarball de release `93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be`, confirmado pelo índice de fonte e patch Buildroot. A licença foi corrigida para incluir MIT e BSD-3-Clause devido ao código Chromium incluído.
+
+Fontes:
+- https://www.openwall.com/lists/oss-security/2026/01/08/5
+- https://fossies.org/linux/misc/libtasn1-4.21.0.tar.gz/index_t.html
+- https://fossies.org/linux/privat/libpsl-0.23.3.tar.gz/index_t.html
+- https://lists.buildroot.org/pipermail/buildroot/2026-August/807706.html
