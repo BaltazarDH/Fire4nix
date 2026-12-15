@@ -232,6 +232,30 @@ Conclusões:
 
 Próxima etapa: identificar a arquitetura e as dependências dinâmicas do ambiente e validar a compatibilidade de um pacote portátil ARM64. Ainda não foi instalado nem executado qualquer motor de navegador.
 
+### Ferramentas ELF e inspeção de executáveis (2026-12-15)
+
+Comando executado:
+
+```sh
+command -v ldd file objdump
+```
+
+Saída:
+
+```text
+/usr/bin/ldd
+/usr/bin/file
+```
+
+Conclusões:
+
+- Disponíveis: `ldd` e `file`.
+- `objdump` não foi encontrado no PATH.
+- Em conjunto com `readelf` (confirmado no diagnóstico anterior), já temos ferramentas suficientes para identificar o formato/arquitetura de um executável e examinar seu cabeçalho ELF, carregador dinâmico e dependências.
+- `ldd` deve ser usado apenas em executáveis confiáveis do próprio ROCKNIX ou em binários cuja origem foi verificada; para pacotes externos, começar por `file` e `readelf`, sem executar o binário.
+
+Próxima etapa: inspecionar o executável local `glmark2-es2-wayland` para registrar arquitetura, tipo ELF e dependências do ambiente gráfico. Isso servirá como referência de compatibilidade para avaliar o motor do navegador.
+
 ### Instalação Fire4Nix no equipamento
 
 - Instalação online concluída com `ONLINE_INSTALL_OK=1` em `/storage/Fire4Nix`.
