@@ -75,6 +75,61 @@ A auditoria estática confirmou a sintaxe principal do perfil gptokeyb contra o 
 
 O repositório é uma base nova e seletiva, não uma migração integral do repositório histórico Baltdh/Fire4nix.
 
+## Registro de diagnóstico físico — ROCKNIX R36H (2026-12-15)
+
+Este registro separa observações feitas no console do que ainda precisa ser testado. O equipamento está acessível pelo TerminalHUB com privilégios root.
+
+### Plataforma e sessão gráfica confirmadas
+
+- Kernel: Linux 7.1.2; arquitetura: aarch64; glibc 2.44.
+- Device tree: `gameconsole,r35s`, `gameconsole,r36s`, `rockchip,rk3326` (RK3326).
+- Sessão: Sway 1.11 sobre Wayland; `WAYLAND_DISPLAY=wayland-1`; socket disponível em `/var/run/0-runtime-dir/wayland-1`.
+- Saída física: `DSI-1`, 640×480 a 59.936 Hz; modos adicionais reportados: 75.033 Hz e 50.022 Hz.
+- DRM: `/dev/dri/card0`, driver `rockchip-drm`; módulo `mali_kbase` carregado.
+- O diagnóstico foi executado como UID 0. Isso deve ser considerado ao avaliar o sandbox do futuro navegador.
+
+### GPU e Vulkan confirmados
+
+- GPU identificada por `vulkaninfo`: Mali-G31 integrada, vendor ID `0x13b5`, device ID `0x70930000`.
+- Driver Vulkan: ARM proprietário, `g29p1-12eac0`; API reportada pela GPU: Vulkan 1.3.303.
+- A enumeração Vulkan identifica a GPU, mas ainda não comprova apresentação de frames numa janela Wayland nem aceleração do navegador.
+- O loader Vulkan emite avisos de JSON inválido para `/usr/share/vulkan/icd.d/panfrost_icd.aarch64.json` e `panfrost_icd.armv8-a.lib32.json`. Não editar/remover esses arquivos sem investigação específica.
+- Também aparece aviso de ausência de `/sys/module/bifrost_kbase/parameters/large_page_conf`; não foi demonstrado que seja fatal.
+
+### EGL, GLES e bibliotecas
+
+- Presentes em `/usr/lib`: `libEGL.so.1`, `libEGL_mesa.so.0`, `libGLESv1_CM.so.1`, `libGLESv2.so.2`, `libmali.so.1`, `libmali-hook.so.1`, `libgbm.so.1` e bibliotecas Wayland.
+- `ldd /usr/lib/libEGL.so.1` resolve `libmali-hook.so.1` e `libmali.so.1`, além de `libdrm.so.2`. É evidência de ligação da EGL principal às bibliotecas ARM, mas não prova que um contexto EGL Wayland seja criado com sucesso.
+- `ldd /usr/lib/libEGL_mesa.so.0` resolve Gallium (`libgallium-26.2.4.so`), GBM, X11/XCB e Wayland; também lista `libmali-hook.so.1` e `libmali.so.1`. A presença dessas dependências não identifica, por si só, o renderer ativo.
+- O único manifesto encontrado em `/usr/share/glvnd/egl_vendor.d/` foi `50_mesa.json`, cujo `library_path` é `libEGL_mesa.so.0`. Não concluir apenas desse manifesto qual biblioteca é carregada por cada aplicação.
+- Ainda não foi obtido `EGL_VENDOR`, `GL_RENDERER`, `GL_VERSION` nem resultado de criação de contexto EGL/GLES sob Wayland.
+
+### Ferramentas e motores encontrados
+
+- Disponíveis: `/usr/bin/vulkaninfo`, `/usr/bin/glxinfo`, `/usr/bin/wlr-randr`, `/usr/bin/swaymsg`, `/usr/bin/modetest`, `/usr/bin/glmark2-es2-wayland`, `curl`, `wget`, `gptokeyb` e `pgrep`.
+- Não encontrados no PATH: `eglinfo`, `es2_info`, `kmscube`, `wayland-info`, `weston-info`, `gcc`, `cog`, `wpe-launcher`, `wpewebkit-mini-browser`, Chromium, Firefox e Flatpak.
+- `glmark2-es2-wayland` está instalado e é o próximo candidato a teste de renderização OpenGL ES no compositor Wayland. **Ainda não foi executado**; não há FPS, renderer ou resultado de aceleração confirmado.
+- Perfil de controle `input/fire4nix.gptk` presente e auxiliar disponível; processo gptokeyb não estava ativo durante o diagnóstico.
+
+### Instalação Fire4Nix no equipamento
+
+- Instalação online concluída com `ONLINE_INSTALL_OK=1` em `/storage/Fire4Nix`.
+- Referência instalada: `f549b22d5e0d2afbd6b3003e80e9b6d3dfc2d90c775183b8345e0460a3b82ffe`.
+- Backup preservado: `/storage/Fire4Nix.backup.20261215003243`.
+- O instalador não instalou pacotes e não iniciou o navegador. Não é necessário repetir a instalação para continuar os testes.
+- Aviso de locale `LC_ALL=C.UTF-8` ausente aparece no shell; não impediu os diagnósticos nem a instalação. Não alterar o locale do sistema por enquanto.
+
+### Próximo procedimento de diagnóstico
+
+Executar o benchmark Wayland já presente, sem alterar o sistema:
+
+```sh
+glmark2-es2-wayland
+```
+
+Registrar a saída completa, especialmente renderer, versão OpenGL ES, erros EGL/Wayland e resultado/FPS. Se abrir uma janela, observar se ela aparece no display e encerra normalmente com `Esc` ou `Ctrl+C` pelo terminal.
+
+Não instalar navegador nem trocar bibliotecas/manifestos EGL antes desse resultado. O próximo objetivo é comprovar criação de contexto e renderização OpenGL ES no Wayland; só depois comparar WPE/Cog e Chromium para este hardware de 1 GB de RAM.
 
 ## Implantação por SSH no ROCKNIX
 
@@ -85,7 +140,6 @@ sh deploy/fire4nix-deploy-ssh.sh usuario@IP_DO_ROCKNIX
 ```
 
 O script empacota o commit atual, envia por SCP, valida os scripts no destino e instala em `~/Fire4Nix`. Se já houver uma instalação, ela é preservada em uma pasta de backup. Não usa sudo, não instala pacotes e não inicia o navegador. Consulte [docs/SSH-DEPLOYMENT.md](docs/SSH-DEPLOYMENT.md) para requisitos, diagnóstico e reversão.
-
 
 ## Download direto pela internet no ROCKNIX
 
