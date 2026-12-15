@@ -24,7 +24,7 @@ Auditoria do código-fonte upstream ROCKNIX/distribution, branch next, consultad
 
 ## Release RK3326/R36S consultada
 
-A página oficial de releases lista a imagem ROCKNIX-RK3326.aarch64-20261201-a.img.gz para R36S/R36H e dispositivos RK3326 relacionados. A variante -b é destinada a outros modelos/clones. Confirmar a variante exata do hardware antes de instalar.
+A release mais recente consultada é a tag 20261202 (publicada em 02/12/2026). Ela contém a imagem ROCKNIX-RK3326.aarch64-20261201-a.img.gz para R36S/R36H e dispositivos RK3326 relacionados. A variante -b é destinada a outros modelos/clones. Confirmar a variante exata do hardware antes de instalar.
 
 Fonte: https://github.com/ROCKNIX/distribution/releases
 
