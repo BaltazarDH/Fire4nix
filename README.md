@@ -640,3 +640,12 @@ Pesquisa na documentação oficial do projeto WPE WebKit:
 - O sufixo `0.26.0` é consistente com a série Wayland 1.26.0; tratar como identificação provável da versão da biblioteca cliente, não como confirmação via metadados de pacote (`pkg-config` não está disponível).
 - `/usr/include/wayland*` não retornou cabeçalhos. A listagem não encontrou headers Wayland no caminho padrão, o que pode impedir compilação nativa direta nesse sistema sem um SDK/sysroot de desenvolvimento.
 - O runtime Wayland continua confirmado pelo `glmark2-es2-wayland` já executado. A versão do protocolo negociada com o compositor não foi medida.
+
+## Inventário Wayland/EGL/GLES — R36H (15/12/2026)
+
+- `/usr/lib/libwayland-client.so.0.26.0`, `libwayland-cursor.so.0.26.0`, `libwayland-server.so.0.26.0` e `libwayland-egl.so.1.26.0` estão presentes. A série 0.26.0 identifica as bibliotecas como Wayland 1.26.0.
+- Links de desenvolvimento (`libwayland-client.so` etc.) existem, mas a busca por `/usr/include/wayland*` não encontrou cabeçalhos. `pkg-config` também não está disponível. Runtime instalado não equivale a SDK de compilação completo.
+- EGL presente: `libEGL.so.1.1.0` (~130,7 KiB) e `libEGL_mesa.so.0.0.0` (~389,1 KiB). A presença simultânea não determina, por si só, qual implementação será carregada por um aplicativo; o benchmark anterior confirmou renderer ARM Mali-G31 em GLES.
+- GLES presente: `libGLESv1_CM.so.1.2.0` e `libGLESv2.so.2.1.0` (ambas ~130,7 KiB). Os sufixos são versões de ABI/SONAME do arquivo, não a versão da especificação OpenGL ES. O benchmark `glmark2-es2-wayland` já confirmou OpenGL ES 3.2 funcional no caminho testado.
+- `/usr/lib` contém bibliotecas Wayland cliente, cursor, servidor e EGL, além de EGL/GLES. Não foram instalados nem substituídos componentes do sistema.
+- Próxima investigação: identificar diretórios de metadados pkg-config e possíveis arquivos `.pc`/headers disponíveis fora de `/usr/include`, sem instalar pacotes ou alterar a raiz SquashFS.
