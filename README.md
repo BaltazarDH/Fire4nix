@@ -143,6 +143,29 @@ Interpretação e limites:
 - **Ainda não confirmado:** aceleração de um motor WebKit/Chromium, composição de páginas, decodificação de vídeo, consumo de RAM, estabilidade em uso prolongado ou compatibilidade de APIs Web modernas.
 
 Próxima etapa: selecionar e validar o motor de navegador compatível com a RAM disponível, mantendo o compositor Wayland e o driver atual. Não alterar bibliotecas EGL, manifestos Vulkan nem driver Mali com base apenas neste aviso.
+### Memória RAM do ROCKNIX R36H — diagnóstico físico (2026-12-15)
+
+Comando executado: `free -h`.
+
+```text
+               total        used        free      shared  buff/cache   available
+Mem:           981Mi       428Mi       151Mi        11Mi       486Mi       553Mi
+Swap:             0B          0B          0B
+```
+
+Interpretação:
+
+- RAM total reportada: 981 MiB.
+- Em uso no instante da coleta: 428 MiB.
+- Livre imediatamente: 151 MiB.
+- Buffers/cache: 486 MiB.
+- Disponível estimado pelo kernel: 553 MiB.
+- Swap configurado/ativo reportado: 0 B.
+- Para dimensionar o navegador, usar `available` como referência inicial, não `free`; ainda assim, não assumir que os 553 MiB podem ser consumidos integralmente, pois o compositor Sway, serviços do ROCKNIX e o próprio sistema precisam permanecer operacionais.
+- A ausência de swap aumenta o risco de encerramento por falta de memória (OOM) se o motor ou as páginas consumirem RAM excessiva.
+
+Decisão provisória: priorizar a investigação de WPE WebKit/Cog como candidato leve e medir seu consumo real antes de adotá-lo. Chromium permanece candidato de maior risco de memória neste equipamento, mas nenhuma comparação prática foi feita ainda. Não instalar motor nem criar swap sem avaliar primeiro suporte, espaço de armazenamento e comportamento do ROCKNIX.
+
 ### Instalação Fire4Nix no equipamento
 
 - Instalação online concluída com `ONLINE_INSTALL_OK=1` em `/storage/Fire4Nix`.
