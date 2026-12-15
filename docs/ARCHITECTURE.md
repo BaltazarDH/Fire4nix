@@ -27,9 +27,15 @@ Fire4Nix será um shell pequeno. O motor de renderização será uma dependênci
 
 O launcher não deve assumir que Flatpak existe nem tentar instalar pacotes automaticamente. O modo `--list` mostra candidatos e `--check` faz validação sem iniciar janela.
 
+## Acesso ao arquivo inicial e modo tela cheia
+
+O HTML inicial é local. Quando Chromium, Brave ou Firefox rodam dentro do Flatpak, o sandbox precisa ler o diretório do Fire4Nix; o launcher concede somente `--filesystem=<APP_DIR>:ro` para esse diretório. Não concede acesso geral ao host nem desativa o sandbox.
+
+O modo quiosque é padrão para Chromium, Brave e Firefox (`FIRE4NIX_KIOSK=1`). Pode ser desativado para depuração com `FIRE4NIX_KIOSK=0`. O launcher não força flags específicas em Cog/WPE porque as opções variam entre versões e builds.
+
 ## Controle do portátil
 
-O perfil gptokeyb foi recuperado do repositório histórico e usa nomes lógicos SDL, não números físicos de botões. O teclado virtual da página inicial permite inserir letras, números e pontuação sem teclado físico. O foco das teclas pode ser movido por Tab ou pelas setas do controle; Enter/A seleciona a tecla. O caret do campo de endereço é mantido pela interface.
+O perfil gptokeyb foi recuperado do repositório histórico e usa nomes lógicos SDL, não números físicos de botões. O teclado virtual da página inicial permite inserir letras, números e pontuação sem teclado físico. O foco pode ser movido por Tab ou pelas setas do controle; Enter/A seleciona a tecla. Escape/B fecha o teclado virtual.
 
 O wrapper de sessão:
 
@@ -40,6 +46,10 @@ O wrapper de sessão:
 - encerra apenas o PID que a própria sessão iniciou.
 
 O teste host-side simula o auxiliar e verifica start/stop. Isso não prova que o firmware exponha o gptokeyb, que o perfil corresponda à revisão do controle, ou que uinput entregue eventos ao compositor.
+
+## Pesquisa e endereços
+
+A página inicial diferencia endereços com domínio/IP de termos de pesquisa simples. Termos simples são enviados ao DuckDuckGo; endereços sem esquema recebem HTTPS. Esquemas diferentes de HTTP, HTTPS e file são recusados pela interface.
 
 ## Por que não incorporar o motor
 
