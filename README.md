@@ -556,3 +556,19 @@ Comando executado: `ldconfig -p | grep -Ei 'webkit|javascriptcore|wpe|gtk-3|gtk-
 **Interpretação:** GTK 3 está instalado e registrado no linker. Pode ser útil para componentes de interface, mas não é um mecanismo de renderização HTML. A ausência dessas entradas no cache não prova, isoladamente, que não existam arquivos não registrados ou instalados em outros caminhos. Até aqui não há evidência de WebKit/WPE pronto para uso no ROCKNIX.
 
 **Diretriz:** antes de escolher WPE/Cog ou WebKitGTK, inventariar dependências relacionadas (por exemplo libsoup, GDK, Cairo e Pango) e avaliar o caminho de distribuição ARM64 compatível com a base ROCKNIX. Não instalar nem substituir bibliotecas do sistema nesta fase.
+
+### Dependências gráficas e HTTP — cache do linker (2026-12-15)
+
+Comando: `ldconfig -p | grep -Ei 'libsoup|libgdk-3|libcairo|libpango|libjavascript|libwpe'`.
+
+**Entradas observadas em AArch64:**
+- GTK/GDK: `libgdk-3.so.0` e `libgdk-3.so`.
+- Cairo: `libcairo.so.2`, `libcairo.so`, `libcairo-gobject.so.2`, `libcairo-script-interpreter.so.2`.
+- Pango: `libpango-1.0.so.0`, `libpangoft2-1.0.so.0`, `libpangocairo-1.0.so.0`.
+- Também há variantes 32-bit de algumas bibliotecas Pango/Cairo em `/usr/lib32`.
+
+**Não apareceram no cache para os padrões pesquisados:** libsoup, JavaScriptCore e WPE.
+
+**Interpretação:** a base gráfica GTK 3/GDK/Cairo/Pango está disponível para uma UI nativa. Não foi encontrada entrada de libsoup no cache; isso não prova ausência do arquivo no disco nem substitui inspeção direta. Essas bibliotecas de UI e desenho não fornecem por si só HTML/CSS/JavaScript; o mecanismo web continua sendo uma dependência separada e não identificada.
+
+**Próximo passo:** procurar diretamente os arquivos de libsoup e os componentes associados em `/usr/lib`, sem instalar ou modificar o sistema.
