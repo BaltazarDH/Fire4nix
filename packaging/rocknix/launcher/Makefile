@@ -2,6 +2,7 @@ CC ?= cc
 PKG_CONFIG ?= pkg-config
 TARGET := fire4nix-launcher
 SOURCE := fire4nix-launcher.c
+BINDIR ?= /usr/bin
 MODULES := wpe-webkit-2.0 gio-unix-2.0
 
 WPE_CFLAGS := $(shell $(PKG_CONFIG) --cflags $(MODULES))
@@ -15,7 +16,7 @@ $(TARGET): $(SOURCE)
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WPE_CFLAGS) $(LDFLAGS) -o $@ $< $(WPE_LIBS)
 
 install: $(TARGET)
-	install -D -m 0755 $(TARGET) $(DESTDIR)/usr/bin/$(TARGET)
+	install -D -m 0755 $(TARGET) $(DESTDIR)$(BINDIR)/$(TARGET)
 
 clean:
 	rm -f $(TARGET)

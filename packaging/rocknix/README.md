@@ -20,6 +20,7 @@ Os diretórios podem ser criados se ainda não existirem. O resolvedor ROCKNIX i
 ## Dependências já existentes que as receitas reutilizam
 
 - `glib` 2.89.3
+- `freetype` 2.14.3 (receita em `packages/print/freetype`; requisito direto do WPE)
 - `gnutls` 3.8.13
 - `icu` 78.3 (receita em `packages/addons/addon-depends/icu`)
 - `nghttp2` 1.70.0
@@ -36,8 +37,9 @@ A existência da receita não comprova que headers, bibliotecas e metadados este
 2. `libpsl` (usa ICU target; validar ICU no sysroot)
 3. `glib-networking` (usa GLib + GnuTLS)
 4. `libsoup` (usa GLib + nghttp2 + SQLite + libpsl + zlib + glib-networking)
-5. `wpewebkit` (WPE WebKit 2.54.5, Wayland + GPU process + sandbox)
-6. `fire4nix-launcher` (launcher mínimo WPEPlatform)
+5. `freetype` (dependência obrigatória do WPE WebKit 2.54.5)
+6. `wpewebkit` (WPE WebKit 2.54.5, Wayland + GPU process + sandbox)
+7. `fire4nix-launcher` (launcher mínimo WPEPlatform)
 
 ROCKNIX constrói dependências automaticamente ao executar `scripts/build <package>`. Não iniciar build de imagem completa.
 
@@ -103,16 +105,28 @@ O overlay inclui também `packages/web/fire4nix-launcher/package.mk` e copia `la
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
 ```
 
-O binário é instalado dentro do pacote em `/usr/bin/fire4nix-launcher`. Este primeiro launcher serve apenas para validar WPEPlatform/Wayland e carregar uma URL; não é ainda a interface completa do navegador.
+Este primeiro launcher serve apenas para validar WPEPlatform/Wayland e carregar uma URL; não é ainda a interface completa do navegador.
 
-O launcher também instala `/usr/bin/fire4nix-browser`, wrapper relocável que espera o bundle em `/storage/Fire4Nix`. O deploy final deverá colocar:
-- launcher em `/storage/Fire4Nix/bin/fire4nix-launcher`;
+O pacote instala o executável do launcher em `/storage/Fire4Nix/bin/fire4nix-launcher` e o wrapper de entrada em `/usr/bin/fire4nix-browser`. O deploy final deverá colocar:
 - subprocessos `WPEWebProcess`, `WPENetworkProcess`, `WPEGPUProcess` em `/storage/Fire4Nix/libexec/`;
 - módulo TLS GIO em `/storage/Fire4Nix/lib/gio/modules/`;
 - bibliotecas não fornecidas pelo firmware em `/storage/Fire4Nix/lib/`;
-- wrapper em `/storage/Fire4Nix/bin/fire4nix-browser`.
+- Bubblewrap e `xdg-dbus-proxy` nos caminhos absolutos configurados pelo WPE.
 
-Não copiar bibliotecas Mali/EGL/GLES/GBM/Wayland/DRM genéricas para o bundle. O wrapper define `WEBKIT_EXEC_PATH`, `GIO_EXTRA_MODULES`, `LD_LIBRARY_PATH` e diretórios XDG persistentes.
+Não copiar bibliotecas Mali/EGL/GLES/GBM/Wayland/DRM genéricas para o bundle. O wrapper define `GIO_EXTRA_MODULES`, `LD_LIBRARY_PATH` e diretórios XDG persistentes. `WEBKIT_EXEC_PATH` não escolhe os subprocessos no perfil de produção `DEVELOPER_MODE=OFF`; esse caminho é compilado via `LIBEXEC_INSTALL_DIR=/storage/Fire4Nix/libexec`. O wrapper sozinho não empacota nem seleciona um backend TLS. A montagem do bundle e a validação de HTTPS continuam pendentes.
+
+### Estado observado do toolchain
+
+Em 2026-12-15, o container `ecstatic_ptolemy` permanece ativo e não há compilação de pacotes em execução. O stamp agregado `toolchain/build_target` e o compilador GCC 16.2.0 AArch64 estão presentes. O sysroot contém glibc, mas ainda não contém metadados de GLib/FreeType nem headers EGL/GBM/libdrm; portanto, não está pronto para compilar WPE. OpenSSL 3.6.3 está instalado apenas como ferramenta host. Esta inspeção e os testes locais não são validação de execução no R36H.
+
+Para continuar manualmente no container existente (não executado nesta revisão):
+
+```sh
+cd /workspaces/rocknix-distribution
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
+```
+
+O build direcionado resolve as dependências do launcher e deve reutilizar stamps válidos. Não usar `make clean`, não iniciar build de imagem e não instalar no dispositivo até validar o bundle e a lista de dependências ELF.
 
 ### Integridade dos pacotes
 

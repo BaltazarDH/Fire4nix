@@ -11,7 +11,7 @@ PKG_LICENSE="BSD-2-Clause"
 PKG_SITE="https://wpewebkit.org/"
 PKG_URL="https://wpewebkit.org/releases/wpewebkit-${PKG_VERSION}.tar.xz"
 PKG_DEPENDS_TARGET="toolchain cmake:host ninja:host Python3:host bison:host flex:host \
-                    glib harfbuzz-icu icu libjpeg-turbo libepoxy libsoup libxkbcommon \
+                    glib freetype harfbuzz-icu icu libjpeg-turbo libepoxy libsoup libxkbcommon \
                     libxml2 libpng sqlite libwebp zlib libgcrypt libtasn1 \
                     libdrm mesa libmali wayland wayland-protocols atk at-spi2-atk \
                     libxslt lcms2 libseccomp bubblewrap xdg-dbus-proxy"
@@ -36,6 +36,7 @@ PKG_CMAKE_OPTS_TARGET="-DPORT=WPE \
                        -DENABLE_BUBBLEWRAP_SANDBOX=ON \
                        -DBWRAP_EXECUTABLE=/storage/Fire4Nix/bin/bwrap \
                        -DDBUS_PROXY_EXECUTABLE=/storage/Fire4Nix/bin/xdg-dbus-proxy \
+                       -DLIBEXEC_INSTALL_DIR=/storage/Fire4Nix/libexec \
                        -DUSE_ATK=ON \
                        -DENABLE_XSLT=ON \
                        -DUSE_LCMS=ON \

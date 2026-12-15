@@ -28,7 +28,7 @@ make_target() {
 }
 
 makeinstall_target() {
-  make -C "${PKG_BUILD}" install DESTDIR="${INSTALL}"
+  make -C "${PKG_BUILD}" install DESTDIR="${INSTALL}" BINDIR=/storage/Fire4Nix/bin
   mkdir -p "${INSTALL}/usr/bin"
   install -m 0755 "${PKG_BUILD}/fire4nix-browser.sh" "${INSTALL}/usr/bin/fire4nix-browser"
 }

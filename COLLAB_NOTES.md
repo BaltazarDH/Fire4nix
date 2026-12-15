@@ -1,0 +1,49 @@
+# Fire4Nix collaboration notes
+
+## Snapshot — 2026-12-15 10:28 UTC
+
+- Fire4Nix: branch `feature/ssh-deploy-rocknix`; remote branch was fetched and had no divergence at this snapshot.
+- ROCKNIX: branch `next`; Fire4Nix overlay files remain untracked in that checkout. Do not stage them there as part of the Fire4Nix commit.
+- The `ecstatic_ptolemy` build container (`ghcr.io/rocknix/rocknix-build:latest`) is active. The observed `make docker-shell` process is the open shell, not a package build. No compiler/build process was active. Leave the container running.
+
+## Toolchain evidence
+
+- `toolchain/build_target` stamp: 2026-12-15 10:21.
+- GCC wrapper reports GCC 16.2.0 and target `aarch64-rocknix-linux-gnu`; `-print-sysroot` points to `build.ROCKNIX-RK3326.aarch64/toolchain/aarch64-rocknix-linux-gnu/sysroot`.
+- The target sysroot has glibc headers, `libc.so`, and `crt1.o`. Binutils assembler and linker are present.
+- OpenSSL 3.6.3 and `openssl/build_host` are host-side only; no target OpenSSL build was observed.
+- WPE dependencies are not ready in the sysroot: `glib-2.0.pc`, `freetype2.pc`, EGL/GBM/libdrm headers were absent during inspection.
+- Configure logs exist at:
+  - `build/gcc-16.2.0/.x86_64-linux-gnu-bootstrap/gcc/config.log`
+  - `build/gcc-16.2.0/.x86_64-linux-gnu/gcc/config.log`
+  - `build/binutils-2.47/.x86_64-linux-gnu/binutils/config.log`
+- They contain expected failed configure feature probes, but no `configure: error:` diagnostic. No aggregate package-build log was identified.
+- The aggregate toolchain stamp and usable cross-compiler indicate the base toolchain is built; this does not establish that WPE or its dependency graph is complete.
+- The read-only `check-wpe-sysroot.sh` inventory reported `PRESENCE_CHECK=INCOMPLETE` with 99 missing entries; GLib, FreeType, HarfBuzz, ICU, EGL, GBM, libdrm, WPE and GIO TLS artifacts are not in the sysroot. The inventory was extended to check the required FreeType and EGL headers/library metadata.
+
+## Changes in this recovery
+
+- Added the required `freetype` target dependency and `LIBEXEC_INSTALL_DIR=/storage/Fire4Nix/libexec` to the WPE recipe.
+- Changed the launcher Makefile to support `BINDIR`; its ROCKNIX package recipe now stages the launcher in `/storage/Fire4Nix/bin`, matching the runtime wrapper. The wrapper remains the `/usr/bin/fire4nix-browser` entry point.
+- Mirrored the WPE recipe, launcher recipe, and launcher Makefile changes in the existing untracked overlay files in `/workspaces/rocknix-distribution`; unrelated untracked overlay files were left untouched.
+- The private runtime bundle is not complete: no staged GIO TLS module, Bubblewrap, xdg-dbus-proxy, or private non-graphics runtime dependency closure has been verified. System Mali/EGL/GLES/GBM/Wayland/DRM libraries must not be copied into the private bundle.
+
+## Validation and pending work
+
+- `sh tests/test_launcher.sh`: PASS.
+- `git diff --check`, shell syntax checks, overlay-copy comparisons, and the launcher install dry-run: PASS. The dry-run target is `${DESTDIR}/storage/Fire4Nix/bin/fire4nix-launcher`.
+- The `check-wpe-sysroot.sh` result is a diagnostic inventory only; it is incomplete and confirms that a WPE build should not start yet.
+- No ROCKNIX package build, full image build, `make clean`, device installation, or R36H runtime test was run.
+- Still pending: build package dependencies; audit the resulting AArch64 ELF closure; assemble the private bundle without system graphics libraries; verify Bubblewrap and xdg-dbus-proxy paths; test GIO TLS/HTTPS, Wayland/EGL/Mali and all WPE subprocesses on an R36H.
+- The successful static checks do not establish browser functionality on the hardware.
+
+## Manual continuation command
+
+Run only when ready to start the package build, inside the already-running container:
+
+```sh
+cd /workspaces/rocknix-distribution
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
+```
+
+The package build recursively resolves dependencies and should reuse valid stamps. Do not run `make clean`, `make docker-RK3326`, or `scripts/install` as part of this targeted validation.

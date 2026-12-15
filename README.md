@@ -741,7 +741,7 @@ O código de `scripts/build` e `config/functions` confirma que ROCKNIX compila p
 
 Receitas verificadas: GLib 2.89.3, GnuTLS 3.8.13, ICU 78.3, libidn2 2.3.8, nghttp2 1.70.0, libxml2 2.15.3, SQLite 3.53.4, libgcrypt 1.12.2 e libgpg-error 1.61. Elas são candidatas de reutilização; headers, bibliotecas e arquivos .pc ainda precisam ser confirmados no sysroot ARM64. GnuTLS usa libtasn1 e libunistring embutidos, o que não atende automaticamente os detectores independentes do WPE/libpsl. libsoup 3.8.2 precisa de GLib, nghttp2, SQLite, libpsl e zlib; libxml2 é requisito explícito do WPE, mas não foi encontrado como requisito direto do Meson libsoup 3.8.2.
 
-Próximo passo: fechar e compilar receitas standalone de libtasn1, libpsl (ICU se os artefatos target forem confirmados), glib-networking (GnuTLS) e libsoup; depois WPE 2.54.5. Não foi iniciado build nem alterado o dispositivo.
+Próximo passo: fechar e compilar receitas standalone de libtasn1, libpsl (ICU se os artefatos target forem confirmados), glib-networking (GnuTLS) e libsoup; depois WPE 2.54.5. Essas receitas ainda não foram compiladas nem o dispositivo alterado. O toolchain base foi construído desde então, conforme o estado registrado abaixo.
 
 ### Checksums fixados para as receitas de rede
 
@@ -755,7 +755,7 @@ libsoup 3.8.2 é o `LATEST-IS` no GNOME em 13/12/2026. glib-networking 2.90.1 in
 
 ### Receitas experimentais e verificador de sysroot
 
-Foram adicionados ao Fire4Nix quatro rascunhos `package.mk` (libtasn1 4.21.0, libpsl 0.23.3, glib-networking 2.90.1 e libsoup 3.8.2) em `packaging/rocknix/packages/`, além de `packaging/rocknix/check-wpe-sysroot.sh` para inventariar headers, bibliotecas e metadados do sysroot. Esses arquivos ainda não foram testados pelo build system ROCKNIX; são overlays experimentais para copiar para o checkout ROCKNIX em host Linux. A opção de libsoup `tls_check=false` pula somente o teste de execução durante cross-build; TLS continua obrigatório em runtime por meio do módulo GIO GnuTLS. Nenhuma compilação ou instalação foi feita no aparelho. Detalhes em `packaging/rocknix/README.md` e `docs/WPE-ARM64-RESEARCH.md`.
+Foram adicionados ao Fire4Nix quatro rascunhos `package.mk` (libtasn1 4.21.0, libpsl 0.23.3, glib-networking 2.90.1 e libsoup 3.8.2) em `packaging/rocknix/packages/`, além de `packaging/rocknix/check-wpe-sysroot.sh` para inventariar headers, bibliotecas e metadados do sysroot. Esses arquivos ainda não foram testados pelo build system ROCKNIX; são overlays experimentais para copiar para o checkout ROCKNIX em host Linux. A opção de libsoup `tls_check=false` pula somente o teste de execução durante cross-build; TLS continua obrigatório em runtime por meio do módulo GIO GnuTLS. Nenhuma dessas receitas foi compilada e nada foi instalado no aparelho. Detalhes em `packaging/rocknix/README.md` e `docs/WPE-ARM64-RESEARCH.md`.
 
 ### WPE WebKit 2.54.5: receita inicial e sandbox
 
@@ -779,9 +779,9 @@ Foi criado `packaging/rocknix/launcher/fire4nix-launcher.c` com Makefile e recei
 
 ### Runtime relocável do WPE
 
-O WebKit WPE 2.54.5 procura subprocessos via `WEBKIT_EXEC_PATH`; a configuração Fire4Nix reserva `/storage/Fire4Nix/libexec` para `WPEWebProcess`, `WPENetworkProcess` e `WPEGPUProcess`. Foi adicionado o wrapper `packaging/rocknix/launcher/fire4nix-browser.sh`, que configura Wayland, subprocessos, módulo GIO TLS, bibliotecas e diretórios XDG persistentes em /storage. O deploy deverá copiar os subprocessos e módulo TLS para esses caminhos, sem substituir as bibliotecas Mali/EGL/GLES/GBM/Wayland do ROCKNIX.
+O código do WPE WebKit 2.54.5 só usa `WEBKIT_EXEC_PATH` para localizar subprocessos quando `DEVELOPER_MODE` está habilitado. Como a receita Fire4Nix usa `DEVELOPER_MODE=OFF`, o caminho de produção é compilado em `PKGLIBEXECDIR`; ele precisa coincidir com `LIBEXEC_INSTALL_DIR` e com o local de instalação do bundle. A configuração Fire4Nix reserva `/storage/Fire4Nix/libexec` para `WPEWebProcess`, `WPENetworkProcess` e `WPEGPUProcess`. O wrapper `packaging/rocknix/launcher/fire4nix-browser.sh` seleciona Wayland, acrescenta o caminho de módulos GIO, configura bibliotecas e diretórios XDG persistentes. Ele não comprova que o backend TLS foi empacotado nem selecionado. O deploy deverá copiar os subprocessos e módulo TLS para esses caminhos, sem substituir as bibliotecas Mali/EGL/GLES/GBM/Wayland do ROCKNIX.
 
-O launcher usa também o módulo pkg-config `gio-unix-2.0` para registrar SIGINT/SIGTERM no loop GLib. O wrapper de execução é instalado como `fire4nix-browser`; ele configura os caminhos relocáveis de subprocessos WebKit, TLS GIO, bibliotecas e diretórios persistentes.
+O launcher usa também o módulo pkg-config `gio-unix-2.0` para registrar SIGINT/SIGTERM no loop GLib. O wrapper de execução é instalado como `fire4nix-browser`; ele configura o caminho de módulos GIO, bibliotecas e diretórios persistentes. Em produção, o caminho dos subprocessos WebKit vem de `LIBEXEC_INSTALL_DIR`, não de `WEBKIT_EXEC_PATH`; TLS só estará disponível quando o módulo GnuTLS for incluído e selecionado no bundle.
 
 ### Launcher WPE atualizado
 
@@ -800,3 +800,78 @@ O runner é limpo e precisa apresentar pelo menos 35 GiB livres antes do início
 O resultado e o log serão publicados como artefato se o build terminar com sucesso. **Estado no momento deste registro:** workflow criado; execução e compilação ainda não confirmadas. Nenhum pacote foi instalado no R36H.
 
 **Resultado da primeira tentativa do Actions:** execução `49483733067` terminou com `failure`; a consulta da API retornou zero jobs. Portanto, o runner não chegou a executar o clone, o overlay, o Docker ou a compilação. A causa exata ainda não foi exposta pelos endpoints de jobs/logs disponíveis; não classificar como erro de código nem como falta de espaço. Não houve compilação nem artefato. Próxima ação: corrigir/validar o disparo do workflow antes de tentar outra execução.
+
+## Auditoria upstream WPE WebKit 2.54.5 — opções CMake e runtime
+
+As opções abaixo foram confirmadas nos arquivos CMake do tag upstream `wpewebkit-2.54.5`. O WPE WebKit usa CMake; as opções Meson das dependências não configuram o próprio WebKit.
+
+### Opções CMake confirmadas no tag wpewebkit-2.54.5
+
+```cmake
+-DPORT=WPE
+-DDEVELOPER_MODE=OFF
+-DENABLE_WPE_PLATFORM=ON
+-DENABLE_WPE_PLATFORM_WAYLAND=ON
+-DENABLE_WPE_PLATFORM_DRM=OFF
+-DENABLE_WPE_PLATFORM_HEADLESS=OFF
+-DENABLE_WPE_LEGACY_API=OFF
+-DENABLE_WPE_QT_API=OFF
+-DENABLE_GPU_PROCESS=ON
+-DUSE_GBM=ON
+-DUSE_LIBDRM=ON
+-DUSE_VULKAN=OFF
+-DENABLE_BUBBLEWRAP_SANDBOX=ON
+-DBWRAP_EXECUTABLE=/storage/Fire4Nix/bin/bwrap
+-DDBUS_PROXY_EXECUTABLE=/storage/Fire4Nix/bin/xdg-dbus-proxy
+-DLIBEXEC_INSTALL_DIR=/storage/Fire4Nix/libexec
+```
+
+`ENABLE_GPU_PROCESS` depende de GBM, e GBM depende de libdrm. `USE_EGL` não foi confirmado como opção válida do WPE WebKit 2.54.5; não adicioná-la presumindo que controla EGL. Wayland, GBM e libdrm são opções/dependências distintas. Nenhuma delas seleciona, por si só, o driver Mali: EGL/GLES e Mali são fornecidos pelo runtime ROCKNIX e precisam ser validados no aparelho.
+
+### Correção crítica sobre subprocessos
+
+No tag 2.54.5, os nomes dos processos WPE são:
+
+- `WPEWebProcess`
+- `WPENetworkProcess`
+- `WPEGPUProcess` (quando `ENABLE_GPU_PROCESS=ON`)
+
+`Source/WebKit/Shared/glib/ProcessExecutablePathGLib.cpp` consulta `WEBKIT_EXEC_PATH` somente dentro de `ENABLE_DEVELOPER_MODE`. Com `DEVELOPER_MODE=OFF`, o WebKit procura os processos no caminho `PKGLIBEXECDIR`, definido durante a compilação a partir de `LIBEXEC_INSTALL_DIR`. O CMake instala os executáveis Web, Network e GPU nesse diretório.
+
+Consequência: definir `WEBKIT_EXEC_PATH=/storage/Fire4Nix/libexec` apenas no wrapper não redireciona subprocessos em produção. `LIBEXEC_INSTALL_DIR`, o caminho compilado em `PKGLIBEXECDIR` e o destino de instalação precisam coincidir. `WEBKIT_EXEC_PATH` não deve ser documentada como mecanismo de relocação para esse perfil de produção.
+
+### Sandbox e ambiente de runtime
+
+`ENABLE_BUBBLEWRAP_SANDBOX` é habilitada por padrão no Linux e requer libseccomp. Em cross-compiling, `BWRAP_EXECUTABLE` e `DBUS_PROXY_EXECUTABLE` devem ser fornecidos como caminhos absolutos de runtime; ambos são caminhos de configuração CMake compilados no WebKit, não variáveis de ambiente. O caminho configurado deve existir no aparelho e conter o executável correspondente.
+
+`WPE_PLATFORM=wayland` seleciona a plataforma Wayland do WPEPlatform. `GIO_EXTRA_MODULES` e `GIO_USE_TLS` são variáveis do GLib/GIO, não do WebKit: podem disponibilizar e selecionar o backend TLS GIO para os processos, mas a inclusão do módulo GnuTLS e a validação de certificados ainda precisam ser comprovadas em runtime. Não desabilitar TLS nem o sandbox para contornar falhas de configuração.
+
+### Requisitos mínimos confirmados
+
+O CMake do tag exige GLib 2.70.0 com `GioUnix`, `Thread` e `Module`; HarfBuzz 2.7.4 com ICU; ICU 70.1 (`data`, `i18n`, `uc`); e FreeType 2.9.0. Wayland requer 1.20 e wayland-protocols 1.24. FreeType é obrigatório mesmo quando WOFF2 externo está desativado.
+
+Fontes upstream:
+
+- [`Source/cmake/OptionsWPE.cmake`](https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/OptionsWPE.cmake)
+- [`Source/cmake/BubblewrapSandboxChecks.cmake`](https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/BubblewrapSandboxChecks.cmake)
+- [`Source/WebKit/Shared/glib/ProcessExecutablePathGLib.cpp`](https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/WebKit/Shared/glib/ProcessExecutablePathGLib.cpp)
+- [`Source/WebKit/CMakeLists.txt`](https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/WebKit/CMakeLists.txt)
+
+Esta auditoria confirma opções e caminhos no código-fonte, não uma compilação ou execução funcional no R36H. A integração ainda precisa validar o caminho de instalação efetivo, o bundle TLS, sandbox, EGL/GBM/Mali e a navegação HTTPS no hardware.
+
+## Estado da recuperação do build ROCKNIX — 2026-12-15
+
+O container `ecstatic_ptolemy` (`ghcr.io/rocknix/rocknix-build:latest`) está ativo. O processo persistente do host é `make docker-shell`; dentro do container foram observados somente shells Bash, sem `scripts/build`, `make`, GCC, Ninja ou CMake compilando. Não o encerre.
+
+O stamp `build.ROCKNIX-RK3326.aarch64/.stamps/toolchain/build_target` existe (10:21 UTC). O wrapper `aarch64-rocknix-linux-gnu-gcc` responde como GCC 16.2.0 para `aarch64-rocknix-linux-gnu`; assembler e linker Binutils também estão disponíveis. O sysroot inclui headers e libc da glibc. OpenSSL 3.6.3 tem somente o stamp `openssl/build_host`, isto é, ferramenta host, não biblioteca target. `config.log` está disponível para GCC, GCC bootstrap e Binutils; não foi encontrado erro de configuração nesses logs nas buscas realizadas.
+
+O sysroot **ainda não está pronto para WPE**: não foram encontrados `glib-2.0.pc`, `freetype2.pc`, headers EGL/GBM/libdrm, entre outros artefatos de dependências WPE. Não há evidência de build dos pacotes Fire4Nix nem teste no R36H. As correções nesta revisão declaram FreeType e compilam o caminho de libexec, além de alinhar o stage do launcher a `/storage/Fire4Nix/bin`; elas não completam o bundle de bibliotecas, GIO TLS, Bubblewrap ou `xdg-dbus-proxy`.
+
+Para continuar manualmente, dentro do container já aberto, a partir do checkout ROCKNIX:
+
+```sh
+cd /workspaces/rocknix-distribution
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
+```
+
+Esse comando constrói o launcher e resolve recursivamente WPE e suas dependências; **não foi executado nesta revisão**. Os stamps existentes devem permitir reaproveitar componentes concluídos sem `make clean`. Não execute `make docker-RK3326` nem instale pacotes no dispositivo antes de revisar o bundle. Os testes de shell e validações estáticas não demonstram funcionamento no R36H; isso requer testes reais de Wayland/EGL/Mali, sandbox, TLS/HTTPS e processos WPE no aparelho.
