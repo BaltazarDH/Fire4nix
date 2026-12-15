@@ -12,6 +12,8 @@ Copiar cada arquivo para o caminho correspondente:
 - `packages/network/libpsl/package.mk`
 - `packages/network/glib-networking/package.mk`
 - `packages/web/libsoup/package.mk`
+- `packages/web/wpewebkit/package.mk`
+- `packages/web/fire4nix-launcher/package.mk`
 
 Os diretórios podem ser criados se ainda não existirem. O resolvedor ROCKNIX indexa a árvore `packages/` e permite construir dependências por `PKG_DEPENDS_TARGET`.
 
@@ -34,7 +36,8 @@ A existência da receita não comprova que headers, bibliotecas e metadados este
 2. `libpsl` (usa ICU target; validar ICU no sysroot)
 3. `glib-networking` (usa GLib + GnuTLS)
 4. `libsoup` (usa GLib + nghttp2 + SQLite + libpsl + zlib + glib-networking)
-5. Depois de fechar essas quatro, adicionar a receita WPE WebKit 2.54.5.
+5. `wpewebkit` (WPE WebKit 2.54.5, Wayland + GPU process + sandbox)
+6. `fire4nix-launcher` (launcher mínimo WPEPlatform)
 
 ROCKNIX constrói dependências automaticamente ao executar `scripts/build <package>`. Não iniciar build de imagem completa.
 
@@ -51,7 +54,7 @@ A opção `-Dtls_check=false` em libsoup só evita uma execução de teste duran
 
 ## Fontes e integridade
 
-Os SHA-256 das quatro fontes foram conferidos e estão registrados em `docs/WPE-ARM64-RESEARCH.md`. O host de build ainda deve verificar os arquivos efetivamente baixados antes da compilação.
+Os SHA-256 das quatro dependências de rede foram conferidos; o tarball WPE 2.54.5 também tem SHA-256 oficial registrado em `docs/WPE-ARM64-RESEARCH.md`. O host de build ainda deve verificar os arquivos efetivamente baixados antes da compilação.
 
 **Estado atual:** receitas experimentais escritas, sem compilação; não instaladas no ROCKNIX nem no R36H.
 
@@ -75,6 +78,7 @@ PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libpsl
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build glib-networking
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libsoup
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build wpewebkit
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
 ```
 
 The build system recursively resolves `PKG_DEPENDS_TARGET`; the explicit order above is useful for catching the first failing package. Do not run `scripts/install` or a full image build for this validation. After each package, run the sysroot inventory script against the actual `SYSROOT_PREFIX`/shared target sysroot and inspect ELF architecture/linkage.
@@ -89,7 +93,7 @@ No host Linux, depois de clonar/atualizar Fire4Nix e ROCKNIX:
 sh /caminho/Fire4nix/packaging/rocknix/apply-overlay.sh /caminho/ROCKNIX
 ```
 
-O script copia cinco receitas e quatro overrides. Se qualquer destino já existir, ele interrompe sem sobrescrever; compare e integre manualmente nesse caso. Ele não executa build nem instalação.
+O script copia seis receitas, quatro overrides e os dois arquivos fonte do launcher. Se qualquer destino já existir, ele interrompe sem sobrescrever; compare e integre manualmente nesse caso. Ele não executa build nem instalação.
 
 ## Launcher mínimo
 
