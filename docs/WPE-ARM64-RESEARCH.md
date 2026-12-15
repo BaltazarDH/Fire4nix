@@ -224,3 +224,57 @@ O CMake define WPEPlatform, Wayland, DRM, headless e API legada como habilitados
 **Estado:** lista obrigatória e opções foram confirmadas no tag 2.54.5; matriz de receitas ROCKNIX ainda é parcial. Nenhuma receita ou build foi iniciado.
 
 Fonte exata: https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/OptionsWPE.cmake
+
+## Investigação do bloqueio libsoup3 e dependências de rede — 15/12/2026
+
+Nova busca na árvore `ROCKNIX/distribution`, branch `next`, e conferência com o CMake exato do WPE 2.54.5.
+
+### Resultado da busca de receitas
+
+Não foram encontrados arquivos de receita correspondentes a:
+- `libsoup` / `libsoup3`
+- `glib-networking`
+- `libmanette` / `manette`
+
+Foram encontrados:
+- `libpsl`: não há receita independente óbvia; aparece como dependência/integração em receitas de curl e NetworkManager.
+- `nghttp2`: receita em `packages/web/nghttp2/package.mk`.
+- `libxml2`: receita em `packages/textproc/libxml2/package.mk`.
+- `sqlite`: receita em `packages/databases/sqlite/package.mk`.
+- `libtasn1`: não há receita independente localizada; aparece como dependência de GnuTLS.
+- `wayland-protocols`: receita em `packages/wayland/wayland-protocols/package.mk`.
+- `libepoxy`: receitas global e específica de projeto.
+- `at-spi2-core` e `at-spi2-atk`: receitas específicas do projeto ROCKNIX; ATK aparece também nas dependências Chrome.
+
+A busca é por nomes/arquivos na árvore e não exclui que algum componente esteja embutido em outra receita, venha de submódulo ou tenha nome diferente. Ainda assim, libsoup3 e glib-networking são lacunas concretas a resolver.
+
+### Grafo mínimo libsoup3
+
+A documentação de build consultada para libsoup 3.x indica dependências de runtime/build centrais:
+- GLib/GObject/GIO.
+- glib-networking para TLS e módulos de backend de rede.
+- libpsl (Public Suffix List).
+- nghttp2 (HTTP/2).
+- libxml2.
+- SQLite (dependendo da versão/configuração; versões recentes podem tornar essa dependência opcional ou substituí-la por fallback).
+- Brotli, sysprof, GObject Introspection, Vala, Kerberos e ferramentas de teste são opcionais em configurações comuns; não incluir sem necessidade.
+
+A lista exata deve ser alinhada à versão libsoup escolhida e ao CMake do WebKit, não copiar cegamente uma receita de outra distribuição.
+
+### Decisão provisória de empacotamento
+
+1. Não tentar compilar WPE antes de resolver libsoup3 e glib-networking.
+2. Avaliar adicionar receitas ROCKNIX próprias para libsoup3 e glib-networking, reutilizando nghttp2/libxml2/SQLite e libpsl onde as receitas existentes realmente exportem headers/metadata de desenvolvimento.
+3. Não assumir que `libpsl` incluída em curl ou NetworkManager gera pacote reutilizável: verificar se instala `libpsl.so`, headers e `libpsl.pc` no sysroot.
+4. Não exigir Manette inicialmente: no WPE, Manette é opcional para suporte gamepad nativo; o Fire4Nix pode inicialmente receber gamepad por sua própria camada de entrada e encaminhar eventos para WPEPlatform. Isso precisa ser validado com a API WPE.
+5. Avaliar reduzir funcionalidades WPE opcionais, mas preservar TLS/HTTPS, processos WebKit, sandbox e segurança de conteúdo.
+6. A API de browser será um launcher Fire4Nix próprio; não incluir Cog, que pertence à API legada.
+
+**Estado:** bloqueador libsoup3/glib-networking reforçado por busca em nomes de receitas; nenhuma receita foi criada, nenhum build foi executado.
+
+Fontes:
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/OptionsWPE.cmake
+- https://wpewebkit.org/release/wpewebkit-2.54.5.html
+- https://www.linuxfromscratch.org/blfs/view/git/basicnet/libsoup3.html
+- https://github.com/ROCKNIX/distribution/tree/next/packages/web
+- https://github.com/ROCKNIX/distribution/tree/next/packages/wayland
