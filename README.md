@@ -55,7 +55,7 @@ O perfil `input/fire4nix.gptk` reaproveita o mapeamento lógico SDL do projeto h
 - Select+Y: nova aba; Select+L2/R2: aba anterior/próxima.
 - Select+L1/R1: voltar/avançar.
 
-Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere a tecla e Escape/B fecha o teclado. Termos de pesquisa simples vão ao DuckDuckGo; endereços reconhecidos recebem HTTPS por padrão.
+Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere a tecla e Escape/B fecha o teclado. Termos de pesquisa simples vão ao DuckDuckGo; endereços reconhecidos recebem HTTPS por padrão. Os favoritos usam o armazenamento local do motor; se ele estiver bloqueado, a página informa que não foi possível salvar ou ler os dados.
 
 ## Segurança
 
