@@ -108,9 +108,41 @@ Este registro separa observações feitas no console do que ainda precisa ser te
 
 - Disponíveis: `/usr/bin/vulkaninfo`, `/usr/bin/glxinfo`, `/usr/bin/wlr-randr`, `/usr/bin/swaymsg`, `/usr/bin/modetest`, `/usr/bin/glmark2-es2-wayland`, `curl`, `wget`, `gptokeyb` e `pgrep`.
 - Não encontrados no PATH: `eglinfo`, `es2_info`, `kmscube`, `wayland-info`, `weston-info`, `gcc`, `cog`, `wpe-launcher`, `wpewebkit-mini-browser`, Chromium, Firefox e Flatpak.
-- `glmark2-es2-wayland` está instalado e é o próximo candidato a teste de renderização OpenGL ES no compositor Wayland. **Ainda não foi executado**; não há FPS, renderer ou resultado de aceleração confirmado.
+- `glmark2-es2-wayland` foi executado com sucesso em 2026-12-15. O benchmark criou contexto OpenGL ES 3.2 e renderizou cenas via Wayland com `GL_VENDOR=ARM`, `GL_RENDERER=Mali-G31` e `GL_VERSION=OpenGL ES 3.2 v1.g29p1-12eac0.d033ab2a431b2d440b7c941a0e8e1ffa`. A janela do benchmark foi reportada como 800×600 (windowed), embora o display físico seja 640×480. Pontuação global: 269. FPS variaram por cena: 14–437 nas cenas reportadas. Isso confirma criação de contexto e renderização OpenGL ES no caminho Wayland; não confirma ainda desempenho de navegador, aceleração de composição de páginas ou estabilidade prolongada.
 - Perfil de controle `input/fire4nix.gptk` presente e auxiliar disponível; processo gptokeyb não estava ativo durante o diagnóstico.
 
+### Benchmark OpenGL ES via Wayland — executado com sucesso (2026-12-15)
+
+Comando executado no console:
+
+```sh
+glmark2-es2-wayland
+```
+
+Saída relevante observada:
+
+```text
+glmark2 2023.01
+GL_VENDOR: ARM
+GL_RENDERER: Mali-G31
+GL_VERSION: OpenGL ES 3.2 v1.g29p1-12eac0.d033ab2a431b2d440b7c941a0e8e1ffa
+Surface Config: buf=32 r=8 g=8 b=8 a=8 depth=24 stencil=0 samples=0
+Surface Size: 800x600 windowed
+glmark2 Score: 269
+```
+
+Resultados por cena (FPS): build VBO off 287 / on 362; texture nearest 409 / linear 412 / mipmap 433; shading gouraud 287 / blinn-phong-inf 281 / phong 251 / cel 248; bump high-poly 141 / normals 433 / height 420; effect2d kernel simples 370 / kernel 5×5 132; pulsar 437; desktop blur 114 / shadow 297; buffer map sem interleave 60 / subdata 59 / map com interleave 96; ideas 134; jellyfish 257; terrain 14; shadow 122; refract 29; conditionals 395 / 334 / 397; function low 374 / medium 291; loop 363 / 365 / 333.
+
+Interpretação e limites:
+
+- **Confirmado:** o processo executou o benchmark, obteve `GL_VENDOR=ARM`, `GL_RENDERER=Mali-G31`, versão OpenGL ES 3.2 e produziu resultados de renderização. Há um caminho funcional de contexto/renderização OpenGL ES no ambiente Wayland do equipamento.
+- **Confirmado:** o driver reportou `arm_release_ver: g29p1-12eac0, rk_so_ver: 5`.
+- **Aviso não fatal neste teste:** não foi possível abrir `/sys/module/bifrost_kbase/parameters/large_page_conf`; apesar disso, o benchmark prosseguiu até a pontuação final.
+- A pontuação 269 e os FPS são resultados do glmark2, não uma previsão direta da taxa de quadros do navegador. Cenas com cargas distintas variaram bastante; terreno (14 FPS) e refração (29 FPS) são particularmente pesadas.
+- A superfície do benchmark reportou 800×600 windowed, enquanto o display físico DSI-1 foi diagnosticado em 640×480. Investigar dimensionamento/área de janela no teste de interface real; não alterar a resolução do sistema agora.
+- **Ainda não confirmado:** aceleração de um motor WebKit/Chromium, composição de páginas, decodificação de vídeo, consumo de RAM, estabilidade em uso prolongado ou compatibilidade de APIs Web modernas.
+
+Próxima etapa: selecionar e validar o motor de navegador compatível com a RAM disponível, mantendo o compositor Wayland e o driver atual. Não alterar bibliotecas EGL, manifestos Vulkan nem driver Mali com base apenas neste aviso.
 ### Instalação Fire4Nix no equipamento
 
 - Instalação online concluída com `ONLINE_INSTALL_OK=1` em `/storage/Fire4Nix`.
