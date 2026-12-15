@@ -627,3 +627,9 @@ Pesquisa na documentação oficial do projeto WPE WebKit:
 - A série 2.52.6 teve correções de consumo de memória em páginas com fontes variáveis, mas usa geração anterior da API. Referência: https://wpewebkit.org/release/wpewebkit-2.52.6.html.
 
 **Direção técnica provisória:** avaliar primeiro WPE WebKit 2.54.x com WPEPlatform Wayland e um launcher mínimo próprio, em vez de adotar Cog/libwpe legado. Essa direção combina com a sessão Sway/Wayland já confirmada e evita exigir GTK para o motor. Ainda não é uma escolha final: falta confirmar a versão de libwayland no ROCKNIX, dependências nativas, compatibilidade com Mali EGL/GLES e consumo de RAM no RK3326. Não há binário WPE pronto nem teste de navegador no aparelho até esta etapa.
+
+## Diagnóstico adicional — Wayland (15/12/2026)
+
+- `pkg-config --modversion wayland-client` não pôde ser executado: `pkg-config` não está disponível no PATH. Isso não indica ausência das bibliotecas Wayland.
+- `strings /usr/lib/libwayland-client.so.0 | grep -m 5 -E 'WAYLAND_VERSION|1\\.[0-9]+\\.[0-9]+'` não retornou correspondências. Strings da biblioteca não forneceram uma versão identificável; resultado inconclusivo.
+- A presença e o funcionamento do cliente Wayland continuam sustentados pelo benchmark `glmark2-es2-wayland` já executado com sucesso. A versão exata do protocolo/biblioteca ainda precisa ser identificada por outro método.
