@@ -47,3 +47,22 @@ sh scripts/fire4nix-check.sh
 - SCP/SSH dependem da configuração e credenciais da imagem instalada.
 - A compatibilidade real de navegador, GPU, Wayland e controle continua dependente do diagnóstico e teste no R36S/R36H.
 - Nenhuma GitHub Actions foi iniciada.
+
+
+## Complemento — download direto pela internet
+
+- Adicionado `deploy/fire4nix-install-online.sh` para instalação diretamente no terminal do ROCKNIX, quando o repositório estiver público.
+- O script usa HTTPS (curl ou wget), valida gzip e caminhos do tarball antes de extrair, verifica arquivos obrigatórios e sintaxe com `sh -n`.
+- Instala em `~/Fire4Nix`, preserva backup timestampado e tenta rollback se a instalação falhar.
+- Adicionado `docs/ONLINE-INSTALL-ROCKNIX.md` com comando de download, diagnóstico, abertura manual e reversão.
+- README agora documenta o método online.
+- O script aceita uma referência explícita (branch, tag ou SHA). O padrão é `feature/ssh-deploy-rocknix`; para reprodução imutável, fornecer SHA de commit.
+- O download precisa ocorrer enquanto o repositório estiver público. Depois da instalação, a cópia local não depende de acesso ao GitHub.
+- Não requer Git, Python, SSH, token, sudo nem instalação de pacotes no ROCKNIX.
+
+## Validação adicional pendente
+
+- Nenhum teste de execução do instalador foi feito em BusyBox/ROCKNIX ou em hardware.
+- Ainda falta executar verificação de sintaxe e testes simulados em host.
+- O uso de HTTPS depende de suporte TLS e certificados válidos no sistema.
+- Não foi iniciada GitHub Actions.
