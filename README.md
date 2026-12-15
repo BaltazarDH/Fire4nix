@@ -403,3 +403,24 @@ Referências encontradas no binário:
 Interpretação: o executável contém referências explícitas aos nomes genéricos das bibliotecas EGL e GLESv2 e às interfaces de janela Wayland. Isso reforça a evidência de que o benchmark usa EGL/GLES com integração Wayland. A presença de strings não revela, sozinha, qual caminho de biblioteca foi selecionado em runtime; o benchmark executado com sucesso é a confirmação funcional da renderização.
 
 Próximo passo: inspecionar as dependências de EGL/GLES disponíveis no sistema e o mecanismo de resolução do carregador, sem alterar arquivos de configuração nem bibliotecas do ROCKNIX.
+
+### Dependências diretas de EGL e GLESv2 — 2026-12-15
+
+Comando executado:
+`ldd /usr/lib/libEGL.so.1 /usr/lib/libGLESv2.so.2`
+
+Ambas as bibliotecas resolvem as seguintes dependências no ROCKNIX:
+- `libmali-hook.so.1`
+- `libmali.so.1`
+- `libc.so.6`
+- `libdrm.so.2`
+- `libpthread.so.0`
+- `libdl.so.2`
+- `libstdc++.so.6`
+- `libm.so.6`
+- `libgcc_s.so.1`
+- carregador `ld-linux-aarch64.so.1`
+
+Conclusão confirmada: EGL e GLESv2 são fornecidos pela pilha Mali ARM instalada no sistema, com dependência de `libmali` e `libmali-hook`. Isso é coerente com o benchmark reportando `GL_VENDOR=ARM`, `GL_RENDERER=Mali-G31` e GLES 3.2.
+
+Diretriz: preservar e utilizar as bibliotecas gráficas do ROCKNIX; não empacotar versões substitutas de EGL/GLES/Mali no navegador sem justificativa técnica e teste controlado. O `ldd` confirma resolução das dependências diretas, não todas as bibliotecas carregadas dinamicamente nem compatibilidade completa de um motor web.
