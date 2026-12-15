@@ -137,4 +137,4 @@ kill -TERM "$SESSION_PID"
 wait "$SESSION_PID" 2>/dev/null || true
 grep -q 'browser_terminated' "$TMP/actions"
 grep -q 'gamepad_stopped' "$TMP/actions"
-echo "PASS: Flatpak access, kiosk toggle, gamepad lifecycle, opt-out and signal cleanup"
+echo "PASS: engine fallback, URL schemes, kiosk configuration, Flatpak access, gamepad lifecycle and signal cleanup"
