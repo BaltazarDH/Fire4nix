@@ -375,3 +375,44 @@ Fontes:
 - https://github.com/ROCKNIX/distribution/blob/next/packages/web/nghttp2/package.mk
 - https://github.com/ROCKNIX/distribution/blob/next/packages/textproc/libxml2/package.mk
 - https://www.linuxfromscratch.org/blfs/view/git/basicnet/libsoup3.html
+
+## Como o CMake do WebKit localiza LibGcrypt, Tasn1 e Soup3 — 15/12/2026
+
+Foram lidos os módulos auxiliares do próprio tag `wpewebkit-2.54.5`, não apenas as chamadas `find_package` em `OptionsWPE.cmake`.
+
+### FindLibGcrypt.cmake
+
+O módulo:
+- tenta primeiro pkg-config para `libgcrypt` e `gpg-error`;
+- procura também o executável `libgcrypt-config` como fallback;
+- exige `gcrypt.h`, uma biblioteca `libgcrypt`, `gpg-error.h` e uma biblioteca `libgpg-error`;
+- cria targets CMake separados e vincula GpgError como dependência de LibGcrypt.
+
+Consequência para ROCKNIX: a receita existente libgcrypt 1.12.2 copia `libgcrypt-config` para o sysroot, o que é um ponto positivo. A receita libgpg-error 1.61 configura biblioteca estática e remove binários/share da instalação final; isso não a desqualifica automaticamente, pois o FindLibGcrypt usa `find_library` e pode localizar uma biblioteca estática, mas é obrigatório confirmar que o sysroot contém `gpg-error.h` e `libgpg-error.a` (ou equivalente utilizável). O script `libgcrypt-config` sozinho não substitui esses dois artefatos.
+
+### FindTasn1.cmake
+
+O módulo tenta pkg-config `libtasn1`, depois procura diretamente uma biblioteca chamada `tasn1`. O requisito final é a biblioteca; o caminho manual também procura `libtasn1.h` para incluir diretórios, mas o teste obrigatório do FindPackageHandleStandardArgs é a variável da biblioteca. O build ROCKNIX de GnuTLS com `--with-included-libtasn1` não garante uma biblioteca independente `libtasn1` no sysroot. A receita standalone continua necessária, salvo se uma biblioteca independente já existir.
+
+### FindSoup3.cmake
+
+O módulo consulta pkg-config `libsoup-3.0`, procura biblioteca `soup-3.0` e cabeçalho `libsoup/soup.h`; se pkg-config não fornecer versão, tenta ler `soup-version.h`. Logo, a receita libsoup3 precisa instalar a biblioteca compartilhada, headers públicos e preferencialmente `libsoup-3.0.pc` no sysroot AArch64. A ausência de um arquivo .pc não é isoladamente fatal se a biblioteca e o header permitirem detectar o pacote, mas sem ambos o CMake falhará.
+
+### Critérios de aceitação do grafo de dependências
+
+Para fechar o bloqueio sem tentativa-e-erro cega, a auditoria do sysroot deve conferir:
+- LibGcrypt: `gcrypt.h`, biblioteca libgcrypt, `gpg-error.h`, biblioteca libgpg-error e `libgcrypt-config` ou ambos os .pc.
+- Tasn1: biblioteca libtasn1; idealmente também `libtasn1.h` e `libtasn1.pc`.
+- Soup3: `libsoup/soup.h`, biblioteca libsoup-3.0 e `libsoup-3.0.pc` com versão >=3.0.
+- Nghttp2: header público, biblioteca e metadados que a receita libsoup escolhida espera.
+- Libxml2: header, biblioteca e `libxml-2.0.pc`.
+- Todos os artefatos precisam ser da arquitetura AArch64 e pertencer ao mesmo sysroot/toolchain ROCKNIX.
+
+**Estado:** módulos Find do WebKit inspecionados; ainda não foi compilado o sysroot, nem foram criadas receitas novas ou executados builds.
+
+Fontes exatas:
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/FindLibGcrypt.cmake
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/FindTasn1.cmake
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/FindSoup3.cmake
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/libgcrypt/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/libgpg-error/package.mk
