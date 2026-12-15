@@ -1,5 +1,11 @@
 # Fire4Nix — receitas experimentais ROCKNIX
 
+## Estado mais recente — 2026-12-15 17:56 UTC
+
+A auditoria atual encontrou 1,7 GiB livres no volume de 32 GiB e nenhum container ROCKNIX ativo. A imagem Docker local inicia um shell, mas isoladamente não dispõe das ferramentas de build/cross-compilador configurados. O compilador AArch64 no checkout ROCKNIX existe, porém o sysroot está incompleto (99 itens ausentes) e não há stamps das dependências WPE. Portanto, **não iniciar build** nesta máquina.
+
+O workflow de GitHub Actions também não forneceu runner: sete execuções automáticas terminaram sem jobs/logs, e o dispatch manual do pacote `wpewebkit` retornou HTTP 403 para o token de integração. Nenhum WPE foi compilado e nenhum artefato foi produzido. Os testes estáticos locais passaram, mas não comprovam compilação AArch64. Ver [COLLAB_NOTES.md](../../COLLAB_NOTES.md) para os detalhes da auditoria.
+
 Este diretório contém **rascunhos de receitas package.mk** para integrar o WPE WebKit 2.54.5 ao build system ROCKNIX (RK3326/AArch64).
 
 **Importante:** os arquivos ainda não foram compilados no toolchain ROCKNIX. Não copie para o R36H e não execute `scripts/install` no dispositivo. As receitas são para uma cópia de trabalho do repositório ROCKNIX em um host Linux compatível.

@@ -1,10 +1,22 @@
 # Fire4Nix collaboration notes
 
+## Estado da auditoria — 2026-12-15 17:56 UTC
+
+- Fire4Nix está em `feature/ssh-deploy-rocknix`, limpo e sincronizado com `origin` no commit `af53d7c`.
+- ROCKNIX está em `next`; as receitas/overrides Fire4Nix continuam como arquivos não rastreados nessa cópia, sem alterações feitas nesta auditoria.
+- O volume de 32 GiB tem 1,7 GiB livres. Não foi removido nenhum arquivo e nenhum build foi iniciado.
+- `docker ps -a` não mostra container existente. A imagem `ghcr.io/rocknix/rocknix-build:latest` executa um shell, mas a imagem isolada não contém CMake/Ninja/Bison/Flex nem o cross-compiler; não é um container de build já configurado.
+- O cross-compiler AArch64 do checkout ROCKNIX continua disponível no host (GCC 16.2.0) e aponta para o sysroot esperado, mas o inventário retorna `PRESENCE_CHECK=INCOMPLETE` com 99 itens ausentes e não há stamps das dependências WPE.
+- A conferência de `PKG_NAME` confirmou que todos os identificadores de dependências diretas declarados na receita WPE têm receitas ROCKNIX. Isso não prova que estejam compiladas nem presentes no sysroot.
+- O workflow GitHub teve sete runs de push encerrados imediatamente, sem jobs ou logs. O disparo manual do alvo `wpewebkit` foi negado com HTTP 403 (`Resource not accessible by integration`); nenhum runner ou artefato foi obtido.
+- `git diff --check`, verificações de sintaxe shell, paridade das seis receitas copiadas e `sh tests/test_launcher.sh` passaram. Esses testes não compilam o WPE.
+- Resultado: nenhuma compilação WPE AArch64, nenhum pacote instalável e nenhum artefato foram produzidos. Manter o gate de pelo menos 35 GiB livres e não executar `make clean`, build de imagem ou instalação no aparelho.
+
 ## Snapshot — 2026-12-15 (final pre-build audit)
 
 - Fire4Nix: branch `feature/ssh-deploy-rocknix`; remote branch was fetched and had no divergence at this snapshot.
 - ROCKNIX: branch `next`; Fire4Nix overlay files remain untracked in that checkout. Do not stage them there as part of the Fire4Nix commit.
-- The `ecstatic_ptolemy` build container (`ghcr.io/rocknix/rocknix-build:latest`) is active. Host `make docker-shell` and container Bash shells are open; no package compiler/build process is active. Leave the container running.
+- At this earlier snapshot, the `ecstatic_ptolemy` build container (`ghcr.io/rocknix/rocknix-build:latest`) was active. It is not present in the current Docker inventory; see the audit above.
 
 ## Toolchain evidence
 
