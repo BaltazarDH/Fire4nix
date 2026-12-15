@@ -54,3 +54,13 @@ A opção `-Dtls_check=false` em libsoup só evita uma execução de teste duran
 Os SHA-256 das quatro fontes foram conferidos e estão registrados em `docs/WPE-ARM64-RESEARCH.md`. O host de build ainda deve verificar os arquivos efetivamente baixados antes da compilação.
 
 **Estado atual:** receitas experimentais escritas, sem compilação; não instaladas no ROCKNIX nem no R36H.
+
+## WPE WebKit recipe and project overrides
+
+A receita experimental inicial do WPE está em `packages/wpewebkit/package.mk`. Ela fixa WPE WebKit 2.54.5, usa WPEPlatform Wayland, mantém GPU process/GBM/Mali e Bubblewrap sandbox, e desativa inicialmente vídeo/áudio/GStreamer e formatos opcionais que aumentariam muito o grafo. O objetivo é obter primeiro um navegador com HTML/CSS/JavaScript, navegação, entrada e renderização acelerada; mídia será uma etapa separada.
+
+Copiar também os arquivos de `overrides/projects/ROCKNIX/packages/` para o diretório equivalente dentro do checkout ROCKNIX. Eles retiram somente `-sysroot` de quatro receitas addon/runtime que precisam exportar SDK para o WebKit: ICU, HarfBuzz ICU, libseccomp e wayland-protocols. Sem isso, o CMake não encontra headers/bibliotecas/metadados no sysroot apesar de os pacotes existirem.
+
+O sandbox permanece ligado. O CMake grava os caminhos absolutos `/storage/Fire4Nix/bin/bwrap` e `/storage/Fire4Nix/bin/xdg-dbus-proxy`; o deploy deverá copiar esses executáveis e suas bibliotecas runtime para o bundle. O build cross não executa esses binários, mas o runtime precisa validar namespaces, seccomp, D-Bus proxy e permissões no R36H.
+
+**A receita WPE e os overrides são rascunhos não testados.** Não copiar para o aparelho. Antes de build real, conferir os nomes de dependências no checkout, validar os quatro overrides e executar build por pacote no host ROCKNIX.
