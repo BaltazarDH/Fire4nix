@@ -53,6 +53,7 @@ PKG_CMAKE_OPTS_TARGET="-DPORT=WPE \
                        -DUSE_LIBBACKTRACE=OFF \
                        -DUSE_SYSPROF_CAPTURE=OFF \
                        -DUSE_SYSTEM_SYSPROF_CAPTURE=OFF \
+                       -DUSE_SYSTEM_UNIFDEF=OFF \
                        -DUSE_GSTREAMER=OFF \
                        -DENABLE_VIDEO=OFF \
                        -DENABLE_WEB_AUDIO=OFF \
