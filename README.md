@@ -535,3 +535,9 @@ Comando executado pelo usuário: busca em `/usr/bin` e `/usr/lib`, profundidade 
 **Inspeção adicional de `/usr/bin/wpexec` (2026-12-15):**
 - `file /usr/bin/wpexec` identificou ELF 64-bit LSB, ARM aarch64, dinamicamente ligado, com interpretador `/lib/ld-linux-aarch64.so.1`.
 - Isso confirma formato/arquitetura do executável, não suas funções por si só. Pelo nome e sua associação ao WirePlumber no sistema, não é tratado como mecanismo de navegador.
+
+**Dependências de `wpexec` verificadas com `ldd` (2026-12-15):**
+- Bibliotecas resolvidas incluem `libwireplumber-0.5.so.0`, `libpipewire-0.3.so.0`, `libglib-2.0.so.0`, `libgobject-2.0.so.0`, `libgio-2.0.so.0`, `libgmodule-2.0.so.0`, `libpcre2-8.so.0`, `libmount.so.1`, `libblkid.so.1`, `libz.so.1` e libc.
+- Todas as dependências listadas foram resolvidas; nenhuma linha `not found` apareceu.
+- Confirma a ligação do utilitário ao ecossistema WirePlumber/PipeWire; não é componente de navegador.
+- Aviso de locale `C.UTF-8` persistiu no shell e não impediu o diagnóstico.
