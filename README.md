@@ -85,3 +85,16 @@ sh deploy/fire4nix-deploy-ssh.sh usuario@IP_DO_ROCKNIX
 ```
 
 O script empacota o commit atual, envia por SCP, valida os scripts no destino e instala em `~/Fire4Nix`. Se já houver uma instalação, ela é preservada em uma pasta de backup. Não usa sudo, não instala pacotes e não inicia o navegador. Consulte [docs/SSH-DEPLOYMENT.md](docs/SSH-DEPLOYMENT.md) para requisitos, diagnóstico e reversão.
+
+
+## Download direto pela internet no ROCKNIX
+
+Se o repositório estiver temporariamente público, o R36S/R36H pode baixar o instalador diretamente pelo terminal, sem computador, Git, SSH ou token. No ROCKNIX:
+
+```sh
+cd /tmp
+wget -O fire4nix-install-online.sh https://raw.githubusercontent.com/BaltazarDH/Fire4nix/feature/ssh-deploy-rocknix/deploy/fire4nix-install-online.sh
+sh fire4nix-install-online.sh
+```
+
+O instalador baixa o arquivo-fonte por HTTPS, valida gzip, caminhos do arquivo e sintaxe dos scripts, preserva a instalação anterior e instala em `~/Fire4Nix`. Não usa sudo, não instala pacotes e não inicia o navegador. Depois do download e da instalação, o repositório pode voltar a ser privado. Consulte [docs/ONLINE-INSTALL-ROCKNIX.md](docs/ONLINE-INSTALL-ROCKNIX.md).
