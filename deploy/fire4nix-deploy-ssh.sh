@@ -34,7 +34,7 @@ done
 COMMIT=$(git rev-parse HEAD)
 BRANCH=$(git rev-parse --abbrev-ref HEAD)
 STAMP=$(date '+%Y%m%d%H%M%S')
-ARCHIVE=$(mktemp "${TMPDIR:-/tmp}/fire4nix.XXXXXX.tar.gz")
+ARCHIVE=$(mktemp "${TMPDIR:-/tmp}/fire4nix.XXXXXX")
 REMOTE_ARCHIVE="/tmp/fire4nix-deploy-$$.tar.gz"
 
 cleanup() {
