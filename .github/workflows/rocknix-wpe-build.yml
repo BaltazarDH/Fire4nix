@@ -43,7 +43,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
     env:
-      ROCKNIX_DIR: ${{ runner.temp }}/ROCKNIX
       ROCKNIX_BUILDER: ghcr.io/rocknix/rocknix-build@sha256:c51ef6d26d4620534043ccccec76a8008bededcbb20998dfba239ed1b0dfce01
       BUILD_PACKAGE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.package || 'fire4nix-launcher' }}
       ROCKNIX_REF: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.rocknix_ref || '197692608a91c4c474266384ce7f198554867858' }}
@@ -58,6 +57,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          echo "ROCKNIX_DIR=$RUNNER_TEMP/ROCKNIX" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/fire4nix-rocknix-output"
           : > "$RUNNER_TEMP/fire4nix-rocknix-output/rocknix-build.log"
           sudo rm -rf -- \
