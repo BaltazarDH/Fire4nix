@@ -66,8 +66,12 @@ SWAPPED=0
 
 rollback() {
   code=$?
-  if [ "$SWAPPED" -eq 1 ] && [ ! -e "$DEST" ] && [ -d "$BACKUP" ]; then
+  trap - 0 HUP INT TERM
+  if [ -d "$BACKUP" ]; then
+    [ ! -e "$DEST" ] || rm -rf "$DEST"
     mv "$BACKUP" "$DEST" || true
+  elif [ "$SWAPPED" -eq 1 ]; then
+    rm -rf "$DEST"
   fi
   rm -rf "$STAGE"
   rm -f "$ARCHIVE"
