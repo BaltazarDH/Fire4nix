@@ -17,7 +17,7 @@ missing=0
 has_file() {
   pattern=$1
   description=$2
-  if find "$ROOT/include" "$ROOT/lib" "$ROOT/share" -name "$pattern" -print -quit 2>/dev/null | grep -q .; then
+  if find "$ROOT/include" "$ROOT/lib" "$ROOT/share" "$ROOT/bin" -name "$pattern" -print -quit 2>/dev/null | grep -q .; then
     printf 'OK      %s\n' "$description"
   else
     printf 'MISSING %s (pattern: %s)\n' "$description" "$pattern"
@@ -115,6 +115,13 @@ has_file 'atk.pc' 'atk.pc'
 has_file 'atk-bridge-2.0.pc' 'atk-bridge-2.0.pc'
 has_file 'libxslt.pc' 'libxslt.pc'
 has_file 'lcms2.pc' 'lcms2.pc'
+has_file 'libseccomp.pc' 'libseccomp.pc'
+has_file 'libepoxy.pc' 'libepoxy.pc'
+has_file 'libjpeg.pc' 'libjpeg.pc'
+has_file 'libpng16.pc' 'libpng16.pc'
+has_file 'libwebpdemux.pc' 'libwebpdemux.pc'
+has_file 'wayland-egl.pc' 'wayland-egl.pc'
+has_file 'libgcrypt.pc' 'libgcrypt.pc'
 
 echo
 if [ "$missing" -eq 0 ]; then
