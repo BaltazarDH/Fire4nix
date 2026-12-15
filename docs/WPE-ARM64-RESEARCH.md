@@ -595,3 +595,42 @@ Fontes:
 - https://download.gnome.org/sources/glib-networking/2.90/glib-networking-2.90.1.news
 - https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.2.sha256sum
 - https://download.gnome.org/sources/libsoup/3.8/
+
+## Primeira camada de receitas package.mk e verificador de sysroot — 15/12/2026
+
+Foram criados quatro rascunhos de receitas ROCKNIX e um verificador read-only dentro do próprio repositório Fire4Nix, para serem copiados posteriormente para um checkout ROCKNIX em host de build.
+
+### Arquivos adicionados
+
+- `packaging/rocknix/packages/libtasn1/package.mk`
+  - libtasn1 4.21.0; autotools; shared; docs desligados; checksum verificado.
+- `packaging/rocknix/packages/libpsl/package.mk`
+  - libpsl 0.23.3; Meson; ICU escolhido explicitamente para IDNA; PSL builtin; docs/testes desligados; checksum do asset oficial.
+- `packaging/rocknix/packages/glib-networking/package.mk`
+  - glib-networking 2.90.1; GnuTLS habilitado; OpenSSL e integrações de proxy opcionais desligadas; testes desligados; checksum oficial GNOME.
+- `packaging/rocknix/packages/libsoup/package.mk`
+  - libsoup 3.8.2; GLib/nghttp2/SQLite/libpsl/zlib/glib-networking; Brotli/Zstd, GSSAPI/NTLM, docs/introspecção/Vala/sysprof/fuzzing/testes desligados; checksum oficial GNOME.
+- `packaging/rocknix/check-wpe-sysroot.sh`
+  - inventário read-only de headers, bibliotecas e metadados de pkg-config para o conjunto de dependências do WPE.
+- `packaging/rocknix/README.md`
+  - caminhos de destino no ROCKNIX, ordem de build, dependências reutilizadas e critérios de aceitação.
+
+### Decisões importantes
+
+- O caminho `packages/network` foi escolhido para libpsl e glib-networking; `packages/web` para libsoup; `packages/security` para libtasn1. O resolvedor ROCKNIX indexa os diretórios recursivamente, então esses destinos são válidos como organização proposta, embora ainda não tenham sido testados num checkout real.
+- `libsoup` recebe `-Dtls_check=false` apenas para não tentar executar um teste de TLS durante cross-compilation sem exe-wrapper. Isso não desabilita TLS; a receita depende explicitamente de glib-networking e o runtime deve carregar seu módulo GIO GnuTLS. HTTPS real é critério obrigatório de aceitação.
+- `libpsl` usa ICU em vez de libidn2 para evitar depender de libunistring standalone, cuja receita não foi encontrada. ICU target precisa ser validado no sysroot.
+- O script `check-wpe-sysroot.sh` verifica presença de arquivos, não arquitetura ELF, ABI, símbolos, linkagem, módulos GIO ou TLS. É um filtro inicial e conservador; itens ausentes precisam ser analisados individualmente, pois alguns arquivos .pc são opcionais para certos detectores.
+
+### Estado de implementação
+
+**Rascunhos criados no Fire4Nix; ainda não são receitas aprovadas pelo ROCKNIX.** Nenhum arquivo foi copiado para o repositório ROCKNIX, nenhum build foi executado e nenhum pacote foi instalado no R36H. Antes de usar, executar validação sintática/estilo e testar em checkout limpo ROCKNIX `next` com `PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64`.
+
+Fontes:
+- https://github.com/BaltazarDH/Fire4nix/tree/feature/ssh-deploy-rocknix/packaging/rocknix
+- https://github.com/ROCKNIX/distribution/blob/next/scripts/build
+- https://github.com/ROCKNIX/distribution/blob/next/config/functions
+- https://download.gnome.org/sources/libsoup/3.8/libsoup-3.8.2.sha256sum
+- https://download.gnome.org/sources/glib-networking/2.90/glib-networking-2.90.1.sha256sum
+- https://github.com/rockdaboot/libpsl/releases/tag/0.23.3
+- https://www.openwall.com/lists/oss-security/2026/01/08/5
