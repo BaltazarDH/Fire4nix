@@ -5,7 +5,7 @@ set -eu
 
 OWNER="BaltazarDH"
 REPO="Fire4nix"
-DEFAULT_REF="5ddfed7b92149630b52bb1d9a6b5c3ff1d7b28de5f1304dfc649bead889bca7f"
+DEFAULT_REF="f549b22d5e0d2afbd6b3003e80e9b6d3dfc2d90c775183b8345e0460a3b82ffe"
 REF=${1:-$DEFAULT_REF}
 
 case "$REF" in
