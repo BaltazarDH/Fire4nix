@@ -780,3 +780,5 @@ Foi criado `packaging/rocknix/launcher/fire4nix-launcher.c` com Makefile e recei
 ### Runtime relocável do WPE
 
 O WebKit WPE 2.54.5 procura subprocessos via `WEBKIT_EXEC_PATH`; a configuração Fire4Nix reserva `/storage/Fire4Nix/libexec` para `WPEWebProcess`, `WPENetworkProcess` e `WPEGPUProcess`. Foi adicionado o wrapper `packaging/rocknix/launcher/fire4nix-browser.sh`, que configura Wayland, subprocessos, módulo GIO TLS, bibliotecas e diretórios XDG persistentes em /storage. O deploy deverá copiar os subprocessos e módulo TLS para esses caminhos, sem substituir as bibliotecas Mali/EGL/GLES/GBM/Wayland do ROCKNIX.
+
+O launcher usa também o módulo pkg-config `gio-unix-2.0` para registrar SIGINT/SIGTERM no loop GLib. O wrapper de execução é instalado como `fire4nix-browser`; ele configura os caminhos relocáveis de subprocessos WebKit, TLS GIO, bibliotecas e diretórios persistentes.
