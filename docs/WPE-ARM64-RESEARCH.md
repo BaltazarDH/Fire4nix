@@ -318,3 +318,13 @@ Fontes:
 - https://github.com/ROCKNIX/distribution/blob/next/packages/textproc/libxml2/package.mk
 - https://github.com/ROCKNIX/distribution/blob/next/packages/databases/sqlite/package.mk
 - https://github.com/ROCKNIX/distribution/blob/next/packages/wayland/wayland-protocols/package.mk
+
+## Artefato oficial WPE 2.54.5 fixado — 15/12/2026
+
+Release oficial publicado em 14/12/2026:
+- Arquivo: wpewebkit-2.54.5.tar.xz
+- Tamanho: 47,3 MiB
+- SHA-256 oficial: f9b8bad19d2873a5a433b2d69877319ad1d910cb10fce7d35e2ae8ac42f6f77c
+- Página oficial: https://wpewebkit.org/release/wpewebkit-2.54.5.html
+
+Antes de qualquer build, o download no host deve ser validado com esse SHA-256. O tarball tem apenas o código-fonte WPE; não inclui dependências binárias nem garante que o pacote final caiba na RAM/storage do R36H. O checksum deve ser usado para verificar integridade, não como prova de compatibilidade.
