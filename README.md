@@ -500,3 +500,15 @@ ls -la /var/lib
 Diretórios encontrados: `NetworkManager`, `dbus`, `private`, `samba` e `systemd`. Não apareceu diretório evidente de banco de pacotes nessa listagem.
 
 Limite da conclusão: a listagem de `/var/lib` não prova que inexista inventário de pacotes em outros caminhos; apenas não identificou um banco convencional nesse diretório. Nenhuma alteração foi feita.
+
+### Inventário de metadados de aplicativos — `/usr/share/metainfo` (2026-12-15)
+
+**Resultado observado no R36H/ROCKNIX:**
+- Diretório contém metadados de MangoHud, nvtop, mpv, ethtool, ScummVM e VLC.
+- Não foram encontrados arquivos de metadados de WPE WebKit, WebKitGTK, Cog, Chromium ou Firefox nessa pasta.
+- A listagem de `/usr/share` também não mostrou diretório óbvio desses mecanismos.
+- Busca anterior em `/usr/lib` e `/usr/lib64` (profundidade máxima 3) não encontrou nomes correspondentes a WebKit, WPE, Cog ou JavaScriptCore.
+
+**Interpretação / limite:** evidência adicional de que nenhum navegador desses está instalado como aplicativo registrado por metadados nesse diretório. Isso não prova ausência global de bibliotecas, executáveis ou componentes web em outros caminhos. Não instalar nem modificar componentes do sistema com base apenas nessa busca.
+
+**Próximo passo:** continuar inventário somente de leitura para localizar executáveis e bibliotecas potencialmente relacionadas a mecanismos web; depois avaliar compatibilidade aarch64, dependências e execução a partir de `/storage`.
