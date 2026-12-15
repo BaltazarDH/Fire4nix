@@ -512,3 +512,22 @@ Limite da conclusão: a listagem de `/var/lib` não prova que inexista inventár
 **Interpretação / limite:** evidência adicional de que nenhum navegador desses está instalado como aplicativo registrado por metadados nesse diretório. Isso não prova ausência global de bibliotecas, executáveis ou componentes web em outros caminhos. Não instalar nem modificar componentes do sistema com base apenas nessa busca.
 
 **Próximo passo:** continuar inventário somente de leitura para localizar executáveis e bibliotecas potencialmente relacionadas a mecanismos web; depois avaliar compatibilidade aarch64, dependências e execução a partir de `/storage`.
+
+### Busca por executáveis e bibliotecas web — resultado em 2026-12-15
+
+Comando executado pelo usuário: busca em `/usr/bin` e `/usr/lib`, profundidade máxima 4, por nomes contendo Chromium, Firefox, WebKit, WPE, Cog ou JavaScriptCore.
+
+**Resultados observados:**
+- `/usr/bin/wpexec`
+- `/usr/lib/compat/libchromaprint.so.1`
+- `/usr/lib/udev/hwdb.d/60-autosuspend-chromiumos.hwdb`
+- `/usr/lib/vlc/plugins/video_chroma`
+
+**Interpretação:**
+- `wpexec` pertence ao ecossistema WirePlumber/PipeWire; não é WPE WebKit.
+- `libchromaprint.so.1` é biblioteca de fingerprinting/identificação de áudio; não é Chromium.
+- `chromiumos.hwdb` é um arquivo de regras de hardware, não um executável ou mecanismo Chromium.
+- `video_chroma` é diretório de plugins de processamento de cor do VLC.
+- Nenhum executável ou biblioteca de navegador correspondente aos padrões pesquisados foi localizado nesses caminhos e nessa profundidade.
+
+**Limite:** a busca não cobre todo o filesystem, nomes sem esses padrões, pacotes externos nem componentes que ainda não estejam instalados. Não declarar ausência global definitiva.
