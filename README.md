@@ -356,3 +356,23 @@ sh fire4nix-install-online.sh
 ```
 
 O instalador baixa o arquivo-fonte por HTTPS, valida gzip, caminhos do arquivo e sintaxe dos scripts, preserva a instalação anterior e instala em `~/Fire4Nix`. Não usa sudo, não instala pacotes e não inicia o navegador. Depois do download e da instalação, o repositório pode voltar a ser privado. Consulte [docs/ONLINE-INSTALL-ROCKNIX.md](docs/ONLINE-INSTALL-ROCKNIX.md).
+
+### Inspeção ELF do benchmark Wayland — 2026-12-15
+
+Comando executado no R36H:
+`readelf -d /usr/bin/glmark2-es2-wayland`
+
+Dependências dinâmicas declaradas no segmento `DT_NEEDED`:
+- `libwayland-client.so.0`
+- `libwayland-cursor.so.0`
+- `libwayland-egl.so.1`
+- `libjpeg.so.8`
+- `libpng16.so.16`
+- `libstdc++.so.6`
+- `libm.so.6`
+- `libgcc_s.so.1`
+- `libc.so.6`
+
+O segmento dinâmico também contém tabelas de relocação RELA, informação de versões de símbolos (`VERNEED`, `VERSYM`) e arrays de inicialização/finalização. O executável não declara diretamente `libEGL` ou `libGLES` em `DT_NEEDED`; isso é compatível com carregamento dinâmico dessas APIs, mas não prova por si só qual biblioteca é aberta em execução. O teste anterior comprova que o benchmark cria contexto e renderiza GLES 3.2 via Wayland.
+
+Conclusão: o benchmark é uma referência útil para ABI AArch64, Wayland e dependências de runtime, mas suas dependências não representam a lista completa necessária a um navegador. Próxima etapa: identificar como o executável resolve EGL/GLES em runtime e comparar o ambiente de execução antes de selecionar o motor do navegador.
