@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 /*
  * Fire4Nix minimal WPEPlatform launcher.
  *
@@ -66,16 +67,14 @@ normalize_uri(const gchar *input)
 int
 main(int argc, char **argv)
 {
-    const gchar *platform_env;
     gchar *uri;
     WPEDisplay *display;
     WebKitWebView *web_view;
     WPEView *wpe_view;
     GMainLoop *loop;
 
-    platform_env = g_getenv("WPE_PLATFORM");
-    if (!platform_env || !*platform_env)
-        g_setenv("WPE_PLATFORM", "wayland", FALSE);
+    /* This first package is built for Wayland only. */
+    g_setenv("WPE_PLATFORM", "wayland", TRUE);
 
     uri = normalize_uri(argc > 1 ? argv[1] : NULL);
 
