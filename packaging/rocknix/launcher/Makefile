@@ -2,10 +2,10 @@ CC ?= cc
 PKG_CONFIG ?= pkg-config
 TARGET := fire4nix-launcher
 SOURCE := fire4nix-launcher.c
-MODULE := wpe-webkit-2.0
+MODULES := wpe-webkit-2.0 gio-unix-2.0
 
-WPE_CFLAGS := $(shell $(PKG_CONFIG) --cflags $(MODULE))
-WPE_LIBS := $(shell $(PKG_CONFIG) --libs $(MODULE))
+WPE_CFLAGS := $(shell $(PKG_CONFIG) --cflags $(MODULES))
+WPE_LIBS := $(shell $(PKG_CONFIG) --libs $(MODULES))
 
 .PHONY: all clean install
 
