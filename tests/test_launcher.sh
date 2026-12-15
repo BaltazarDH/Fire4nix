@@ -9,6 +9,7 @@ cat > "$TMP/bin/flatpak" <<'EOF'
 #!/bin/sh
 if [ "$1" = info ] && [ "$2" = org.chromium.Chromium ]; then exit 0; fi
 if [ "$1" = run ] && [ "$2" = org.chromium.Chromium ]; then
+  printf 'FAKE_FLATPAK_LAUNCH %s\n' "$3"
   printf 'browser_started:%s\n' "$3" >> "$FIRE4NIX_TEST_LOG"
   sleep 0.4
   printf 'browser_exited\n' >> "$FIRE4NIX_TEST_LOG"
@@ -29,7 +30,7 @@ sh -n "$ROOT/scripts/fire4nix-session.sh"
 : > "$TMP/actions"
 PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto \
   sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output"
-grep -q 'https://example.org' "$TMP/output"
+grep -q 'FAKE_FLATPAK_LAUNCH https://example.org' "$TMP/output"
 : > "$TMP/actions"
 PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto \
   sh "$ROOT/scripts/fire4nix-session.sh" https://example.org
