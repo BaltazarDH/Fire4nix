@@ -15,6 +15,7 @@ unpack() {
   mkdir -p "${PKG_BUILD}"
   cp -p "${PKG_DIR}/launcher/fire4nix-launcher.c" "${PKG_BUILD}/"
   cp -p "${PKG_DIR}/launcher/Makefile" "${PKG_BUILD}/"
+  cp -p "${PKG_DIR}/launcher/fire4nix-browser.sh" "${PKG_BUILD}/"
 }
 
 make_target() {
@@ -28,4 +29,6 @@ make_target() {
 
 makeinstall_target() {
   make -C "${PKG_BUILD}" install DESTDIR="${INSTALL}"
+  mkdir -p "${INSTALL}/usr/bin"
+  install -m 0755 "${PKG_BUILD}/fire4nix-browser.sh" "${INSTALL}/usr/bin/fire4nix-browser"
 }
