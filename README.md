@@ -464,3 +464,19 @@ Saída confirmada:
 - `GIT_ORGANIZATION=ROCKNIX`, `GIT_REPO=distribution`
 
 Interpretação: aparelho executa imagem oficial ROCKNIX 20261201, branch `next`, compilada para RK3326/aarch64. Não presumir comportamento de uma distribuição Linux convencional nem disponibilidade de gerenciador de pacotes. Investigar estrutura e metadados da imagem antes de decidir a distribuição do motor de navegador. Nenhuma instalação ou alteração de sistema foi feita.
+
+### Inspeção de /etc (2026-12-15)
+
+Executado `ls -la /etc`. O trecho de saída recebido mostra configurações típicas da imagem ROCKNIX e vários caminhos persistentes redirecionados para `/storage/.config` ou `/storage/.cache`, incluindo:
+- `/etc/modprobe.d -> /storage/.config/modprobe.d`
+- `/etc/modules-load.d -> /storage/.config/modules-load.d`
+- `/etc/sysctl.d -> /storage/.config/sysctl.d`
+- `/etc/tmpfiles.d -> /storage/.config/tmpfiles.d`
+- `/etc/wireplumber -> /storage/.config/wireplumber`
+- `/etc/machine-id -> /storage/.cache/systemd-machine-id`
+- `/etc/shadow -> /storage/.cache/shadow`
+- `/etc/timezone -> /storage/.cache/system_timezone`
+
+Também aparecem `/etc/os-release`, `/etc/release` e diretórios de systemd, udev, Vulkan, mpv e Wayland/XDG. O trecho recebido é parcial (começa no meio da listagem), portanto não permite concluir que não existam outros arquivos relevantes ou metadados de pacotes em /etc.
+
+Conclusão operacional: ROCKNIX usa uma camada de configuração persistente em /storage para vários componentes. Não modificar esses arquivos durante a investigação. Próxima inspeção será o conteúdo do arquivo /etc/release.
