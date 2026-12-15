@@ -328,3 +328,50 @@ Release oficial publicado em 14/12/2026:
 - Página oficial: https://wpewebkit.org/release/wpewebkit-2.54.5.html
 
 Antes de qualquer build, o download no host deve ser validado com esse SHA-256. O tarball tem apenas o código-fonte WPE; não inclui dependências binárias nem garante que o pacote final caiba na RAM/storage do R36H. O checksum deve ser usado para verificar integridade, não como prova de compatibilidade.
+
+## Correção de dependências criptográficas e auditoria de receitas ROCKNIX — 15/12/2026
+
+A leitura direta do arquivo `Source/cmake/OptionsWPE.cmake` no tag imutável `wpewebkit-2.54.5` foi repetida para eliminar a ambiguidade introduzida por comparar com a branch principal mais recente do WebKit.
+
+### Resultado confirmado no tag 2.54.5
+
+- O CMake contém `find_package(LibGcrypt 1.7.0 REQUIRED)`.
+- O CMake contém `find_package(Tasn1 REQUIRED)`.
+- O CMake contém `find_package(Soup3 3.0.0 REQUIRED)`.
+- Nesse arquivo do tag 2.54.5, não existe a opção `USE_OPENSSL` nem a chamada `find_package(OpenSSL)` que aparece em código mais recente. Portanto, não transportar para 2.54.5 a configuração OpenSSL observada na branch principal atual. Para esta versão escolhida, libgcrypt e libtasn1 são dependências obrigatórias explícitas.
+- Isso corrige qualquer anotação anterior que sugerisse que OpenSSL 3.x poderia substituir libgcrypt/libtasn1 no WPE 2.54.5.
+
+### Receitas ROCKNIX realmente lidas na branch next
+
+- `packages/security/libgcrypt/package.mk`: libgcrypt 1.12.2, depende de `libgpg-error`; a receita compila e instala a biblioteca e copia `libgcrypt-config` para o sysroot. O arquivo não demonstra sozinho se todos os metadados/headers necessários ao CMake FindLibGcrypt estão exportados; verificar os artefatos após build.
+- `packages/security/libgpg-error/package.mk`: libgpg-error 1.61; configura biblioteca estática e remove binários/share da instalação final. A receita é dependência de build do libgcrypt, mas confirmar se o sysroot mantém os headers e a biblioteca estática exigidos.
+- `packages/security/gnutls/package.mk`: usa `--with-included-libtasn1`. Isso não fornece, por si só, um pacote independente libtasn1 com headers e metadados para o `find_package(Tasn1 REQUIRED)` do WebKit. Tratar libtasn1 como bloqueador até existir receita standalone ou prova de outra instalação de desenvolvimento compatível.
+- `packages/web/nghttp2/package.mk`: nghttp2 1.70.0, habilita biblioteca compartilhada e desabilita docs; precisa validar headers e `libnghttp2.pc` no sysroot.
+- `packages/textproc/libxml2/package.mk`: libxml2 2.15.3, biblioteca compartilhada; desliga ICU e zlib. Confirmar `libxml-2.0.pc`, headers e linkagem antes de reutilizar em libsoup3/WPE.
+
+### Resultado da busca por componentes de rede
+
+A busca de código na branch `next` não encontrou receitas com os nomes `libsoup3` ou `glib-networking`. Para `libpsl`, os resultados encontrados apenas mostram:
+- curl configurado com `CURL_USE_LIBPSL=OFF`;
+- NetworkManager configurado com `libpsl=false`.
+
+Esses resultados não comprovam a existência de biblioteca libpsl reutilizável. A receita libsoup3 ainda precisa ser criada/portada, assim como glib-networking e libpsl, salvo se a auditoria posterior do sysroot encontrar artefatos já instalados.
+
+### Próximas ações técnicas
+
+1. Criar uma matriz por dependência com quatro verificações separadas: receita ROCKNIX, header no sysroot, arquivo `.pc`/config CMake e biblioteca/linkagem AArch64.
+2. Obter ou escrever receitas independentes para libtasn1, libpsl, glib-networking e libsoup3, respeitando as versões e dependências da versão escolhida.
+3. Confirmar se `libgcrypt-config` é suficiente para o módulo FindLibGcrypt usado pelo WebKit ou se também será necessário gerar/instalar `libgcrypt.pc`.
+4. Não começar a compilação integral do WebKit enquanto o grafo de dependências não fechar no sysroot ROCKNIX.
+5. Manter TLS/HTTPS e sandbox; não remover dependências criptográficas para forçar a configuração.
+
+**Estado:** leitura estática confirmada; nenhuma receita nova criada; nenhum build iniciado; nenhum arquivo do R36H alterado.
+
+Fontes:
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/OptionsWPE.cmake
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/libgcrypt/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/libgpg-error/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/gnutls/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/web/nghttp2/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/textproc/libxml2/package.mk
+- https://www.linuxfromscratch.org/blfs/view/git/basicnet/libsoup3.html
