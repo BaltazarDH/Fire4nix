@@ -1,0 +1,218 @@
+name: Fire4Nix ROCKNIX WPE cross-build
+
+on:
+  push:
+    branches:
+      - feature/ssh-deploy-rocknix
+    paths:
+      - "packaging/rocknix/packages/**"
+      - "packaging/rocknix/overrides/**"
+      - "packaging/rocknix/launcher/**"
+      - "packaging/rocknix/apply-overlay.sh"
+      - "packaging/rocknix/validate-wpe-artifacts.sh"
+      - ".github/workflows/rocknix-wpe-build.yml"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: ROCKNIX target; its dependencies are resolved by scripts/build
+        type: choice
+        required: true
+        default: fire4nix-launcher
+        options:
+          - libtasn1
+          - libpsl
+          - glib-networking
+          - libsoup
+          - wpewebkit
+          - fire4nix-launcher
+      rocknix_ref:
+        description: ROCKNIX branch, tag or commit (defaults to the audited source revision)
+        type: string
+        required: true
+        default: "197692608a91c4c474266384ce7f198554867858"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fire4nix-rocknix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-rk3326:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      ROCKNIX_DIR: ${{ runner.temp }}/ROCKNIX
+      ROCKNIX_BUILDER: ghcr.io/rocknix/rocknix-build@sha256:c51ef6d26d4620534043ccccec76a8008bededcbb20998dfba239ed1b0dfce01
+      BUILD_PACKAGE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.package || 'fire4nix-launcher' }}
+      ROCKNIX_REF: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.rocknix_ref || '197692608a91c4c474266384ce7f198554867858' }}
+
+    steps:
+      - name: Checkout Fire4Nix
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Prepare disposable runner and output directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/fire4nix-rocknix-output"
+          : > "$RUNNER_TEMP/fire4nix-rocknix-output/rocknix-build.log"
+          sudo rm -rf -- \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/share/powershell \
+            /usr/local/lib/android/sdk \
+            /opt/hostedtoolcache/CodeQL
+
+      - name: Run host-side static tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check
+          bash -n packaging/rocknix/validate-wpe-artifacts.sh
+          bash -n packaging/rocknix/launcher/fire4nix-browser.sh
+          sh -n packaging/rocknix/apply-overlay.sh
+          sh -n packaging/rocknix/check-wpe-sysroot.sh
+          sh tests/test_launcher.sh
+
+      - name: Checkout pinned ROCKNIX source and apply overlay
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/ROCKNIX/distribution.git "$ROCKNIX_DIR"
+          git -C "$ROCKNIX_DIR" fetch --no-tags --depth=1 origin "$ROCKNIX_REF"
+          git -C "$ROCKNIX_DIR" checkout --detach FETCH_HEAD
+          rocknix_sha=$(git -C "$ROCKNIX_DIR" rev-parse HEAD)
+          echo "rocknix_sha=$rocknix_sha" >> "$GITHUB_OUTPUT"
+          echo "Fire4Nix commit: $GITHUB_SHA"
+          echo "ROCKNIX requested ref: $ROCKNIX_REF"
+          echo "ROCKNIX resolved commit: $rocknix_sha"
+          case "$BUILD_PACKAGE" in
+            libtasn1|libpsl|glib-networking|libsoup|wpewebkit|fire4nix-launcher) ;;
+            *) echo "::error::Unsupported package target: $BUILD_PACKAGE"; exit 2 ;;
+          esac
+          case "$ROCKNIX_REF" in
+            ""|-*|*..*|*[!A-Za-z0-9._/-]*)
+              echo "::error::Invalid ROCKNIX ref: $ROCKNIX_REF"
+              exit 2
+              ;;
+          esac
+          sh packaging/rocknix/apply-overlay.sh "$ROCKNIX_DIR"
+          test -f "$ROCKNIX_DIR/packages/web/wpewebkit/package.mk"
+          test -f "$ROCKNIX_DIR/packages/web/fire4nix-launcher/package.mk"
+          bash -n packaging/rocknix/launcher/fire4nix-browser.sh
+
+      - name: Pull pinned ROCKNIX build image
+        shell: bash
+        run: docker pull "$ROCKNIX_BUILDER"
+
+      - name: Refuse undersized runners
+        shell: bash
+        run: |
+          set -euo pipefail
+          available_kb=$(df -Pk "$ROCKNIX_DIR" | awk 'NR==2 {print $4}')
+          available_gib=$((available_kb / 1024 / 1024))
+          echo "Available build storage after checkout and image pull: ${available_gib} GiB"
+          if [ "$available_gib" -lt 35 ]; then
+            echo "::error::Only ${available_gib} GiB are available; refusing the targeted cross-build."
+            exit 1
+          fi
+
+      - name: Record build provenance
+        shell: bash
+        env:
+          ROCKNIX_SHA: ${{ steps.source.outputs.rocknix_sha }}
+        run: |
+          set -euo pipefail
+          export FIRE4NIX_SHA="$GITHUB_SHA"
+          export BUILD_ARCH="aarch64"
+          python3 - "$RUNNER_TEMP/fire4nix-rocknix-output/build-metadata.json" <<'PY'
+          import json
+          import os
+          import sys
+
+          metadata = {
+              "fire4nix_repository": os.environ["GITHUB_REPOSITORY"],
+              "fire4nix_commit": os.environ["FIRE4NIX_SHA"],
+              "workflow_run_id": os.environ["GITHUB_RUN_ID"],
+              "rocknix_repository": "https://github.com/ROCKNIX/distribution",
+              "rocknix_requested_ref": os.environ["ROCKNIX_REF"],
+              "rocknix_commit": os.environ["ROCKNIX_SHA"],
+              "project": "ROCKNIX",
+              "device": "RK3326",
+              "architecture": os.environ["BUILD_ARCH"],
+              "package": os.environ["BUILD_PACKAGE"],
+              "builder_image": os.environ["ROCKNIX_BUILDER"],
+              "validation": "pending",
+          }
+          with open(sys.argv[1], "w", encoding="utf-8") as output:
+              json.dump(metadata, output, indent=2, sort_keys=True)
+              output.write("\n")
+          PY
+
+      - name: Build selected package and validate AArch64 outputs
+        shell: bash
+        env:
+          ROCKNIX_SHA: ${{ steps.source.outputs.rocknix_sha }}
+        run: |
+          set -euo pipefail
+          build_root="$ROCKNIX_DIR/build.ROCKNIX-RK3326.aarch64"
+          docker run --init --rm \
+            --user "$(id -u):$(id -g)" \
+            --env PROJECT=ROCKNIX \
+            --env DEVICE=RK3326 \
+            --env ARCH=aarch64 \
+            --env BUILD_DIR="$ROCKNIX_DIR" \
+            --env BUILD_PACKAGE="$BUILD_PACKAGE" \
+            --env CONCURRENCY_MAKE_LEVEL=2 \
+            --env CONCURRENCY_LOAD=3 \
+            --volume "$ROCKNIX_DIR:$ROCKNIX_DIR" \
+            --workdir "$ROCKNIX_DIR" \
+            "$ROCKNIX_BUILDER" \
+            bash -lc 'set -euo pipefail
+              ./scripts/build "$BUILD_PACKAGE"
+              compiler=./build.ROCKNIX-RK3326.aarch64/toolchain/bin/aarch64-rocknix-linux-gnu-gcc
+              printf "TARGET_COMPILER=%s\n" "$("$compiler" --version | head -n 1)"
+              printf "TARGET_TRIPLE=%s\n" "$("$compiler" -dumpmachine)"' \
+            2>&1 | tee "$RUNNER_TEMP/fire4nix-rocknix-output/rocknix-build.log"
+
+          bash packaging/rocknix/validate-wpe-artifacts.sh "$build_root" "$BUILD_PACKAGE" \
+            | tee "$RUNNER_TEMP/fire4nix-rocknix-output/validation.txt"
+
+          export TARGET_COMPILER=$(sed -n 's/^TARGET_COMPILER=//p' "$RUNNER_TEMP/fire4nix-rocknix-output/rocknix-build.log" | head -n 1)
+          export TARGET_TRIPLE=$(sed -n 's/^TARGET_TRIPLE=//p' "$RUNNER_TEMP/fire4nix-rocknix-output/rocknix-build.log" | head -n 1)
+          test -n "$TARGET_COMPILER"
+          test "$TARGET_TRIPLE" = "aarch64-rocknix-linux-gnu"
+          tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
+            --directory="$build_root" --create --file=- install_pkg \
+            | gzip --no-name > "$RUNNER_TEMP/fire4nix-rocknix-output/install_pkg.tar.gz"
+
+          export METADATA_FILE="$RUNNER_TEMP/fire4nix-rocknix-output/build-metadata.json"
+          export VALIDATION_RESULT="passed"
+          python3 - <<'PY'
+          import json
+          import os
+
+          with open(os.environ["METADATA_FILE"], encoding="utf-8") as source:
+              metadata = json.load(source)
+          metadata["validation"] = os.environ["VALIDATION_RESULT"]
+          metadata["target_compiler"] = os.environ["TARGET_COMPILER"]
+          metadata["target_triple"] = os.environ["TARGET_TRIPLE"]
+          with open(os.environ["METADATA_FILE"], "w", encoding="utf-8") as output:
+              json.dump(metadata, output, indent=2, sort_keys=True)
+              output.write("\n")
+          PY
+
+      - name: Publish logs, provenance and package staging
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fire4nix-rocknix-rk3326-${{ github.run_id }}
+          path: ${{ runner.temp }}/fire4nix-rocknix-output/
+          if-no-files-found: warn
+          retention-days: 7
+          compression-level: 0
