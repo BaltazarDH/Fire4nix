@@ -80,3 +80,13 @@ PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build wpewebkit
 The build system recursively resolves `PKG_DEPENDS_TARGET`; the explicit order above is useful for catching the first failing package. Do not run `scripts/install` or a full image build for this validation. After each package, run the sysroot inventory script against the actual `SYSROOT_PREFIX`/shared target sysroot and inspect ELF architecture/linkage.
 
 The WPE recipe's first profile deliberately has no audio/video. Media support needs a separate GStreamer override because the stock ROCKNIX gst-plugins-base recipe disables several components that WebKit's CMake checks expect.
+
+## Aplicar o overlay automaticamente
+
+No host Linux, depois de clonar/atualizar Fire4Nix e ROCKNIX:
+
+```sh
+sh /caminho/Fire4nix/packaging/rocknix/apply-overlay.sh /caminho/ROCKNIX
+```
+
+O script copia cinco receitas e quatro overrides. Se qualquer destino já existir, ele interrompe sem sobrescrever; compare e integre manualmente nesse caso. Ele não executa build nem instalação.
