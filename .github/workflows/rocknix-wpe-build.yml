@@ -1,0 +1,135 @@
+name: Fire4Nix ROCKNIX WPE cross-build
+
+on:
+  push:
+    branches:
+      - feature/ssh-deploy-rocknix
+    paths:
+      - "packaging/rocknix/**"
+      - ".github/workflows/rocknix-wpe-build.yml"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: ROCKNIX package target (dependencies are resolved recursively)
+        type: choice
+        required: true
+        default: fire4nix-launcher
+        options:
+          - libtasn1
+          - libpsl
+          - glib-networking
+          - libsoup
+          - wpewebkit
+          - fire4nix-launcher
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fire4nix-rocknix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-rk3326:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      ROCKNIX_DIR: ${{ runner.temp }}/ROCKNIX
+      ROCKNIX_BUILDER: ghcr.io/rocknix/rocknix-build:latest
+      BUILD_PACKAGE: ${{ inputs.package || 'fire4nix-launcher' }}
+
+    steps:
+      - name: Checkout Fire4Nix
+        uses: actions/checkout@v4
+        with:
+          ref: feature/ssh-deploy-rocknix
+
+      - name: Reclaim disposable runner storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/powershell
+          sudo rm -rf /usr/local/lib/android/sdk /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Clone ROCKNIX next
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch next https://github.com/ROCKNIX/distribution.git "$ROCKNIX_DIR"
+          git -C "$ROCKNIX_DIR" rev-parse HEAD | tee "$RUNNER_TEMP/rocknix-revision.txt"
+
+      - name: Apply Fire4Nix package overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          sh packaging/rocknix/apply-overlay.sh "$ROCKNIX_DIR"
+          bash -n packaging/rocknix/launcher/fire4nix-browser.sh
+          bash -n "$ROCKNIX_DIR/packages/web/fire4nix-launcher/launcher/fire4nix-browser.sh"
+          test -f "$ROCKNIX_DIR/packages/web/wpewebkit/package.mk"
+          test -f "$ROCKNIX_DIR/packages/web/fire4nix-launcher/package.mk"
+
+      - name: Check available build storage
+        id: storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          available_kb=$(df -Pk "$RUNNER_TEMP" | awk 'NR==2 {print $4}')
+          available_gb=$((available_kb / 1024 / 1024))
+          echo "available_gb=$available_gb" >> "$GITHUB_OUTPUT"
+          echo "Available runner storage: ${available_gb} GiB"
+          if [ "$available_gb" -lt 35 ]; then
+            echo "::error::Only ${available_gb} GiB are available. Refusing to start a large cross-build on an undersized runner."
+            exit 1
+          fi
+
+      - name: Pull official ROCKNIX build environment
+        run: docker pull "$ROCKNIX_BUILDER"
+
+      - name: Generate ROCKNIX build environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$ROCKNIX_DIR"
+          ./scripts/get_env > .env
+          test -s .env
+
+      - name: Cross-build selected package for RK3326 AArch64
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            --env-file "$ROCKNIX_DIR/.env" \
+            --user 0:0 \
+            -v "$ROCKNIX_DIR:$ROCKNIX_DIR" \
+            -w "$ROCKNIX_DIR" \
+            "$ROCKNIX_BUILDER" \
+            bash -lc "PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build '$BUILD_PACKAGE'" \
+            2>&1 | tee "$RUNNER_TEMP/rocknix-build.log"
+
+      - name: Package build outputs
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          install -d "$RUNNER_TEMP/fire4nix-rocknix-output"
+          found=0
+          for install_dir in "$ROCKNIX_DIR"/build.*/install_pkg; do
+            if [ -d "$install_dir" ]; then
+              tar -C "$(dirname "$install_dir")" -czf "$RUNNER_TEMP/fire4nix-rocknix-output/install_pkg.tar.gz" "$(basename "$install_dir")"
+              found=1
+              break
+            fi
+          done
+          test "$found" -eq 1
+          cp "$RUNNER_TEMP/rocknix-revision.txt" "$RUNNER_TEMP/fire4nix-rocknix-output/"
+          cp "$RUNNER_TEMP/rocknix-build.log" "$RUNNER_TEMP/fire4nix-rocknix-output/"
+
+      - name: Upload package build outputs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fire4nix-rocknix-rk3326-aarch64
+          path: ${{ runner.temp }}/fire4nix-rocknix-output/
+          if-no-files-found: error
+          retention-days: 7
