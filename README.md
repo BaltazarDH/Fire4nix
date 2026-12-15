@@ -768,3 +768,7 @@ Foram adicionados overrides locais (sem alterar receitas globais) para ICU, Harf
 ### Host build tools
 
 The WPE recipe uses CMake/Ninja/Python3/Bison/Flex host tools; ROCKNIX's official build container already includes Perl and gperf. `USE_SYSTEM_UNIFDEF=OFF` avoids depending on a system `unifdef` executable, which is not installed by the stock ROCKNIX Dockerfile. This configuration still requires validation by an actual cross-build.
+
+### Aplicação segura do overlay ROCKNIX
+
+Foi criado `packaging/rocknix/apply-overlay.sh`: recebe o caminho de um checkout ROCKNIX no host, copia as cinco receitas e quatro overrides para os destinos corretos e **recusa sobrescrever qualquer arquivo existente**. É uma preparação local do checkout, não um build nem instalação no dispositivo.
