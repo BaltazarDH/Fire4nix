@@ -742,3 +742,13 @@ O código de `scripts/build` e `config/functions` confirma que ROCKNIX compila p
 Receitas verificadas: GLib 2.89.3, GnuTLS 3.8.13, ICU 78.3, libidn2 2.3.8, nghttp2 1.70.0, libxml2 2.15.3, SQLite 3.53.4, libgcrypt 1.12.2 e libgpg-error 1.61. Elas são candidatas de reutilização; headers, bibliotecas e arquivos .pc ainda precisam ser confirmados no sysroot ARM64. GnuTLS usa libtasn1 e libunistring embutidos, o que não atende automaticamente os detectores independentes do WPE/libpsl. libsoup 3.8.2 precisa de GLib, nghttp2, SQLite, libpsl e zlib; libxml2 é requisito explícito do WPE, mas não foi encontrado como requisito direto do Meson libsoup 3.8.2.
 
 Próximo passo: fechar e compilar receitas standalone de libtasn1, libpsl (ICU se os artefatos target forem confirmados), glib-networking (GnuTLS) e libsoup; depois WPE 2.54.5. Não foi iniciado build nem alterado o dispositivo.
+
+### Checksums fixados para as receitas de rede
+
+Fontes candidatas e SHA-256 oficiais/verificados:
+- libtasn1 4.21.0: `1d8a444a223cc5464240777346e125de51d8e6abf0b8bac742ac84609167dc87`
+- libpsl 0.23.3: `93941f85a1e7bd593fa94f299233cb5dfc91cd144fd9a78a6ceb75001c5b03be`
+- glib-networking 2.90.1: `ea95636590098355a05e3027579dba1a9a950b05e456b2488ea03d82e4b6c18a`
+- libsoup 3.8.2: `9e15633566bf262f052a7cd5b873538df83477b966ac5c7ca9705b2d0bad9570`
+
+libsoup 3.8.2 é o `LATEST-IS` no GNOME em 13/12/2026. glib-networking 2.90.1 inclui correções de segurança no backend GnuTLS e deve ser mantida como candidata atual. Links e detalhes de verificação em `docs/WPE-ARM64-RESEARCH.md`. Os checksums ainda precisam ser confirmados no download efetivo do host de build.
