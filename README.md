@@ -672,3 +672,9 @@ O conteúdo de `/usr/lib32/pkgconfig/wayland-client.pc` declara Wayland Client v
 A consulta `ls -ld /usr/include /usr/include/EGL /usr/include/GLES* /usr/lib/pkgconfig /usr/lib64/pkgconfig /usr/share/pkgconfig 2>/dev/null` não retornou linhas. Como a consulta suprimiu erros, o resultado indica que nenhum dos caminhos consultados foi listado; não permite distinguir individualmente quais caminhos inexistem ou não puderam ser acessados.
 
 Conclusão: até aqui, há runtime AArch64 funcional para Wayland e Mali EGL/GLES (comprovado pelo glmark2-es2-wayland), mas não foi localizado um conjunto de headers e metadados de desenvolvimento AArch64. Não instalar nem alterar componentes do sistema raiz; continuar a investigação somente leitura e planejar a compilação cruzada fora do aparelho.
+
+### Verificação de compiladores e ferramentas de build locais (15/12/2026)
+
+A consulta `command -v clang clang++ aarch64-linux-gnu-gcc aarch64-none-linux-gnu-gcc cmake meson ninja` não retornou caminhos. Portanto, nenhum desses executáveis foi encontrado no PATH do shell ROCKNIX durante a verificação.
+
+Isso reforça que o aparelho não oferece, no ambiente atual, um toolchain local evidente para compilar o navegador. Não prova ausência absoluta de ferramentas em diretórios fora do PATH. A estratégia recomendada permanece compilar/empacotar fora do R36H para AArch64, validar ABI e dependências contra o runtime ROCKNIX e instalar os artefatos somente em `/storage`.
