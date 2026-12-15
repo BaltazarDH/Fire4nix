@@ -70,4 +70,18 @@ if grep -q 'browser_flag:--kiosk' "$TMP/actions"; then
   exit 1
 fi
 grep -q 'FAKE_FLATPAK_LAUNCH org.chromium.Chromium https://example.org' "$TMP/output"
-echo "PASS: Flatpak local-file access, kiosk toggle, gamepad lifecycle and opt-out"
+: > "$TMP/actions"
+PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=chromium \
+  sh "$ROOT/scripts/fire4nix-session.sh" https://example.org &
+SESSION_PID=$!
+tries=0
+while [ "$tries" -lt 30 ]; do
+  if grep -q 'browser_started:' "$TMP/actions" 2>/dev/null; then break; fi
+  sleep 0.05
+  tries=$((tries + 1))
+done
+kill -TERM "$SESSION_PID"
+wait "$SESSION_PID" 2>/dev/null || true
+grep -q 'browser_terminated' "$TMP/actions"
+grep -q 'gamepad_stopped' "$TMP/actions"
+echo "PASS: Flatpak access, kiosk toggle, gamepad lifecycle, opt-out and signal cleanup"
