@@ -278,3 +278,43 @@ Fontes:
 - https://www.linuxfromscratch.org/blfs/view/git/basicnet/libsoup3.html
 - https://github.com/ROCKNIX/distribution/tree/next/packages/web
 - https://github.com/ROCKNIX/distribution/tree/next/packages/wayland
+
+## Verificação das receitas existentes e rota TLS — 15/12/2026
+
+Leitura dos arquivos reais de receita na branch ROCKNIX/distribution:next.
+
+### Componentes que podem ser reaproveitados (com ressalvas)
+
+- nghttp2 1.70.0: receita existente, compila biblioteca compartilhada, mas post_makeinstall_target remove /usr/share. Precisa confirmar que headers e libnghttp2.pc são instalados no sysroot para libsoup.
+- SQLite 3.53.4: receita existente, habilita biblioteca compartilhada e instala no sysroot. A URL é versionada para 2026.
+- libxml2 2.15.3: receita existente, biblioteca compartilhada e headers; desliga ICU e zlib. Isso não impede necessariamente libsoup, mas precisa validar libxml-2.0.pc e linkagem no sysroot.
+- libxslt 1.1.45: receita existente; dependência opcional WPE controlada por ENABLE_XSLT.
+- wayland-protocols 1.49: receita existente; versão excede o mínimo WPE 1.24.
+- libepoxy 1.5.10: receita existente; satisfaz o mínimo WPE 1.5.4.
+- ATK 2.38.0 e at-spi2-core 2.61.1: receitas existem, mas a receita at-spi2-core do projeto desliga introspecção e docs e tem ajustes de X11/Wayland. É possível manter ATK desativado no primeiro build se o CMake permitir USE_ATK=OFF; confirmar se isso é aceitável para os requisitos de acessibilidade do produto.
+- OpenSSL 3.6.3: existe receita e versão atende o mínimo 3.0 caso o build use OpenSSL. Contudo, no arquivo OptionsWPE.cmake do tag 2.54.5 lido anteriormente, LibGcrypt e Tasn1 aparecem como dependências obrigatórias no bloco inicial; não assumir que ativar OpenSSL elimina essas dependências nesse tag sem revalidar a condição no CMake e no código de configuração.
+
+### Bloqueios de rede mais específicos
+
+- A receita curl explicitamente configura CURL_USE_LIBPSL=OFF; não é evidência de que libpsl seja construída/instalada. Busca não encontrou receita independente de libpsl.
+- GnuTLS 3.8.13 usa --with-included-libtasn1, ou seja, embute libtasn1 em sua própria build e não garante libtasn1.so, headers ou libtasn1.pc no sysroot. WPE pede find_package(Tasn1 REQUIRED); uma receita própria ou outra origem de libtasn1 pode ser necessária.
+- GnuTLS não substitui automaticamente glib-networking: este último fornece módulos TLS para GIO, e não foi localizada receita independente.
+- nghttp2 é reaproveitável apenas depois de verificar artefatos de desenvolvimento; não basta a receita existir.
+- A ausência de Manette não bloqueia a compilação básica se a detecção opcional falhar; porém, o Gamepad API do navegador poderá ficar sem backend de gamepad. Fire4Nix deve manter seu próprio roteamento de controles como caminho primário.
+
+### Conclusão da arquitetura de dependências
+
+O caminho não é um bundle WPE pequeno de um único arquivo. O conjunto mínimo ainda exige criar/portar receitas para libsoup3, glib-networking e libpsl (e possivelmente libtasn1), ou comprovar que já estão disponíveis no sysroot com os módulos e metadados corretos. Não desligar TLS nem contornar a detecção de dependências.
+
+**Próxima tarefa técnica:** comparar versões mínimas do CMake 2.54.5 com as receitas ROCKNIX e montar tabela de compatibilidade de headers, .pc, .so e dependências transitivas; depois criar receitas faltantes em branch de desenvolvimento do checkout ROCKNIX no host, não no dispositivo.
+
+Estado: inspeção estática de receitas concluída; nenhuma compilação executada.
+
+Fontes:
+- https://github.com/ROCKNIX/distribution/blob/next/packages/web/nghttp2/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/web/curl/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/gnutls/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/openssl/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/textproc/libxml2/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/databases/sqlite/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/wayland/wayland-protocols/package.mk
