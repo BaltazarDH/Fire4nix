@@ -726,3 +726,7 @@ A conferência direta do `OptionsWPE.cmake` no tag `wpewebkit-2.54.5` confirmou 
 A busca na branch ROCKNIX `next` não encontrou receitas para libsoup3 ou glib-networking. Para libpsl, as receitas encontradas explicitamente desativam essa integração (curl: `CURL_USE_LIBPSL=OFF`; NetworkManager: `libpsl=false`). Assim, libsoup3, glib-networking, libpsl e libtasn1 continuam como lacunas de receita/SDK até prova de artefatos no sysroot. nghttp2 1.70.0 e libxml2 2.15.3 têm receitas existentes, mas ainda precisam ser validados quanto a headers, .pc/config CMake e linkagem AArch64. Nenhuma receita foi criada e nenhum build foi executado.
 
 Detalhes, versões e referências em `docs/WPE-ARM64-RESEARCH.md`.
+
+### Critérios reais de detecção CMake para as dependências criptográficas e libsoup
+
+A leitura dos módulos `FindLibGcrypt.cmake`, `FindTasn1.cmake` e `FindSoup3.cmake` no tag WPE 2.54.5 refinou a auditoria: LibGcrypt requer headers e bibliotecas tanto de libgcrypt quanto de libgpg-error, além de `libgcrypt-config` ou pkg-config; Tasn1 requer uma biblioteca independente `libtasn1`; Soup3 precisa da biblioteca `libsoup-3.0` e do header `libsoup/soup.h` (o .pc é preferido para versão, mas o CMake tem fallback). A receita ROCKNIX de libgpg-error ser estática não é automaticamente um problema, mas exige verificar `gpg-error.h` e `libgpg-error.a` no sysroot. A receita GnuTLS com libtasn1 embutida continua sem garantir a biblioteca independente exigida. Não houve build.
