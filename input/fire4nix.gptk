@@ -37,7 +37,7 @@ right_analog_right = right
 right_analog_up = repeat
 right_analog_down = repeat
 
-# Select+A: home, Select+B: quit, Select+X: reload.
+# Select+A: history, Select+B: quit, Select+X: reload.
 a_hk = h
 a_hk = add_ctrl
 b_hk = q
