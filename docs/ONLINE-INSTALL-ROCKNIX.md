@@ -81,6 +81,6 @@ mv ~/Fire4Nix.backup.DATAHORA ~/Fire4Nix
 
 - O download direto requer internet funcional e certificados TLS válidos no ROCKNIX.
 - O repositório precisa permanecer público até o término do download.
-- O padrão usa a branch `feature/ssh-deploy-rocknix`; para reprodução estrita de uma versão, informe um SHA de commit como argumento.
+- O padrão usa o SHA imutável `b3ca84a33147cd2664a49dbcc2444ffd79632e05c27bf2226217860e83936f9f`, para baixar uma fotografia reproduzível do código. É possível informar outra branch, tag ou SHA como argumento.
 - A validação do pacote não prova compatibilidade do motor gráfico, renderização, áudio ou controles no aparelho.
 - Nenhuma validação física foi feita; o R36H ainda precisa ser testado.
