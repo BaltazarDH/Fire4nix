@@ -80,3 +80,15 @@ Em um runner GitHub Actions autorizado (ou runner Linux x86_64 compatível) com 
 4. Auditar closure/ABI e montar o bundle sem copiar bibliotecas EGL/GLES/GBM/Wayland/DRM/Mali do sistema. Não instalar no dispositivo até validações de TLS, sandbox, Wayland e processos.
 
 Se o workflow novamente falhar sem jobs, o bloqueio é no agendamento/permissão do GitHub: habilitar Actions para runner autorizado é pré-requisito; repetir o build no Codespace atual não é seguro.
+
+
+## Correções posteriores — recuperação do GitHub Actions (2026-12-15)
+
+A auditoria posterior encontrou duas incompatibilidades no workflow, ambas confirmadas pelos logs:
+
+1. `runner.temp` estava referenciado no `env` do job, onde o contexto `runner` não é permitido. O caminho `ROCKNIX_DIR` passou a ser definido na primeira etapa usando a variável de ambiente do runner e exportado via `GITHUB_ENV`. O job passou a ser criado.
+2. O repositório Fire4Nix usa object format SHA-256 (IDs de 64 caracteres), mas `actions/checkout` v4.2.2 inicializava o repositório local em SHA-1. O log confirmou `fatal: mismatched algorithms: client sha1; server sha256`. A action foi atualizada para o commit imutável v6.0.3 `df4cb1c069e1874edd31b4311f1884172cec0e10`, que adiciona suporte a SHA-256.
+
+O workflow foi copiado para `main` para habilitar `workflow_dispatch` (commit `e3eff59e5fe80702de2a167ba15ba48466ce2765fac0c95135f22704bea105b1`) e atualizado na branch de desenvolvimento (commit `69c1394f75f80e883be39d17a30dad333d2ee07b2856de5cb83032386fab3497`).
+
+Run #15 `49621388281`: `Checkout Fire4Nix` e `Verify immutable Fire4Nix revision` passaram. Na última verificação, o job `152817352294` ainda executava a preparação do runner. Não há confirmação de build WPE ou artefato até que as etapas de build e validação concluam.
