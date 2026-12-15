@@ -113,3 +113,7 @@ O launcher também instala `/usr/bin/fire4nix-browser`, wrapper relocável que e
 - wrapper em `/storage/Fire4Nix/bin/fire4nix-browser`.
 
 Não copiar bibliotecas Mali/EGL/GLES/GBM/Wayland/DRM genéricas para o bundle. O wrapper define `WEBKIT_EXEC_PATH`, `GIO_EXTRA_MODULES`, `LD_LIBRARY_PATH` e diretórios XDG persistentes.
+
+### Integridade dos pacotes
+
+Os checksums dos tarballs libtasn1 4.21.0 e libpsl 0.23.3 foram conferidos contra fontes de release independentes. libpsl declara MIT e BSD-3-Clause. O host deve ainda verificar os arquivos baixados no momento do build; checksum registrado não substitui verificação local.
