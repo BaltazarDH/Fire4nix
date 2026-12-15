@@ -64,3 +64,19 @@ Copiar também os arquivos de `overrides/projects/ROCKNIX/packages/` para o dire
 O sandbox permanece ligado. O CMake grava os caminhos absolutos `/storage/Fire4Nix/bin/bwrap` e `/storage/Fire4Nix/bin/xdg-dbus-proxy`; o deploy deverá copiar esses executáveis e suas bibliotecas runtime para o bundle. O build cross não executa esses binários, mas o runtime precisa validar namespaces, seccomp, D-Bus proxy e permissões no R36H.
 
 **A receita WPE e os overrides são rascunhos não testados.** Não copiar para o aparelho. Antes de build real, conferir os nomes de dependências no checkout, validar os quatro overrides e executar build por pacote no host ROCKNIX.
+
+## Build order (host only)
+
+After copying recipes and overrides into a clean ROCKNIX checkout, build packages individually. Example from the ROCKNIX repository root:
+
+```sh
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libtasn1
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libpsl
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build glib-networking
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libsoup
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build wpewebkit
+```
+
+The build system recursively resolves `PKG_DEPENDS_TARGET`; the explicit order above is useful for catching the first failing package. Do not run `scripts/install` or a full image build for this validation. After each package, run the sysroot inventory script against the actual `SYSROOT_PREFIX`/shared target sysroot and inspect ELF architecture/linkage.
+
+The WPE recipe's first profile deliberately has no audio/video. Media support needs a separate GStreamer override because the stock ROCKNIX gst-plugins-base recipe disables several components that WebKit's CMake checks expect.
