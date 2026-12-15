@@ -617,3 +617,13 @@ Linux RK3326 7.1.2 #1 SMP PREEMPT Tue Dec 1 20:43:45 UTC 2026 aarch64 GNU/Linux
 **Confirmado:** kernel Linux 7.1.2, arquitetura AArch64/ARM64, build SMP PREEMPT, host RK3326. A data indicada na string do kernel é 1º de dezembro de 2026.
 
 **Implicação:** qualquer engine/browser binário deve ser compatível com AArch64 e com a ABI/runtime do ROCKNIX (glibc 2.44 já observada). Não assumir que um binário Linux ARM64 genérico será compatível sem validar suas dependências e execução. Manter instalação em `/storage`; não modificar a raiz SquashFS somente leitura.
+
+### Pesquisa upstream: WPE WebKit 2.54 e integração Wayland — 2026-12-15
+
+Pesquisa na documentação oficial do projeto WPE WebKit:
+- WPE WebKit 2.54.0 tornou estável e habilitada por padrão a API **WPEPlatform**. A documentação atual informa que a integração Wayland, DRM/KMS e headless é fornecida pelo próprio WPE WebKit; para novos projetos, não é necessário usar libwpe, WPEBackend-fdo ou Cog (componentes legados). Referências: https://wpewebkit.org/release/wpewebkit-2.54.0.html e https://wpewebkit.org/about/faq.html.
+- A página oficial de desenvolvedores descreve WPE como o port WebKit para Linux embarcado, sem dependência obrigatória de toolkits de UI como GTK. Referência: https://wpewebkit.org/developers/.
+- WPE WebKit 2.54.1 corrigiu a integração Wayland com libwayland-client 1.25 ou mais recente, entre outras correções. Referência: https://wpewebkit.org/release/wpewebkit-2.54.1.html.
+- A série 2.52.6 teve correções de consumo de memória em páginas com fontes variáveis, mas usa geração anterior da API. Referência: https://wpewebkit.org/release/wpewebkit-2.52.6.html.
+
+**Direção técnica provisória:** avaliar primeiro WPE WebKit 2.54.x com WPEPlatform Wayland e um launcher mínimo próprio, em vez de adotar Cog/libwpe legado. Essa direção combina com a sessão Sway/Wayland já confirmada e evita exigir GTK para o motor. Ainda não é uma escolha final: falta confirmar a versão de libwayland no ROCKNIX, dependências nativas, compatibilidade com Mali EGL/GLES e consumo de RAM no RK3326. Não há binário WPE pronto nem teste de navegador no aparelho até esta etapa.
