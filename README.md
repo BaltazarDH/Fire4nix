@@ -187,6 +187,23 @@ Interpretação e decisões:
 
 Restrições de implantação: não usar o filesystem raiz cheio como destino; não instalar pacotes do sistema neste estágio; manter os dados do aplicativo em `/storage/Fire4Nix` ou subdiretórios próprios e validar permissões/montagem antes de definir cache e perfil.
 
+### Montagem dos filesystems do ROCKNIX R36H (2026-12-15)
+
+Comando executado: `mount | grep -E ' /storage | /tmp | on / '`.
+
+```text
+/dev/loop0 on / type squashfs (ro,relatime,errors=continue)
+/dev/mmcblk1p2 on /storage type ext4 (rw,noatime)
+tmpfs on /tmp type tmpfs (rw,nosuid,nodev,nr_inodes=1048576)
+```
+
+Conclusões:
+
+- `/` é uma imagem SquashFS somente leitura (`ro`). Isso confirma que não devemos tentar instalar ou alterar componentes do sistema na raiz; a partição cheia é também imutável pelo modo de montagem observado.
+- `/storage` é ext4 montado para leitura e escrita (`rw,noatime`). As opções exibidas não incluem `noexec`, portanto não há bloqueio `noexec` declarado nessa montagem. Isso favorece manter e executar o Fire4Nix e, se compatível, um motor portátil em `/storage`; ainda é necessário validar permissões e execução de um binário específico antes de depender disso.
+- `/tmp` é tmpfs com `rw,nosuid,nodev`; não é persistente e não deve ser usado para armazenar o motor instalado.
+- Estratégia de implantação: manter aplicação, binários portáteis, perfis e cache persistente sob `/storage/Fire4Nix` (ou diretório dedicado ali), sem gravar em `/usr` ou na raiz SquashFS. Não alterar opções de montagem.
+
 ### Instalação Fire4Nix no equipamento
 
 - Instalação online concluída com `ONLINE_INSTALL_OK=1` em `/storage/Fire4Nix`.
