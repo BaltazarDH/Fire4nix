@@ -132,3 +132,7 @@ O workflow `.github/workflows/rocknix-wpe-build.yml` foi adicionado à branch `f
 O primeiro run deve ser tratado como experimento. Runner padrão pode não ter armazenamento, RAM ou tempo suficientes para compilar todo o grafo WPE. Falhas por limite do runner não demonstram incompatibilidade do código com RK3326. Nenhum artefato deve ser instalado no R36H antes da auditoria ELF, dependências, sandbox e TLS.
 
 A documentação ROCKNIX recomenda 200 GB livres para uma compilação completa de dispositivo; este workflow tenta somente um pacote e suas dependências, não uma imagem de sistema. A disponibilidade de espaço do runner é medida antes de iniciar o build.
+
+### Resultado da primeira tentativa do workflow
+
+A execução inicial do GitHub Actions (run `49483733067`) terminou em falha e a API retornou zero jobs. Assim, não há evidência de que um runner tenha iniciado; clone, overlay, pull do container e build não foram executados. Os endpoints consultados não expuseram a causa detalhada. Tratar como falha anterior ao job, não como erro do WPE ou incompatibilidade RK3326. Não foi gerado artefato e não houve compilação. Investigar validação/acionamento do workflow antes de repetir a execução.
