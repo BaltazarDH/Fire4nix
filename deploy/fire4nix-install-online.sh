@@ -5,7 +5,7 @@ set -eu
 
 OWNER="BaltazarDH"
 REPO="Fire4nix"
-DEFAULT_REF="feature/ssh-deploy-rocknix"
+DEFAULT_REF="b3ca84a33147cd2664a49dbcc2444ffd79632e05c27bf2226217860e83936f9f"
 REF=${1:-$DEFAULT_REF}
 
 case "$REF" in
