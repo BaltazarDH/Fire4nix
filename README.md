@@ -490,3 +490,13 @@ cat /etc/release
 Resultado exato: `RK3326.aarch64-20261201`.
 
 Isso é consistente com `/etc/os-release`: imagem ROCKNIX para RK3326/aarch64, versão 20261201. A saída também confirma que o comando anterior de listagem de `/etc` continha caminhos de configuração persistente sob `/storage/.config` e `/storage/.cache`. Nenhuma alteração foi feita no dispositivo.
+
+### Inventário de /var/lib (2026-12-15)
+
+Comando executado:
+```sh
+ls -la /var/lib
+```
+Diretórios encontrados: `NetworkManager`, `dbus`, `private`, `samba` e `systemd`. Não apareceu diretório evidente de banco de pacotes nessa listagem.
+
+Limite da conclusão: a listagem de `/var/lib` não prova que inexista inventário de pacotes em outros caminhos; apenas não identificou um banco convencional nesse diretório. Nenhuma alteração foi feita.
