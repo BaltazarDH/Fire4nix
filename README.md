@@ -387,3 +387,19 @@ Resultado:
 - Nenhum dos nomes EGL/GLES consultados apareceu nesse filtro.
 
 Interpretação: o executável usa carregamento dinâmico de bibliotecas/símbolos, mas esta saída isolada não identifica o nome do módulo carregado nem confirma que EGL/GLES sejam resolvidos por essas chamadas específicas. O próximo teste é procurar strings relacionadas a EGL/GLES e nomes de bibliotecas no binário.
+
+### Strings do benchmark: EGL/GLES e Wayland — 2026-12-15
+
+Comando:
+`strings /usr/bin/glmark2-es2-wayland | grep -Ei 'libEGL|libGLES|EGL_|GLES|wayland|glGetString'`
+
+Referências encontradas no binário:
+- Bibliotecas: `libEGL.so`, `libEGL.so.1`, `libGLESv2.so`, `libGLESv2.so.2`.
+- Wayland EGL: `wl_egl_window_create`, `wl_egl_window_resize`, `wl_egl_window_destroy`.
+- Extensões/plataformas EGL: `EGL_KHR_platform_wayland`, `EGL_KHR_platform_gbm`, `EGL_KHR_platform_x11`, `EGL_EXT_platform_base`.
+- Símbolo GL: `glGetString`.
+- Mensagem interna: `Loading GLESv2 entry points failed.`
+
+Interpretação: o executável contém referências explícitas aos nomes genéricos das bibliotecas EGL e GLESv2 e às interfaces de janela Wayland. Isso reforça a evidência de que o benchmark usa EGL/GLES com integração Wayland. A presença de strings não revela, sozinha, qual caminho de biblioteca foi selecionado em runtime; o benchmark executado com sucesso é a confirmação funcional da renderização.
+
+Próximo passo: inspecionar as dependências de EGL/GLES disponíveis no sistema e o mecanismo de resolução do carregador, sem alterar arquivos de configuração nem bibliotecas do ROCKNIX.
