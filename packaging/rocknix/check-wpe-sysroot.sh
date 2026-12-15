@@ -17,7 +17,7 @@ missing=0
 has_file() {
   pattern=$1
   description=$2
-  if find "$ROOT/include" "$ROOT/lib" "$ROOT/share" "$ROOT/bin" -name "$pattern" -print -quit 2>/dev/null | grep -q .; then
+  if find "$ROOT/include" "$ROOT/lib" "$ROOT/libexec" "$ROOT/share" "$ROOT/bin" -name "$pattern" -print -quit 2>/dev/null | grep -q .; then
     printf 'OK      %s\n' "$description"
   else
     printf 'MISSING %s (pattern: %s)\n' "$description" "$pattern"
@@ -61,6 +61,12 @@ echo
 echo "-- Libraries --"
 has_file 'libglib-2.0.so*' 'libglib'
 has_file 'libgio-2.0.so*' 'libgio'
+has_file 'libWPEWebKit-2.0.so*' 'WPE WebKit engine'
+has_file 'libWPEPlatform-2.0.so*' 'WPEPlatform'
+has_file 'WPEWebProcess' 'WPEWebProcess'
+has_file 'WPENetworkProcess' 'WPENetworkProcess'
+has_file 'WPEGPUProcess' 'WPEGPUProcess'
+has_file 'libgiognutls.so*' 'GIO GnuTLS module'
 has_file 'libharfbuzz.so*' 'HarfBuzz'
 has_file 'libicuuc.so*' 'ICU uc'
 has_file 'libicui18n.so*' 'ICU i18n'
@@ -96,6 +102,10 @@ echo
 echo "-- pkg-config / helper metadata --"
 has_file 'glib-2.0.pc' 'glib-2.0.pc'
 has_file 'gio-2.0.pc' 'gio-2.0.pc'
+has_file 'gio-unix-2.0.pc' 'gio-unix-2.0.pc'
+has_file 'wpe-webkit-2.0.pc' 'wpe-webkit-2.0.pc'
+has_file 'wpe-platform-2.0.pc' 'wpe-platform-2.0.pc'
+has_file 'wpe-platform-wayland-2.0.pc' 'wpe-platform-wayland-2.0.pc'
 has_file 'harfbuzz-icu.pc' 'harfbuzz-icu.pc'
 has_file 'icu-uc.pc' 'icu-uc.pc'
 has_file 'icu-i18n.pc' 'icu-i18n.pc'
