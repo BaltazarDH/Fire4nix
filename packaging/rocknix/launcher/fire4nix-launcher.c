@@ -74,8 +74,12 @@ main(int argc, char **argv)
     WPEView *wpe_view;
     GMainLoop *loop;
 
-    /* This first package is built for Wayland only. */
+    /* This first package is built for Wayland and staged under /storage. */
     g_setenv("WPE_PLATFORM", "wayland", TRUE);
+    if (!g_getenv("WEBKIT_EXEC_PATH"))
+        g_setenv("WEBKIT_EXEC_PATH", "/storage/Fire4Nix/libexec", FALSE);
+    if (!g_getenv("GIO_EXTRA_MODULES"))
+        g_setenv("GIO_EXTRA_MODULES", "/storage/Fire4Nix/lib/gio/modules", FALSE);
 
     uri = normalize_uri(argc > 1 ? argv[1] : NULL);
 
