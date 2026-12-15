@@ -38,7 +38,12 @@ printf 'gamepad_started:%s\n' "$*" >> "$FIRE4NIX_TEST_LOG"
 trap 'printf "gamepad_stopped\n" >> "$FIRE4NIX_TEST_LOG"; exit 0' TERM
 while :; do sleep 1; done
 EOF
-chmod +x "$TMP/bin/flatpak" "$TMP/bin/gptokeyb"
+cat > "$TMP/bin/cog" <<'EOF'
+#!/bin/sh
+printf 'legacy_cog_started\\n' >> "$FIRE4NIX_TEST_LOG"
+exit 99
+EOF
+chmod +x "$TMP/bin/flatpak" "$TMP/bin/gptokeyb" "$TMP/bin/cog"
 sh -n "$ROOT/scripts/fire4nix-check.sh"
 sh -n "$ROOT/scripts/fire4nix-launch.sh"
 sh -n "$ROOT/scripts/fire4nix-session.sh"
@@ -71,6 +76,14 @@ if grep -q 'browser_flag:--kiosk' "$TMP/actions"; then
   exit 1
 fi
 grep -q 'FAKE_FLATPAK_LAUNCH org.chromium.Chromium https://example.org' "$TMP/output"
+: > "$TMP/actions"
+PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto \
+  sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output"
+grep -q 'FAKE_FLATPAK_LAUNCH org.chromium.Chromium https://example.org' "$TMP/output"
+if grep -q 'legacy_cog_started' "$TMP/actions"; then
+  echo "auto mode selected legacy Cog" >&2
+  exit 1
+fi
 : > "$TMP/actions"
 PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=chromium \
   sh "$ROOT/scripts/fire4nix-session.sh" https://example.org &
