@@ -89,3 +89,16 @@ Arquivo: `.github/workflows/rocknix-wpe-build.yml`.
 6. Logs, metadata e eventual tarball são publicados como artifact por sete dias, inclusive em falha sempre que os arquivos de saída tenham sido criados.
 
 O workflow não remove dados do checkout ROCKNIX nem monta chaves SSH/segredos. O código de build é obtido por commits públicos fixados. Os runs `49618661222` e `49619068740`, disparados após alterações do workflow, terminaram sem jobs/logs; o dispatch manual anterior foi negado por HTTP 403 ao token disponível. Isso não comprova que o workflow completo agendou um runner. O próximo agente deve conferir o run/artifact no GitHub e, se o agendamento continuar bloqueado, habilitar Actions para um runner autorizado ou usar runner próprio com espaço suficiente. Não classificar erro de permissão/espaço como falha de compilação.
+
+
+## Git SHA-256 e checkout do Fire4Nix
+
+O repositório Fire4Nix foi criado com object format Git **SHA-256** (IDs de commit com 64 caracteres). O workflow deve usar `actions/checkout` v6.0.3 ou superior com suporte explícito a SHA-256. Pin atualmente utilizado: `actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10` (v6.0.3). A versão v4.2.2 falhou com `mismatched algorithms: client sha1; server sha256` porque inicializou o clone em SHA-1.
+
+O contexto `runner` não pode ser usado no `env` do job. `ROCKNIX_DIR` é definido no primeiro step a partir da variável de ambiente `RUNNER_TEMP` e exportado para os steps seguintes por `GITHUB_ENV`.
+
+O workflow também existe em `main` para habilitar `workflow_dispatch`; o filtro de push continua restrito a `feature/ssh-deploy-rocknix`.
+
+### Estado da execução de recuperação
+
+Run #15 `49621388281`, commit Fire4Nix `69c1394f75f80e883be39d17a30dad333d2ee07b2856de5cb83032386fab3497`: checkout e verificação do SHA imutável passaram. Na última consulta, o job ainda executava a preparação do runner. Nenhum build ou artefato WPE foi confirmado ainda. Acompanhar a execução no GitHub antes de declarar sucesso.
