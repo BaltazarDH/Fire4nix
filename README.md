@@ -39,7 +39,7 @@ No modo automático, o launcher procura Chromium, Brave e Firefox instalados. Co
 ## Variáveis úteis
 
 - `FIRE4NIX_ENGINE=auto|cog|wpe|wpe-mini|chromium|brave|firefox`
-- `FIRE4NIX_KIOSK=0`: desativa o modo quiosque para depuração.
+- `FIRE4NIX_KIOSK=1` (padrão) ativa o modo quiosque; `FIRE4NIX_KIOSK=0` desativa para depuração. Outros valores são recusados.
 - `FIRE4NIX_GAMEPAD=0`: não inicia o auxiliar gptokeyb.
 - `FIRE4NIX_START_URL=https://example.org`: define a URL inicial.
 - `FIRE4NIX_FLATPAK_BIN=/caminho/flatpak`: seleciona o executável Flatpak.
