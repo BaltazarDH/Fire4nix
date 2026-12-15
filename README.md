@@ -572,3 +572,13 @@ Comando: `ldconfig -p | grep -Ei 'libsoup|libgdk-3|libcairo|libpango|libjavascri
 **Interpretação:** a base gráfica GTK 3/GDK/Cairo/Pango está disponível para uma UI nativa. Não foi encontrada entrada de libsoup no cache; isso não prova ausência do arquivo no disco nem substitui inspeção direta. Essas bibliotecas de UI e desenho não fornecem por si só HTML/CSS/JavaScript; o mecanismo web continua sendo uma dependência separada e não identificada.
 
 **Próximo passo:** procurar diretamente os arquivos de libsoup e os componentes associados em `/usr/lib`, sem instalar ou modificar o sistema.
+
+### Busca física por libsoup e mecanismos web — 2026-12-15
+
+Comando executado: busca em `/usr/lib` e `/usr/lib64`, profundidade máxima 4, pelos padrões `libsoup*`, `*javascriptcore*`, `*webkit*` e `libwpe*`.
+
+**Resultado observado:** nenhuma saída; nenhum arquivo correspondente foi encontrado nesses caminhos e nessa profundidade.
+
+**Conclusão limitada:** combina-se com o cache do linker sem entradas libsoup/WebKit/JavaScriptCore/WPE e com a busca anterior sem nomes WebKit/WPE/Cog. Até agora, não há evidência de mecanismo web ou dessas bibliotecas instalados nos locais examinados. Isso não é uma varredura global de todo o filesystem.
+
+**Decisão de engenharia:** não tentar construir um navegador usando apenas GTK 3/GDK/Cairo/Pango; esses componentes não substituem o motor HTML/CSS/JavaScript. Próxima fase deve comparar uma distribuição ARM64 autocontida/portável de mecanismo web com a possibilidade de construir o pacote contra a base ROCKNIX, preservando o sistema raiz somente leitura.
