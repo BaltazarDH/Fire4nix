@@ -747,3 +747,22 @@ No Ruby dependency was added: it was not confirmed as a required WPE CMake host 
 Criado `packaging/rocknix/apply-overlay.sh` para copiar as cinco receitas (libtasn1, libpsl, glib-networking, libsoup, wpewebkit) e quatro overrides de SDK para um checkout ROCKNIX. O script valida a existência de `scripts/build`, cria diretórios de destino e recusa sobrescrever arquivos existentes. Ele é destinado a um host de build e não deve ser executado no R36H. O script apenas copia arquivos; não compila, instala nem altera o firmware.
 
 Fonte: https://github.com/BaltazarDH/Fire4nix/blob/feature/ssh-deploy-rocknix/packaging/rocknix/apply-overlay.sh
+
+## Launcher mínimo Fire4Nix com WPEPlatform — 15/12/2026
+
+Foi adicionado um primeiro executável de integração:
+- `packaging/rocknix/launcher/fire4nix-launcher.c`
+- `packaging/rocknix/launcher/Makefile`
+- receita `packaging/rocknix/packages/fire4nix-launcher/package.mk`
+
+O launcher usa a API WPEPlatform 2.54+:
+- seleciona Wayland via `WPE_PLATFORM=wayland` se a variável não estiver definida;
+- obtém o display com `wpe_display_get_default()`;
+- cria `WebKitWebView` com a propriedade `display`;
+- obtém `WPEView` por `webkit_web_view_get_wpe_view()`;
+- encerra o loop ao receber o sinal `closed` da view, SIGINT ou SIGTERM;
+- aceita URI como argumento; se não houver esquema, acrescenta `https://`.
+
+A receita manual compila com o toolchain ROCKNIX e `pkg-config --cflags --libs wpe-webkit-2.0`, depende de `wpewebkit` e instala o binário em `/usr/bin/fire4nix-launcher` dentro do pacote. O overlay agora copia a receita e os arquivos fonte para `packages/web/fire4nix-launcher/`.
+
+**Limitação atual:** é um launcher mínimo para validar o engine, sem barra de endereço, abas, histórico, bookmarks ou UI de navegador. Não foi compilado nem executado. A interface do navegador será construída depois de comprovar o primeiro frame Wayland e navegação HTTPS.
