@@ -37,13 +37,16 @@ O modo quiosque é padrão para Chromium, Brave e Firefox (`FIRE4NIX_KIOSK=1`). 
 
 O perfil gptokeyb foi recuperado do repositório histórico e usa nomes lógicos SDL, não números físicos de botões. O teclado virtual da página inicial permite inserir letras, números e pontuação sem teclado físico. O foco pode ser movido por Tab ou pelas setas do controle; Enter/A seleciona a tecla. Escape/B fecha o teclado virtual.
 
+O perfil reserva combinações Select+Y para nova aba, Select+L2/R2 para alternar abas, Select+A para histórico, Select+X para recarregar e Select+L1/R1 para voltar/avançar. Esses atalhos são enviados ao motor do navegador; a disponibilidade visual de abas depende do modo quiosque e do motor instalado.
+
 O wrapper de sessão:
 
 - inicia o auxiliar somente para abertura interativa;
 - permite desativação por `FIRE4NIX_GAMEPAD=0`;
 - não inicia um segundo auxiliar quando `pgrep` identifica um gptokeyb já ativo;
 - aguarda brevemente e detecta encerramento imediato;
-- encerra apenas o PID que a própria sessão iniciou.
+- encerra apenas o PID que a própria sessão iniciou;
+- ao receber INT/TERM, encerra o processo do navegador iniciado pela sessão e depois o auxiliar gptokeyb.
 
 O teste host-side simula o auxiliar e verifica start/stop. Isso não prova que o firmware exponha o gptokeyb, que o perfil corresponda à revisão do controle, ou que uinput entregue eventos ao compositor.
 
