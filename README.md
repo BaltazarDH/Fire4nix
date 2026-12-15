@@ -47,7 +47,9 @@ O perfil `input/fire4nix.gptk` reaproveita o mapeamento lógico SDL do projeto h
 - Direcional: navegar; A/Start: Enter; B: Esc; X: Tab; Y: Espaço.
 - Analógico esquerdo: ponteiro; R3: clique esquerdo; L3: clique direito.
 - L1/R1: Home/End; L2/R2: Page Up/Page Down.
-- Select+A/B/X: atalhos; Select+L1/R1: voltar/avançar.
+- Select+A: histórico; Select+B: sair; Select+X: recarregar.
+- Select+Y: nova aba; Select+L2/R2: aba anterior/próxima.
+- Select+L1/R1: voltar/avançar.
 
 Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere a tecla e Escape/B fecha o teclado. Termos de pesquisa simples vão ao DuckDuckGo; endereços reconhecidos recebem HTTPS por padrão.
 
