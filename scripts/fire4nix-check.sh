@@ -29,6 +29,72 @@ else
   printf 'wayland_socket=not-confirmed:%s\n' "${WAYLAND_SOCKET:-unset}"
 fi
 if [ -n "${DISPLAY:-}" ]; then printf 'x11_display=%s\n' "$DISPLAY"; else echo 'x11_display=unset'; fi
+# Graphics inventory: read-only. This separates GPU driver, render nodes,
+# compositor and user-space API probes without changing the system.
+printf 'graphics_wayland=%s\n' "\${WAYLAND_DISPLAY:-unset}"
+printf 'graphics_xdg_session=%s\n' "\${XDG_SESSION_TYPE:-unset}"
+printf 'graphics_wlr_renderer=%s\n' "\${WLR_RENDERER:-unset}"
+printf 'graphics_gbm_backend=%s\n' "\${GBM_BACKEND:-unset}"
+if [ -r /proc/device-tree/compatible ]; then
+  printf 'device_tree_compatible='
+  tr '\000' ' ' < /proc/device-tree/compatible
+  printf '\n'
+else
+  echo 'device_tree_compatible=unavailable'
+fi
+if [ -d /dev/dri ]; then
+  echo 'drm_device_nodes=present'
+  for node in /dev/dri/card* /dev/dri/renderD*; do
+    [ -e "$node" ] || continue
+    ls -l "$node" 2>/dev/null
+  done
+else
+  echo 'drm_device_nodes=missing'
+fi
+for node in /sys/class/drm/card[0-9]; do
+  [ -e "$node" ] || continue
+  printf 'drm_card=%s\n' "\${node##*/}"
+  if [ -e "$node/device/driver" ]; then
+    printf 'drm_driver=%s\n' "$(readlink -f "$node/device/driver" 2>/dev/null || echo unknown)"
+  fi
+  if [ -r "$node/device/uevent" ]; then
+    sed -n '1,12p' "$node/device/uevent" | sed 's/^/drm_uevent=/'
+  fi
+done
+if command -v lsmod >/dev/null 2>&1; then
+  lsmod 2>/dev/null | grep -Ei 'panfrost|mali|rockchip|drm' | sed -n '1,25p' || true
+else
+  echo 'kernel_modules=lsmod_unavailable'
+fi
+for tool in eglinfo es2_info glxinfo vulkaninfo wlr-randr swaymsg modetest; do
+  if command -v "$tool" >/dev/null 2>&1; then
+    printf 'graphics_tool_%s=%s\n' "$tool" "$(command -v "$tool")"
+  else
+    printf 'graphics_tool_%s=missing\n' "$tool"
+  fi
+done
+if command -v eglinfo >/dev/null 2>&1; then
+  echo 'egl_probe_begin'
+  if command -v timeout >/dev/null 2>&1; then
+    timeout 8 eglinfo -B 2>&1 | sed -n '1,70p'
+  else
+    echo 'eglinfo_probe_skipped=no_timeout_command'
+  fi
+  echo 'egl_probe_end'
+fi
+if command -v vulkaninfo >/dev/null 2>&1; then
+  echo 'vulkan_probe_begin'
+  if command -v timeout >/dev/null 2>&1; then
+    timeout 8 vulkaninfo --summary 2>&1 | sed -n '1,55p'
+  else
+    echo 'vulkaninfo_probe_skipped=no_timeout_command'
+  fi
+  echo 'vulkan_probe_end'
+fi
+if command -v swaymsg >/dev/null 2>&1 && [ -n "\${WAYLAND_DISPLAY:-}" ]; then
+  printf 'sway_version='
+  swaymsg -t get_version 2>/dev/null | sed -n '1,3p'
+fi
 for tool in curl wget gptokeyb cog wpe-launcher wpewebkit-mini-browser chromium chromium-browser firefox pgrep; do
   if command -v "$tool" >/dev/null 2>&1; then
     printf 'tool_%s=%s\n' "$tool" "$(command -v "$tool")"
