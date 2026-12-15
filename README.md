@@ -11,7 +11,7 @@ Navegador leve para portáteis ROCKNIX/RK3326, executado diretamente por scripts
 3. Verificar Wayland e registrar diagnósticos antes de iniciar.
 4. Manter interface, motor e controles separados.
 5. Integrar os controles do portátil por meio do gptokeyb do ROCKNIX, sem instalar drivers ou alterar o rootfs.
-6. Não instalar bibliotecas no rootfs nem alterar drivers do ROCKNIX.
+6. Oferecer teclado virtual local para digitação por botões e direcional.
 
 ## Começar
 
@@ -41,7 +41,7 @@ sh Fire4Nix.sh https://example.org
 
 O launcher direto `scripts/fire4nix-launch.sh` é útil para diagnóstico e testes; para uso normal, prefira `Fire4Nix.sh`, que inicia e encerra o auxiliar de controle junto com a sessão do navegador.
 
-## Controles
+## Controles e teclado virtual
 
 O perfil `input/fire4nix.gptk` reaproveita o mapeamento histórico do projeto para o gptokeyb do ROCKNIX:
 
@@ -57,6 +57,8 @@ O mapeamento usa nomes lógicos SDL, não índices físicos presumidos. O auxili
 ```sh
 FIRE4NIX_GAMEPAD=0 sh Fire4Nix.sh
 ```
+
+Na página inicial, abra **Teclado virtual**. Use o direcional para mover o foco, A para inserir caracteres e o botão **IR / PESQUISAR** para navegar. O teclado é local à página e não exige teclado físico.
 
 ## Motores previstos
 
