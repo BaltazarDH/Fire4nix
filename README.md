@@ -10,7 +10,7 @@ O modo automático prioriza Chromium, Brave e Firefox quando instalados. Cog/WPE
 
 ## Começar
 
-Diagnóstico não destrutivo:
+Diagnóstico não destrutivo (inclui GPU/DRM, driver, Wayland, EGL/GLES e Vulkan quando as ferramentas estão disponíveis):
 
 ```sh
 sh scripts/fire4nix-check.sh
