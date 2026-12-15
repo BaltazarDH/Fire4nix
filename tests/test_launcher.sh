@@ -103,6 +103,19 @@ else
   [ "$STATUS" -eq 2 ] || { echo "unexpected status for unsupported URL: $STATUS" >&2; exit 1; }
 fi
 : > "$TMP/actions"
+if PATH="$TMP/native-bin:/usr/bin:/bin" FIRE4NIX_ENGINE=chromium FIRE4NIX_FLATPAK_BIN=/nonexistent FIRE4NIX_START_URL=javascript:alert(1) \
+  sh "$ROOT/scripts/fire4nix-launch.sh" > "$TMP/output" 2>&1; then
+  echo "unsupported configured start URL was accepted" >&2
+  exit 1
+else
+  STATUS=$?
+  [ "$STATUS" -eq 2 ] || { echo "unexpected status for configured URL: $STATUS" >&2; exit 1; }
+fi
+: > "$TMP/actions"
+PATH="$TMP/native-bin:/usr/bin:/bin" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto FIRE4NIX_FLATPAK_BIN=/nonexistent FIRE4NIX_START_URL=HTTPS://example.org \
+  sh "$ROOT/scripts/fire4nix-launch.sh" > "$TMP/output"
+grep -q 'native_chromium:--kiosk --no-first-run HTTPS://example.org' "$TMP/actions"
+: > "$TMP/actions"
 PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=chromium \
   sh "$ROOT/scripts/fire4nix-session.sh" https://example.org &
 SESSION_PID=$!
