@@ -25,6 +25,8 @@ Fire4Nix será um shell pequeno. O motor de renderização será uma dependênci
 
 WPE WebKit 2.54 mudou a direção recomendada: novos launchers devem usar WPEPlatform, não Cog legado. A árvore ROCKNIX `next` consultada não contém receita de WPE/Cog; a implementação WPEPlatform fica bloqueada até confirmar runtime, bibliotecas e backend gráfico no aparelho. Ver `docs/WPE-ARM64-RESEARCH.md`.
 
+Para o R36S, a documentação ROCKNIX aponta Mali-G31, Sway e caminhos libmali (GLES 3.2) / Panfrost (GL 3.1 e GLES 3.1). A rota de integração a investigar é EGL + OpenGL ES como cliente Wayland; DRM/KMS direto só em sessão sem compositor. Vulkan é sondado separadamente e não é requisito assumido para o navegador. `scripts/fire4nix-check.sh` inventaria driver DRM, nós render, variáveis gráficas e executa sondas EGL/Vulkan quando disponíveis. Ver `docs/ROCKNIX-COMPATIBILITY.md`.
+
 ## Acesso ao arquivo inicial e modo tela cheia
 
 O HTML inicial é local. Quando Chromium, Brave ou Firefox rodam dentro do Flatpak, o sandbox precisa ler o diretório do Fire4Nix; o launcher concede somente `--filesystem=<APP_DIR>:ro` para esse diretório. Não concede acesso geral ao host nem desativa o sandbox.
