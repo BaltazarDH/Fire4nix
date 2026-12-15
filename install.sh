@@ -9,7 +9,7 @@ if [ "$DEST_DIR" = "$SOURCE_DIR" ]; then
 fi
 mkdir -p "$DEST_DIR"
 # Preserve user data and configuration already present at the destination.
-for item in Fire4Nix.sh scripts ui docs tests; do
+for item in Fire4Nix.sh scripts input ui docs tests; do
   [ -e "$SOURCE_DIR/$item" ] || continue
   if [ -d "$SOURCE_DIR/$item" ]; then
     mkdir -p "$DEST_DIR/$item"
