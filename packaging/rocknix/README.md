@@ -90,3 +90,13 @@ sh /caminho/Fire4nix/packaging/rocknix/apply-overlay.sh /caminho/ROCKNIX
 ```
 
 O script copia cinco receitas e quatro overrides. Se qualquer destino já existir, ele interrompe sem sobrescrever; compare e integre manualmente nesse caso. Ele não executa build nem instalação.
+
+## Launcher mínimo
+
+O overlay inclui também `packages/web/fire4nix-launcher/package.mk` e copia `launcher/fire4nix-launcher.c` + `launcher/Makefile` para o diretório do pacote. Depois de compilar WPE, construir:
+
+```sh
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
+```
+
+O binário é instalado dentro do pacote em `/usr/bin/fire4nix-launcher`. Este primeiro launcher serve apenas para validar WPEPlatform/Wayland e carregar uma URL; não é ainda a interface completa do navegador.
