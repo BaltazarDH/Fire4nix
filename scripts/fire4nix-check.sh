@@ -31,10 +31,10 @@ fi
 if [ -n "${DISPLAY:-}" ]; then printf 'x11_display=%s\n' "$DISPLAY"; else echo 'x11_display=unset'; fi
 # Graphics inventory: read-only. This separates GPU driver, render nodes,
 # compositor and user-space API probes without changing the system.
-printf 'graphics_wayland=%s\n' "\${WAYLAND_DISPLAY:-unset}"
-printf 'graphics_xdg_session=%s\n' "\${XDG_SESSION_TYPE:-unset}"
-printf 'graphics_wlr_renderer=%s\n' "\${WLR_RENDERER:-unset}"
-printf 'graphics_gbm_backend=%s\n' "\${GBM_BACKEND:-unset}"
+printf 'graphics_wayland=%s\n' "${WAYLAND_DISPLAY:-unset}"
+printf 'graphics_xdg_session=%s\n' "${XDG_SESSION_TYPE:-unset}"
+printf 'graphics_wlr_renderer=%s\n' "${WLR_RENDERER:-unset}"
+printf 'graphics_gbm_backend=%s\n' "${GBM_BACKEND:-unset}"
 if [ -r /proc/device-tree/compatible ]; then
   printf 'device_tree_compatible='
   tr '\000' ' ' < /proc/device-tree/compatible
@@ -53,7 +53,7 @@ else
 fi
 for node in /sys/class/drm/card[0-9]; do
   [ -e "$node" ] || continue
-  printf 'drm_card=%s\n' "\${node##*/}"
+  printf 'drm_card=%s\n' "${node##*/}"
   if [ -e "$node/device/driver" ]; then
     printf 'drm_driver=%s\n' "$(readlink -f "$node/device/driver" 2>/dev/null || echo unknown)"
   fi
@@ -91,7 +91,7 @@ if command -v vulkaninfo >/dev/null 2>&1; then
   fi
   echo 'vulkan_probe_end'
 fi
-if command -v swaymsg >/dev/null 2>&1 && [ -n "\${WAYLAND_DISPLAY:-}" ]; then
+if command -v swaymsg >/dev/null 2>&1 && [ -n "${WAYLAND_DISPLAY:-}" ]; then
   printf 'sway_version='
   swaymsg -t get_version 2>/dev/null | sed -n '1,3p'
 fi
