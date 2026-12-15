@@ -166,6 +166,27 @@ Interpretação:
 
 Decisão provisória: priorizar a investigação de WPE WebKit/Cog como candidato leve e medir seu consumo real antes de adotá-lo. Chromium permanece candidato de maior risco de memória neste equipamento, mas nenhuma comparação prática foi feita ainda. Não instalar motor nem criar swap sem avaliar primeiro suporte, espaço de armazenamento e comportamento do ROCKNIX.
 
+### Armazenamento do ROCKNIX R36H — diagnóstico físico (2026-12-15)
+
+Comando executado: `df -h /storage /usr /tmp`.
+
+```text
+Filesystem                Size      Used Available Use% Mounted on
+/dev/mmcblk1p2           56.0G     13.0G     43.0G  23% /storage
+/dev/loop0                1.3G      1.3G         0 100% /
+tmpfs                   490.8M     12.0K    490.8M   0% /tmp
+```
+
+Interpretação e decisões:
+
+- `/storage`: 56,0 GB totais, 13,0 GB usados e 43,0 GB disponíveis. É o local adequado para arquivos do Fire4Nix, motor do navegador, perfis e caches persistentes, respeitando a organização do ROCKNIX.
+- `/usr` pertence ao filesystem raiz `/`, em `/dev/loop0`: 1,3 GB, 100% ocupado, sem espaço disponível reportado. Não instalar bibliotecas nem gravar arquivos em `/usr`; não tentar expandir ou modificar a imagem raiz.
+- `/tmp`: tmpfs de 490,8 MB, praticamente vazio no instante da coleta. É armazenamento temporário em memória, não espaço persistente; downloads/extrações grandes nele podem pressionar a RAM.
+- Considerando 981 MiB de RAM, 553 MiB disponíveis na coleta anterior e swap inexistente, planejar downloads e extrações com baixo uso de memória. Preferir baixar arquivos diretamente para `/storage` e evitar descompactação integral em `/tmp`.
+- O espaço persistente disponível é suficiente em princípio para armazenar um motor, mas não comprova compatibilidade binária, dependências, tamanho final instalado ou consumo de RAM em execução.
+
+Restrições de implantação: não usar o filesystem raiz cheio como destino; não instalar pacotes do sistema neste estágio; manter os dados do aplicativo em `/storage/Fire4Nix` ou subdiretórios próprios e validar permissões/montagem antes de definir cache e perfil.
+
 ### Instalação Fire4Nix no equipamento
 
 - Instalação online concluída com `ONLINE_INSTALL_OK=1` em `/storage/Fire4Nix`.
