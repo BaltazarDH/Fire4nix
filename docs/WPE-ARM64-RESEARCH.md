@@ -108,3 +108,29 @@ Fontes oficiais:
 - https://wpewebkit.org/about/architecture.html
 - https://wpewebkit.org/blog/2026-10-06-wpe-platform.html
 - https://wpewebkit.org/release/wpewebkit-2.54.1.html
+
+## Revisão do sistema de build ROCKNIX — pacote individual (15/12/2026)
+
+A documentação oficial de build e de pacotes foi reavaliada. O ROCKNIX não exige necessariamente reconstruir a imagem inteira para testar um pacote: a documentação descreve execução individual de `scripts/build <pacote>` e `scripts/install <pacote>`, com variáveis `PROJECT`, `DEVICE` e `ARCH`. Para RK3326, os valores documentados são `PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64`.
+
+- O sistema de pacotes usa receitas `package.mk`, com `PKG_NAME`, versão, SHA-256, URL, arquitetura, dependências e seleção automática de toolchain conforme CMake/configure/Makefile ou `PKG_TOOLCHAIN`.
+- A documentação lista `scripts/build` e `scripts/install` como operações para um pacote individual depois de resolver a receita/dependências.
+- A árvore oficial já contém componentes gráficos e multimídia úteis como libepoxy e GStreamer, mas a busca por `wpewebkit` não localizou uma receita WPE. Também não foram localizadas receitas com os nomes pesquisados `libsoup` e `javascriptcore`; isso é resultado da busca textual, não prova de inexistência de dependências com nomes alternativos.
+- O build oficial completo de imagem tem requisitos de armazenamento elevados. Para esta investigação, não iniciar `make docker-RK3326` nem `make RK3326`; primeiro estudar uma receita isolada e seu grafo de dependências.
+- O caminho mais compatível com o firmware é usar o toolchain/sysroot do próprio ROCKNIX em um host Linux com espaço suficiente, acrescentando uma receita WPE específica para RK3326 e executando somente o build do pacote e dependências necessárias. Depois, extrair o diretório de instalação do pacote e montar um bundle em `/storage/Fire4Nix`. A extração/implantação isolada ainda precisa ser testada; não copiar arquivos diretamente para o rootfs.
+- meta-webkit/Yocto continua sendo referência válida de receitas embarcadas, mas passa a ser alternativa secundária. Primeiro avaliar o build system ROCKNIX, pois ele alinha compilador, sysroot, glibc e dependências com o dispositivo real.
+
+**Plano de validação antes de escrever receita:**
+1. Obter checkout de ROCKNIX/distribution na mesma linha `next`/release compatível com o firmware 20261201 do R36H.
+2. Confirmar a estrutura e os nomes de receitas de dependências necessárias ao WPE 2.54.5 (GTK não é requisito obrigatório do port WPE; Wayland, GLib e bibliotecas de sistema precisam ser verificadas).
+3. Criar receita experimental isolada `wpewebkit` com arquitetura `aarch64`, opções WPEPlatform Wayland ligadas e Cog/libwpe legados desligados.
+4. Rodar somente `scripts/build wpewebkit` no host. Se dependências não estiverem resolvidas, acrescentá-las de forma explícita e repetir; não iniciar build mundial.
+5. Examinar os artefatos em `build.*`/diretório de instalação, dependências ELF e tamanho do bundle; só então preparar pacote portátil de teste para `/storage`.
+
+**Estado:** estratégia de build refinada com base na documentação oficial; nenhum checkout/build/receita foi executado ou criado ainda.
+
+Fontes:
+- https://rocknix.org/contribute/build/
+- https://rocknix.org/contribute/packages/
+- https://github.com/ROCKNIX/distribution/blob/next/Makefile
+- https://github.com/ROCKNIX/distribution/blob/next/packages/README.md
