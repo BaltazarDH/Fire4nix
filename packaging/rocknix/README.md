@@ -117,3 +117,18 @@ Não copiar bibliotecas Mali/EGL/GLES/GBM/Wayland/DRM genéricas para o bundle. 
 ### Integridade dos pacotes
 
 Os checksums dos tarballs libtasn1 4.21.0 e libpsl 0.23.3 foram conferidos contra fontes de release independentes. libpsl declara MIT e BSD-3-Clause. O host deve ainda verificar os arquivos baixados no momento do build; checksum registrado não substitui verificação local.
+
+## GitHub Actions — compilação cruzada direcionada
+
+O workflow `.github/workflows/rocknix-wpe-build.yml` foi adicionado à branch `feature/ssh-deploy-rocknix`.
+
+- Em push que altera `packaging/rocknix/**`, o workflow clona a branch `next` do ROCKNIX, registra o commit exato, aplica o overlay e verifica os scripts.
+- Usa a imagem de build oficial `ghcr.io/rocknix/rocknix-build:latest`; não constrói a imagem completa do ROCKNIX.
+- O alvo padrão é `fire4nix-launcher`, cuja árvore de dependências inclui WPE WebKit e as receitas experimentais.
+- A compilação só começa se o runner tiver pelo menos 35 GiB livres após limpeza de ferramentas pré-instaladas. Esse limite é uma proteção operacional, não uma garantia de que o build caberá.
+- O tempo máximo do job é de seis horas. O resultado de instalação dos pacotes, a revisão ROCKNIX usada e o log são publicados como artefato por sete dias.
+- Também é possível iniciar manualmente o workflow na aba **Actions** e escolher um pacote individual.
+
+O primeiro run deve ser tratado como experimento. Runner padrão pode não ter armazenamento, RAM ou tempo suficientes para compilar todo o grafo WPE. Falhas por limite do runner não demonstram incompatibilidade do código com RK3326. Nenhum artefato deve ser instalado no R36H antes da auditoria ELF, dependências, sandbox e TLS.
+
+A documentação ROCKNIX recomenda 200 GB livres para uma compilação completa de dispositivo; este workflow tenta somente um pacote e suas dependências, não uma imagem de sistema. A disponibilidade de espaço do runner é medida antes de iniciar o build.
