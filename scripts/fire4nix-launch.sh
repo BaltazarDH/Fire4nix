@@ -29,9 +29,16 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then usage; exit 0; fi
 if [ "${1:-}" = "--list" ]; then list_engines; exit 0; fi
 if [ "${1:-}" = "--check" ]; then exec sh "$APP_DIR/scripts/fire4nix-check.sh"; fi
 case "${1:-}" in
-  http://*|https://*|file://*) URL="$1" ;;
+  http://*|https://*|file://*|HTTP://*|HTTPS://*|FILE://*|Http://*|Https://*|File://*) URL="$1" ;;
   "") ;;
   *) usage >&2; exit 2 ;;
+esac
+
+# Validate the final URL too: FIRE4NIX_START_URL must not bypass the
+# same scheme policy applied to command-line arguments.
+case "$URL" in
+  http://*|https://*|file://*|HTTP://*|HTTPS://*|FILE://*|Http://*|Https://*|File://*) ;;
+  *) echo "Esquema de URL não permitido: somente HTTP, HTTPS e file://." >&2; exit 2 ;;
 esac
 if [ "$ENGINE" = auto ]; then
   # Prefer maintained browser packages. WPE/Cog are legacy/experimental
