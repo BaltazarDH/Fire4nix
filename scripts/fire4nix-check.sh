@@ -35,6 +35,9 @@ printf 'graphics_wayland=%s\n' "${WAYLAND_DISPLAY:-unset}"
 printf 'graphics_xdg_session=%s\n' "${XDG_SESSION_TYPE:-unset}"
 printf 'graphics_wlr_renderer=%s\n' "${WLR_RENDERER:-unset}"
 printf 'graphics_gbm_backend=%s\n' "${GBM_BACKEND:-unset}"
+printf 'graphics_egl_platform=%s\n' "${EGL_PLATFORM:-unset}"
+printf 'graphics_mesa_driver_override=%s\n' "${MESA_LOADER_DRIVER_OVERRIDE:-unset}"
+printf 'graphics_vk_icd_files=%s\n' "${VK_ICD_FILENAMES:-unset}"
 if [ -r /proc/device-tree/compatible ]; then
   printf 'device_tree_compatible='
   tr '\000' ' ' < /proc/device-tree/compatible
@@ -65,6 +68,11 @@ if command -v lsmod >/dev/null 2>&1; then
   lsmod 2>/dev/null | grep -Ei 'panfrost|mali|rockchip|drm' | sed -n '1,25p' || true
 else
   echo 'kernel_modules=lsmod_unavailable'
+fi
+if command -v ldconfig >/dev/null 2>&1; then
+  ldconfig -p 2>/dev/null | grep -Ei 'lib(EGL|GLES|vulkan|mali|gbm|wayland)' | sed -n '1,35p' || true
+else
+  echo 'graphics_library_cache=ldconfig_unavailable'
 fi
 for tool in eglinfo es2_info glxinfo vulkaninfo wlr-randr swaymsg modetest; do
   if command -v "$tool" >/dev/null 2>&1; then
