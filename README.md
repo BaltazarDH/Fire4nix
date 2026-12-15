@@ -256,6 +256,30 @@ Conclusões:
 
 Próxima etapa: inspecionar o executável local `glmark2-es2-wayland` para registrar arquitetura, tipo ELF e dependências do ambiente gráfico. Isso servirá como referência de compatibilidade para avaliar o motor do navegador.
 
+### Executável gráfico de referência — ELF ARM64 (2026-12-15)
+
+Comando executado:
+
+```sh
+file /usr/bin/glmark2-es2-wayland
+```
+
+Saída:
+
+```text
+/usr/bin/glmark2-es2-wayland: ELF 64-bit LSB executable, ARM aarch64, version 1 (GNU/Linux), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 6.10.0, stripped
+```
+
+Conclusões confirmadas:
+
+- O benchmark gráfico que já executou com sucesso é um binário ELF de 64 bits para ARM AArch64.
+- É dinamicamente ligado e usa o carregador ELF `/lib/ld-linux-aarch64.so.1`.
+- A indicação `for GNU/Linux 6.10.0` é informação do binário; isoladamente, não prova incompatibilidade com o kernel 7.1.2 do ROCKNIX.
+- Este executável é uma referência local útil para comparar arquitetura e carregador de futuros pacotes. Ainda falta levantar sua lista efetiva de bibliotecas compartilhadas.
+- O comando foi repetido e retornou a mesma identificação nas duas execuções.
+
+Próxima etapa: consultar as dependências resolvidas desse executável de referência com `ldd`. Não executar nem instalar qualquer navegador externo nesta fase.
+
 ### Instalação Fire4Nix no equipamento
 
 - Instalação online concluída com `ONLINE_INSTALL_OK=1` em `/storage/Fire4Nix`.
