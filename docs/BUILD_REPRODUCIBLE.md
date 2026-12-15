@@ -52,6 +52,8 @@ docker run --init --rm \
   --env ARCH=aarch64 \
   --env BUILD_DIR="$PWD" \
   --env BUILD_PACKAGE="$BUILD_PACKAGE" \
+  --env CONCURRENCY_MAKE_LEVEL=2 \
+  --env CONCURRENCY_LOAD=3 \
   --volume "$PWD:$PWD" \
   --workdir "$PWD" \
   "$ROCKNIX_BUILDER" \
@@ -82,8 +84,8 @@ Arquivo: `.github/workflows/rocknix-wpe-build.yml`.
 1. Push de recipes/scripts do overlay na branch `feature/ssh-deploy-rocknix` inicia o alvo `fire4nix-launcher`.
 2. `workflow_dispatch` permite escolher pacote e um `rocknix_ref`; o default é o commit auditado acima.
 3. O runner limpa somente ferramentas pré-instaladas descartáveis do runner efêmero, baixa a imagem fixada e verifica espaço **depois** dos downloads.
-4. O overlay é aplicado em clone limpo. O comando de build recebe somente as variáveis PROJECT/DEVICE/ARCH/BUILD_DIR/BUILD_PACKAGE necessárias; não exporta todo o ambiente do runner para o container.
+4. O overlay é aplicado em clone limpo. O comando de build recebe somente PROJECT/DEVICE/ARCH/BUILD_DIR/BUILD_PACKAGE e limites de concorrência; não exporta todo o ambiente do runner para o container.
 5. O job só passa depois da compilação, da validação ELF AArch64, da validação dos processos WPE quando aplicável e do empacotamento dos stages.
 6. Logs, metadata e eventual tarball são publicados como artifact por sete dias, inclusive em falha sempre que os arquivos de saída tenham sido criados.
 
-O workflow não remove dados do checkout ROCKNIX nem monta chaves SSH/segredos. O código de build é obtido por commits públicos fixados. A execução anterior consultada falhou sem jobs/logs; o dispatch manual foi negado por HTTP 403 ao token disponível. Isso não comprovou que o workflow completo agendou um runner. O próximo agente deve conferir o run/artifact no GitHub e, se o agendamento continuar bloqueado, habilitar Actions para um runner autorizado ou usar runner próprio com espaço suficiente. Não classificar erro de permissão/espaço como falha de compilação.
+O workflow não remove dados do checkout ROCKNIX nem monta chaves SSH/segredos. O código de build é obtido por commits públicos fixados. O run `49618661222`, disparado depois da última alteração do workflow, terminou sem jobs/logs; o dispatch manual anterior foi negado por HTTP 403 ao token disponível. Isso não comprova que o workflow completo agendou um runner. O próximo agente deve conferir o run/artifact no GitHub e, se o agendamento continuar bloqueado, habilitar Actions para um runner autorizado ou usar runner próprio com espaço suficiente. Não classificar erro de permissão/espaço como falha de compilação.

@@ -51,7 +51,7 @@ As receitas existem, mas não estão construídas para o target neste sysroot. V
 - Deploy de scripts do projeto por SSH: `deploy/fire4nix-deploy-ssh.sh`; instalador online de código: `deploy/fire4nix-install-online.sh`. Nenhum deles instala o pacote WPE nem foi usado nesta auditoria.
 - Teste host-side existente: `sh tests/test_launcher.sh`. Não testa renderização WPE nem hardware.
 
-O workflow anterior registrou runs de push sem jobs/logs; o dispatch manual foi negado por HTTP 403 ao token de integração. O run mais recente antes desta sincronização foi `49609927031`; não há artefato WPE publicado. A causa de não agendamento não foi exposta pela API disponível e não deve ser apresentada como falha de compilação.
+O workflow teve o run `49618661222` após a publicação da atualização, mas terminou sem jobs/logs; o dispatch manual anterior foi negado por HTTP 403 ao token de integração. Não há artefato WPE publicado. A causa de não agendamento não foi exposta pela API disponível e não deve ser apresentada como falha de compilação.
 
 ## Fatos confirmados e pendências
 

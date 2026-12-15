@@ -1,5 +1,11 @@
 # Fire4Nix collaboration notes
 
+## Resultado da publicação do workflow
+
+- Commit principal `275d7d85edd557697d6d5a5c716050c3b5cfb966520a667991939ff1a7abdea1` foi enviado e conferido em `origin/feature/ssh-deploy-rocknix`.
+- O push iniciou o run `49618661222`, que terminou em falha com zero jobs e sem logs. A publicação do código não trouxe evidência de build nem artifact.
+- A revisão final adicionou validação explícita do ref ROCKNIX e limite de concorrência da compilação; ela também deve ser publicada e o run gerado deve ser registrado no relatório final.
+
 ## Sincronização e continuidade — auditoria iniciada em 2026-12-15 18:10 UTC
 
 - Fire4Nix estava limpo e igual a `origin/feature/ssh-deploy-rocknix` no commit-base `986c535`; essa auditoria confirmou zero commits de divergência antes das alterações desta tarefa.

@@ -95,6 +95,12 @@ jobs:
             libtasn1|libpsl|glib-networking|libsoup|wpewebkit|fire4nix-launcher) ;;
             *) echo "::error::Unsupported package target: $BUILD_PACKAGE"; exit 2 ;;
           esac
+          case "$ROCKNIX_REF" in
+            ""|-*|*..*|*[!A-Za-z0-9._/-]*)
+              echo "::error::Invalid ROCKNIX ref: $ROCKNIX_REF"
+              exit 2
+              ;;
+          esac
           sh packaging/rocknix/apply-overlay.sh "$ROCKNIX_DIR"
           test -f "$ROCKNIX_DIR/packages/web/wpewebkit/package.mk"
           test -f "$ROCKNIX_DIR/packages/web/fire4nix-launcher/package.mk"
@@ -162,6 +168,8 @@ jobs:
             --env ARCH=aarch64 \
             --env BUILD_DIR="$ROCKNIX_DIR" \
             --env BUILD_PACKAGE="$BUILD_PACKAGE" \
+            --env CONCURRENCY_MAKE_LEVEL=2 \
+            --env CONCURRENCY_LOAD=3 \
             --volume "$ROCKNIX_DIR:$ROCKNIX_DIR" \
             --workdir "$ROCKNIX_DIR" \
             "$ROCKNIX_BUILDER" \
