@@ -81,6 +81,14 @@ if grep -q 'browser_flag:--kiosk' "$TMP/actions"; then
   exit 1
 fi
 grep -q 'FAKE_FLATPAK_LAUNCH org.chromium.Chromium https://example.org' "$TMP/output"
+if PATH="$TMP/bin:$PATH" FIRE4NIX_ENGINE=chromium FIRE4NIX_KIOSK=maybe \
+  sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output" 2>&1; then
+  echo "invalid kiosk setting was accepted" >&2
+  exit 1
+else
+  STATUS=$?
+  [ "$STATUS" -eq 2 ] || { echo "unexpected status for invalid kiosk setting: $STATUS" >&2; exit 1; }
+fi
 : > "$TMP/actions"
 PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto \
   sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output"
