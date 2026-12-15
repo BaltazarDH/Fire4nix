@@ -734,3 +734,11 @@ A leitura dos módulos `FindLibGcrypt.cmake`, `FindTasn1.cmake` e `FindSoup3.cma
 ### Dependências de rede: versões candidatas e redução do grafo
 
 A análise dos Meson upstream encontrou candidatos para fechar o conjunto de rede: libsoup 3.8.2 (SHA-256 oficial `9e15633566bf262f052a7cd5b873538df83477b966ac5c7ca9705b2d0bad9570`), glib-networking 2.90.1 (SHA-256 oficial `ea95636590098355a05e3027579dba1a9a950b05e456b2488ea03d82e4b6c18a`), libpsl 0.23.3 e libtasn1 4.21.0. ROCKNIX tem GLib 2.89.3, GnuTLS 3.8.13, ICU 78.3, libidn2 2.3.8, nghttp2 1.70.0, SQLite e zlib como receitas candidatas existentes. libpsl pode ser configurado com ICU para evitar nova dependência libunistring. glib-networking pode usar GnuTLS e desativar integrações de proxy não necessárias. libsoup permite desativar Brotli/Zstd e recursos de teste/docs, mas TLS precisa permanecer funcional; se o teste de TLS do Meson for pulado durante cross-build, o módulo GIO TLS deve ser incluído no bundle e validado por HTTPS real. Nenhuma receita ou compilação foi criada. A matriz e as opções ainda não testadas estão em `docs/WPE-ARM64-RESEARCH.md`.
+
+### Auditoria do cross-build ROCKNIX
+
+O código de `scripts/build` e `config/functions` confirma que ROCKNIX compila pacotes individualmente, resolve `PKG_DEPENDS_TARGET` recursivamente e gera cross-file Meson com sysroot e pkg-config restritos ao alvo. O pacote deve ser integrado na árvore ROCKNIX (pacotes globais ou overrides locais), não construído contra bibliotecas do host. O cross-file também define o caminho de `libgcrypt-config`.
+
+Receitas verificadas: GLib 2.89.3, GnuTLS 3.8.13, ICU 78.3, libidn2 2.3.8, nghttp2 1.70.0, libxml2 2.15.3, SQLite 3.53.4, libgcrypt 1.12.2 e libgpg-error 1.61. Elas são candidatas de reutilização; headers, bibliotecas e arquivos .pc ainda precisam ser confirmados no sysroot ARM64. GnuTLS usa libtasn1 e libunistring embutidos, o que não atende automaticamente os detectores independentes do WPE/libpsl. libsoup 3.8.2 precisa de GLib, nghttp2, SQLite, libpsl e zlib; libxml2 é requisito explícito do WPE, mas não foi encontrado como requisito direto do Meson libsoup 3.8.2.
+
+Próximo passo: fechar e compilar receitas standalone de libtasn1, libpsl (ICU se os artefatos target forem confirmados), glib-networking (GnuTLS) e libsoup; depois WPE 2.54.5. Não foi iniciado build nem alterado o dispositivo.
