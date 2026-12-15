@@ -678,3 +678,11 @@ Conclusão: até aqui, há runtime AArch64 funcional para Wayland e Mali EGL/GLE
 A consulta `command -v clang clang++ aarch64-linux-gnu-gcc aarch64-none-linux-gnu-gcc cmake meson ninja` não retornou caminhos. Portanto, nenhum desses executáveis foi encontrado no PATH do shell ROCKNIX durante a verificação.
 
 Isso reforça que o aparelho não oferece, no ambiente atual, um toolchain local evidente para compilar o navegador. Não prova ausência absoluta de ferramentas em diretórios fora do PATH. A estratégia recomendada permanece compilar/empacotar fora do R36H para AArch64, validar ABI e dependências contra o runtime ROCKNIX e instalar os artefatos somente em `/storage`.
+
+### Atualização da estratégia WPE WebKit — 15/12/2026
+
+A documentação oficial consultada nesta data lista WPE WebKit **2.54.5** como versão estável mais recente (2.55.1 é desenvolvimento). A direção recomendada é WPEPlatform Wayland com launcher próprio mínimo, não Cog/libwpe/WPEBackend-fdo legados. O launcher pode usar o módulo `wpe-webkit-2.0`; WPEPlatform recebe eventos de entrada pela API `WPEView`, o que permite implementar atalhos e integração de controle. O backend Wayland requer compositor, já confirmado no R36H (Sway/Wayland). A biblioteca cliente Wayland 1.26.0 observada excede o mínimo 1.25 citado na correção do WPE 2.54.1, mas compatibilidade completa ainda precisa ser testada.
+
+O caminho de build embarcado indicado oficialmente é meta-webkit/OpenEmbedded/Yocto. Como ROCKNIX usa seu próprio sistema de receitas, a integração direta ainda precisa ser estudada; não distribuir binários genéricos de outra distribuição sem validar ABI/dependências. Nenhum motor WPE foi compilado ou instalado. Detalhamento em `docs/WPE-ARM64-RESEARCH.md`.
+
+Fontes: https://wpewebkit.org/about/get-wpe.html ; https://wpewebkit.org/about/faq.html ; https://wpewebkit.org/blog/2026-10-06-wpe-platform.html ; https://wpewebkit.org/release/wpewebkit-2.54.1.html.
