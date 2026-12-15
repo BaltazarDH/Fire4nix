@@ -134,3 +134,49 @@ Fontes:
 - https://rocknix.org/contribute/packages/
 - https://github.com/ROCKNIX/distribution/blob/next/Makefile
 - https://github.com/ROCKNIX/distribution/blob/next/packages/README.md
+
+## Auditoria preliminar das dependências WPE no ROCKNIX — 15/12/2026
+
+Foi consultado o arquivo upstream WebKit `Source/cmake/OptionsWPE.cmake` na branch principal, que já identifica versão 2.55.0. **A lista abaixo é uma referência preliminar da série atual, não uma declaração de requisitos exatos do tarball 2.54.5**; antes de escrever a receita, conferir o mesmo arquivo no tag 2.54.5.
+
+### Dependências centrais indicadas pelo CMake WPE atual
+
+- GLib >= 2.70 (componentes GioUnix, Thread e Module).
+- HarfBuzz >= 2.7.4, construído com suporte ICU.
+- ICU >= 70.1 (data, i18n e uc).
+- JPEG, PNG, zlib, SQLite3 e WebP (componente demux).
+- libepoxy >= 1.5.4.
+- libsoup 3 >= 3.0.
+- libxkbcommon >= 0.4.0.
+- libxml2 >= 2.9.13.
+- Threads.
+- Segurança TLS: OpenSSL >= 3.0 se `USE_OPENSSL` for ativado; caso contrário, libgcrypt >= 1.7 e libtasn1.
+- DRM/GBM são condicionais às opções `USE_LIBDRM` e `USE_GBM`; não ativar sem necessidade para o alvo Wayland.
+- GStreamer e plugins são tratados por opções/checagens próprias; a configuração de mídia deve ser definida explicitamente e não presumida.
+
+### Conferência de receitas ROCKNIX (branch next)
+
+A busca e leitura de receitas confirmaram:
+- `libepoxy`: receita em `packages/graphics/libepoxy/package.mk`.
+- `harfbuzz`: receita comum existe, mas desabilita ICU; há uma variante `harfbuzz-icu` em `packages/addons/addon-depends/chrome-depends/harfbuzz-icu/package.mk`, que ativa ICU e depende do pacote ICU.
+- `libxkbcommon`: receita comum em `packages/wayland/libxkbcommon/package.mk`; habilita Wayland quando `DISPLAYSERVER=wl`.
+- `libxml2`: receita em `packages/textproc/libxml2/package.mk`; a receita atual desliga integração ICU e zlib, portanto precisa avaliar se atende o que WebKit espera.
+- `libgcrypt`: receita em `packages/security/libgcrypt/package.mk`; depende de `libgpg-error`.
+- `sqlite`: receita em `packages/databases/sqlite/package.mk`.
+- `libwebp`: receita em `projects/ROCKNIX/packages/graphics/libwebp/package.mk`, específica do projeto ROCKNIX, não na pasta global `packages`.
+- GStreamer: receitas existem em `packages/multimedia/gstreamer/` e plugins associados.
+- Não foi localizada receita `libsoup`/libsoup3 pela busca na árvore `next`. Isso é um bloqueio provável para WPE upstream, a confirmar por busca de nomes alternativos e submódulos/receitas antes de concluir que está ausente.
+- A busca por `wpewebkit` também não encontrou receita existente.
+
+### Consequências
+
+1. WPE não é um executável isolado: o bundle de runtime terá um conjunto considerável de bibliotecas e recursos WebKit, além do launcher.
+2. A presença de GLib, ICU, HarfBuzz, epoxy, xkbcommon, libxml2, SQLite e libgcrypt em receitas ROCKNIX não significa que todas as versões/opções atuais satisfaçam WPE 2.54.5.
+3. A receita `harfbuzz` comum desliga ICU; a variante `harfbuzz-icu` é candidata, mas precisa confirmar se seus artefatos e nomes de pacote são adequados para dependência de WPE.
+4. A ausência aparente de libsoup3 pode exigir adicionar receita e dependências de libsoup 3, ou ajustar uma opção suportada pelo WebKit sem remover recursos essenciais. Não inventar fallback: verificar o CMake do tag 2.54.5.
+5. Não desabilitar sandbox, TLS ou processos separados para reduzir dependências sem uma avaliação de segurança explícita.
+6. Não ativar DRM/GBM no primeiro protótipo: o dispositivo usa Sway/Wayland e já demonstrou renderização GLES via Wayland. Preferir WPEPlatform Wayland.
+
+**Estado:** auditoria estática de receitas upstream; nenhuma compilação nem alteração na árvore ROCKNIX foi feita.
+
+Referência do código CMake consultado (branch principal, versão indicada no arquivo 2.55.0): https://github.com/WebKit/WebKit/blob/main/Source/cmake/OptionsWPE.cmake
