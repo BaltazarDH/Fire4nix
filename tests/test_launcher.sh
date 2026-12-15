@@ -62,4 +62,12 @@ if grep -q 'gamepad_started' "$TMP/actions"; then
   exit 1
 fi
 grep -q 'browser_exited' "$TMP/actions"
-echo "PASS: Flatpak local-file access, kiosk mode, gamepad lifecycle and opt-out"
+: > "$TMP/actions"
+PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=chromium FIRE4NIX_KIOSK=0 \
+  sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output"
+if grep -q 'browser_flag:--kiosk' "$TMP/actions"; then
+  echo "kiosk flag present despite FIRE4NIX_KIOSK=0" >&2
+  exit 1
+fi
+grep -q 'FAKE_FLATPAK_LAUNCH org.chromium.Chromium https://example.org' "$TMP/output"
+echo "PASS: Flatpak local-file access, kiosk toggle, gamepad lifecycle and opt-out"
