@@ -756,3 +756,11 @@ libsoup 3.8.2 é o `LATEST-IS` no GNOME em 13/12/2026. glib-networking 2.90.1 in
 ### Receitas experimentais e verificador de sysroot
 
 Foram adicionados ao Fire4Nix quatro rascunhos `package.mk` (libtasn1 4.21.0, libpsl 0.23.3, glib-networking 2.90.1 e libsoup 3.8.2) em `packaging/rocknix/packages/`, além de `packaging/rocknix/check-wpe-sysroot.sh` para inventariar headers, bibliotecas e metadados do sysroot. Esses arquivos ainda não foram testados pelo build system ROCKNIX; são overlays experimentais para copiar para o checkout ROCKNIX em host Linux. A opção de libsoup `tls_check=false` pula somente o teste de execução durante cross-build; TLS continua obrigatório em runtime por meio do módulo GIO GnuTLS. Nenhuma compilação ou instalação foi feita no aparelho. Detalhes em `packaging/rocknix/README.md` e `docs/WPE-ARM64-RESEARCH.md`.
+
+### WPE WebKit 2.54.5: receita inicial e sandbox
+
+Foi criada a receita experimental `packaging/rocknix/packages/wpewebkit/package.mk`. Ela usa WPEPlatform Wayland, mantém GPU process/GBM/Mali e Bubblewrap sandbox, desliga o backend DRM/headless e a API legacy/Cog. O sandbox fica habilitado e usa caminhos absolutos para `/storage/Fire4Nix/bin/bwrap` e `/storage/Fire4Nix/bin/xdg-dbus-proxy`; libseccomp precisa ser exportado ao sysroot.
+
+O primeiro marco desliga GStreamer, vídeo, WebAudio, WebRTC e codecs de mídia para reduzir o grafo e evitar a receita padrão de gst-plugins-base do ROCKNIX, que desativa componentes que WPE exigiria. Assim, o primeiro navegador terá HTML/CSS/JavaScript, imagens, navegação e input, mas ainda sem áudio/vídeo. A mídia será ativada depois.
+
+Foram adicionados overrides locais (sem alterar receitas globais) para ICU, HarfBuzz ICU, libseccomp e wayland-protocols, pois as receitas globais usam `PKG_BUILD_FLAGS=-sysroot` e não exportam SDK ao sysroot. A receita WPE, os overrides e o script de sysroot continuam não testados em build real. Nenhuma instalação foi feita no R36H.
