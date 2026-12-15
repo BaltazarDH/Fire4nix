@@ -66,7 +66,7 @@ gzip -t "$ARCHIVE" || { echo "Arquivo gzip inválido." >&2; exit 1; }
 
 # Reject absolute paths and parent traversal before extraction.
 tar -tzf "$ARCHIVE" | awk '
-  /^// { bad=1 }
+  if (index($0, "/") == 1) bad=1
   {
     n=split($0,a,"/")
     for (i=1;i<=n;i++) if (a[i]=="..") bad=1
