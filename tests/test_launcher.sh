@@ -7,10 +7,22 @@ trap 'rm -rf "$TMP"' EXIT HUP INT TERM
 mkdir -p "$TMP/bin"
 cat > "$TMP/bin/flatpak" <<'EOF'
 #!/bin/sh
-if [ "$1" = info ] && [ "$2" = org.chromium.Chromium ]; then exit 0; fi
-if [ "$1" = run ] && [ "$2" = org.chromium.Chromium ]; then
-  printf 'FAKE_FLATPAK_LAUNCH %s\n' "$3"
-  printf 'browser_started:%s\n' "$3" >> "$FIRE4NIX_TEST_LOG"
+if [ "$1" = --version ]; then echo 'Flatpak fake 1.0'; exit 0; fi
+if [ "$1" = info ]; then
+  case "$2" in org.chromium.Chromium|com.brave.Browser|org.mozilla.firefox) exit 0;; esac
+fi
+if [ "$1" = run ]; then
+  shift
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --filesystem=*) printf 'filesystem_grant:%s\n' "$1" >> "$FIRE4NIX_TEST_LOG"; shift ;;
+      --*) printf 'browser_flag:%s\n' "$1" >> "$FIRE4NIX_TEST_LOG"; shift ;;
+      *) APP_ID=$1; shift; break ;;
+    esac
+  done
+  URL=${1:-}
+  printf 'FAKE_FLATPAK_LAUNCH %s %s\n' "$APP_ID" "$URL"
+  printf 'browser_started:%s:%s\n' "$APP_ID" "$URL" >> "$FIRE4NIX_TEST_LOG"
   sleep 0.4
   printf 'browser_exited\n' >> "$FIRE4NIX_TEST_LOG"
   exit 0
@@ -30,20 +42,22 @@ sh -n "$ROOT/scripts/fire4nix-session.sh"
 : > "$TMP/actions"
 PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=chromium \
   sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output"
-grep -q 'FAKE_FLATPAK_LAUNCH https://example.org' "$TMP/output"
+grep -q 'FAKE_FLATPAK_LAUNCH org.chromium.Chromium https://example.org' "$TMP/output"
+grep -q "filesystem_grant:--filesystem=$ROOT:ro" "$TMP/actions"
+grep -q 'browser_flag:--kiosk' "$TMP/actions"
 : > "$TMP/actions"
 PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=chromium \
   sh "$ROOT/scripts/fire4nix-session.sh" https://example.org
 grep -q 'gamepad_started:-c .*fire4nix.gptk' "$TMP/actions"
-grep -q 'browser_started:https://example.org' "$TMP/actions"
+grep -q 'browser_started:org.chromium.Chromium:https://example.org' "$TMP/actions"
 grep -q 'browser_exited' "$TMP/actions"
 grep -q 'gamepad_stopped' "$TMP/actions"
 : > "$TMP/actions"
-PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_GAMEPAD=0 \
+PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_GAMEPAD=0 FIRE4NIX_ENGINE=chromium \
   sh "$ROOT/scripts/fire4nix-session.sh" https://example.org
 if grep -q 'gamepad_started' "$TMP/actions"; then
   echo "gamepad started despite FIRE4NIX_GAMEPAD=0" >&2
   exit 1
 fi
 grep -q 'browser_exited' "$TMP/actions"
-echo "PASS: engine selection, gamepad lifecycle and opt-out"
+echo "PASS: Flatpak local-file access, kiosk mode, gamepad lifecycle and opt-out"
