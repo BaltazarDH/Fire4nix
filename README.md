@@ -543,3 +543,16 @@ Comando executado pelo usuário: busca em `/usr/bin` e `/usr/lib`, profundidade 
 - Aviso de locale `C.UTF-8` persistiu no shell e não impediu o diagnóstico.
 
 **Conclusão do diagnóstico de `wpexec`:** a inspeção combinada de formato ELF, arquitetura aarch64 e dependências dinâmicas (WirePlumber/PipeWire/GLib) confirma que o arquivo é utilitário do subsistema de áudio. Nenhuma evidência o associa a WPE WebKit ou a um navegador.
+
+### Cache do linker: GTK e mecanismos web — 2026-12-15
+
+Comando executado: `ldconfig -p | grep -Ei 'webkit|javascriptcore|wpe|gtk-3|gtk-4'`.
+
+**Saída observada:**
+- `libgtk-3.so.0` — AArch64, em `/usr/lib/libgtk-3.so.0`.
+- `libgtk-3.so` — AArch64, em `/usr/lib/libgtk-3.so`.
+- Nenhuma entrada correspondente a WebKit, JavaScriptCore, WPE ou GTK 4 foi exibida.
+
+**Interpretação:** GTK 3 está instalado e registrado no linker. Pode ser útil para componentes de interface, mas não é um mecanismo de renderização HTML. A ausência dessas entradas no cache não prova, isoladamente, que não existam arquivos não registrados ou instalados em outros caminhos. Até aqui não há evidência de WebKit/WPE pronto para uso no ROCKNIX.
+
+**Diretriz:** antes de escolher WPE/Cog ou WebKitGTK, inventariar dependências relacionadas (por exemplo libsoup, GDK, Cairo e Pango) e avaliar o caminho de distribuição ARM64 compatível com a base ROCKNIX. Não instalar nem substituir bibliotecas do sistema nesta fase.
