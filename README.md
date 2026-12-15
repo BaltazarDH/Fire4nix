@@ -433,3 +433,13 @@ Comando executado:
 Resultado enviado pelo usuário: nenhuma linha de caminho encontrada.
 
 Interpretação limitada: não foram encontrados nomes correspondentes nos diretórios pesquisados (`/usr/lib` e `/usr/lib64`), até profundidade 3. Isso não prova ausência absoluta no sistema: os componentes podem estar em outros diretórios, em pacotes não instalados ou com nomes diferentes. Não há evidência, até agora, de WPE WebKit, Cog ou JavaScriptCore instalados nesses caminhos.
+
+### Verificação de gerenciadores de pacotes (2026-12-15)
+
+Comando executado no R36H:
+```sh
+command -v pacman apk opkg apt apt-get dnf rpm nix pkg
+```
+Resultado: nenhum caminho foi retornado para os comandos consultados. Isso confirma apenas que esses executáveis não estão disponíveis no `PATH` atual; não prova ausência de gerenciador interno, banco de pacotes ou ferramentas em diretórios não incluídos no `PATH`.
+
+Consequência para o desenvolvimento: não presumir que seja possível instalar WebKit/WPE/Cog ou dependências via gerenciador de pacotes. Próxima etapa é identificar a distribuição e procurar metadados locais de pacotes sem modificar a raiz SquashFS somente leitura.
