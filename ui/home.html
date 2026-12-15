@@ -75,7 +75,31 @@ document.getElementById('clearAddress').addEventListener('click',()=>{input.valu
 toggle.addEventListener('click',()=>{const open=keyboard.hidden;keyboard.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open){const first=keyboard.querySelector('[data-char]');if(first)first.focus();}});
 function insert(text){const start=Number.isInteger(input.selectionStart)?input.selectionStart:cursor;const end=Number.isInteger(input.selectionEnd)?input.selectionEnd:start;input.value=input.value.slice(0,start)+text+input.value.slice(end);cursor=start+text.length;input.setSelectionRange(cursor,cursor);}
 keyboard.addEventListener('click',e=>{const key=e.target.closest('button');if(!key)return;const action=key.dataset.action;if(action==='space')insert(' ');else if(action==='backspace'){const start=Number.isInteger(input.selectionStart)?input.selectionStart:cursor;const end=Number.isInteger(input.selectionEnd)?input.selectionEnd:start;if(start===end&&start>0){input.value=input.value.slice(0,start-1)+input.value.slice(end);cursor=start-1;}else{input.value=input.value.slice(0,start)+input.value.slice(end);cursor=start;}input.setSelectionRange(cursor,cursor);}else if(action==='clear'){input.value='';cursor=0;input.setSelectionRange(0,0);}else if(action==='https'){insert('https://');}else if(action==='go'){navigate(input.value);}else if(key.dataset.char)insert(key.dataset.char);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!keyboard.hidden){keyboard.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus();}});
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'&&!keyboard.hidden){keyboard.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus();return;}
+if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+if(keyboard.contains(document.activeElement)||document.activeElement===input)return;
+const current=document.activeElement;
+const selector='a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const candidates=Array.from(document.querySelectorAll(selector)).filter(el=>!el.closest('[hidden]')&&el.getClientRects().length>0);
+if(!candidates.length)return;
+if(!current||current===document.body){e.preventDefault();candidates[0].focus();return;}
+const origin=current.getBoundingClientRect();
+const ox=origin.left+origin.width/2,oy=origin.top+origin.height/2;
+const direction=e.key;
+let best=null,bestScore=Infinity;
+for(const candidate of candidates){
+if(candidate===current)continue;
+const rect=candidate.getBoundingClientRect();
+const dx=rect.left+rect.width/2-ox,dy=rect.top+rect.height/2-oy;
+const primary=direction==='ArrowRight'?dx:direction==='ArrowLeft'?-dx:direction==='ArrowDown'?dy:-dy;
+if(primary<=2)continue;
+const secondary=Math.abs(direction==='ArrowLeft'||direction==='ArrowRight'?dy:dx);
+const score=primary+secondary*1.8;
+if(score<bestScore){best=candidate;bestScore=score;}
+}
+if(best){e.preventDefault();best.focus();}
+});
 keyboard.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;const keys=Array.from(keyboard.querySelectorAll('button'));const current=keys.indexOf(document.activeElement);if(current<0)return;e.preventDefault();let next=current;if(e.key==='ArrowLeft')next=Math.max(0,current-1);if(e.key==='ArrowRight')next=Math.min(keys.length-1,current+1);if(e.key==='ArrowUp')next=Math.max(0,current-10);if(e.key==='ArrowDown')next=Math.min(keys.length-1,current+10);keys[next].focus();});
 input.addEventListener('click',()=>{cursor=input.selectionStart||0;});
 input.addEventListener('keyup',()=>{cursor=input.selectionStart||0;});
