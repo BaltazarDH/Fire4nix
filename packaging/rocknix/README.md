@@ -104,3 +104,12 @@ PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
 ```
 
 O binário é instalado dentro do pacote em `/usr/bin/fire4nix-launcher`. Este primeiro launcher serve apenas para validar WPEPlatform/Wayland e carregar uma URL; não é ainda a interface completa do navegador.
+
+O launcher também instala `/usr/bin/fire4nix-browser`, wrapper relocável que espera o bundle em `/storage/Fire4Nix`. O deploy final deverá colocar:
+- launcher em `/storage/Fire4Nix/bin/fire4nix-launcher`;
+- subprocessos `WPEWebProcess`, `WPENetworkProcess`, `WPEGPUProcess` em `/storage/Fire4Nix/libexec/`;
+- módulo TLS GIO em `/storage/Fire4Nix/lib/gio/modules/`;
+- bibliotecas não fornecidas pelo firmware em `/storage/Fire4Nix/lib/`;
+- wrapper em `/storage/Fire4Nix/bin/fire4nix-browser`.
+
+Não copiar bibliotecas Mali/EGL/GLES/GBM/Wayland/DRM genéricas para o bundle. O wrapper define `WEBKIT_EXEC_PATH`, `GIO_EXTRA_MODULES`, `LD_LIBRARY_PATH` e diretórios XDG persistentes.
