@@ -480,3 +480,13 @@ Executado `ls -la /etc`. O trecho de saída recebido mostra configurações típ
 Também aparecem `/etc/os-release`, `/etc/release` e diretórios de systemd, udev, Vulkan, mpv e Wayland/XDG. O trecho recebido é parcial (começa no meio da listagem), portanto não permite concluir que não existam outros arquivos relevantes ou metadados de pacotes em /etc.
 
 Conclusão operacional: ROCKNIX usa uma camada de configuração persistente em /storage para vários componentes. Não modificar esses arquivos durante a investigação. Próxima inspeção será o conteúdo do arquivo /etc/release.
+
+### Identificador interno de release (2026-12-15)
+
+Comando executado:
+```sh
+cat /etc/release
+```
+Resultado exato: `RK3326.aarch64-20261201`.
+
+Isso é consistente com `/etc/os-release`: imagem ROCKNIX para RK3326/aarch64, versão 20261201. A saída também confirma que o comando anterior de listagem de `/etc` continha caminhos de configuração persistente sob `/storage/.config` e `/storage/.cache`. Nenhuma alteração foi feita no dispositivo.
