@@ -606,3 +606,14 @@ Fontes oficiais consultadas:
 - Não alterar a imagem do sistema nem abrir PR upstream nesta fase.
 
 **Estado:** pesquisa documental confirmada; nenhuma compilação iniciada e nenhum motor web validado no R36H.
+
+### Kernel e arquitetura confirmados no R36H — 2026-12-15
+
+Saída de `uname -a`:
+```
+Linux RK3326 7.1.2 #1 SMP PREEMPT Tue Dec 1 20:43:45 UTC 2026 aarch64 GNU/Linux
+```
+
+**Confirmado:** kernel Linux 7.1.2, arquitetura AArch64/ARM64, build SMP PREEMPT, host RK3326. A data indicada na string do kernel é 1º de dezembro de 2026.
+
+**Implicação:** qualquer engine/browser binário deve ser compatível com AArch64 e com a ABI/runtime do ROCKNIX (glibc 2.44 já observada). Não assumir que um binário Linux ARM64 genérico será compatível sem validar suas dependências e execução. Manter instalação em `/storage`; não modificar a raiz SquashFS somente leitura.
