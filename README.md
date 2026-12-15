@@ -376,3 +376,14 @@ Dependências dinâmicas declaradas no segmento `DT_NEEDED`:
 O segmento dinâmico também contém tabelas de relocação RELA, informação de versões de símbolos (`VERNEED`, `VERSYM`) e arrays de inicialização/finalização. O executável não declara diretamente `libEGL` ou `libGLES` em `DT_NEEDED`; isso é compatível com carregamento dinâmico dessas APIs, mas não prova por si só qual biblioteca é aberta em execução. O teste anterior comprova que o benchmark cria contexto e renderiza GLES 3.2 via Wayland.
 
 Conclusão: o benchmark é uma referência útil para ABI AArch64, Wayland e dependências de runtime, mas suas dependências não representam a lista completa necessária a um navegador. Próxima etapa: identificar como o executável resolve EGL/GLES em runtime e comparar o ambiente de execução antes de selecionar o motor do navegador.
+
+### Símbolos de carregamento dinâmico EGL/GLES — 2026-12-15
+
+Comando executado:
+`readelf -Ws /usr/bin/glmark2-es2-wayland | grep -Ei 'dlopen|dlsym|eglGet|eglInitialize|eglCreate|glGetString'`
+
+Resultado:
+- Símbolos indefinidos encontrados: `dlsym@GLIBC_2.34` e `dlopen@GLIBC_2.34`.
+- Nenhum dos nomes EGL/GLES consultados apareceu nesse filtro.
+
+Interpretação: o executável usa carregamento dinâmico de bibliotecas/símbolos, mas esta saída isolada não identifica o nome do módulo carregado nem confirma que EGL/GLES sejam resolvidos por essas chamadas específicas. O próximo teste é procurar strings relacionadas a EGL/GLES e nomes de bibliotecas no binário.
