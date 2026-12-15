@@ -53,7 +53,7 @@ O perfil `input/fire4nix.gptk` reaproveita o mapeamento lógico SDL do projeto h
 - L1/R1: Home/End; L2/R2: Page Up/Page Down.
 - Select+A: histórico; Select+B: sair; Select+X: recarregar.
 - Select+Y: nova aba; Select+L2/R2: aba anterior/próxima.
-- Select+L1/R1: voltar/avançar.
+- Select+L1/R1: voltar/avançar (Alt+Seta esquerda/direita); após abrir um site pela página inicial, Select+L1 retorna pela pilha de histórico.
 
 Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere a tecla e Escape/B fecha o teclado. Termos de pesquisa simples vão ao DuckDuckGo; endereços reconhecidos recebem HTTPS por padrão. Os favoritos usam o armazenamento local do motor; se ele estiver bloqueado, a página informa que não foi possível salvar ou ler os dados.
 
