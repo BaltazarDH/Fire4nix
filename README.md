@@ -541,3 +541,5 @@ Comando executado pelo usuário: busca em `/usr/bin` e `/usr/lib`, profundidade 
 - Todas as dependências listadas foram resolvidas; nenhuma linha `not found` apareceu.
 - Confirma a ligação do utilitário ao ecossistema WirePlumber/PipeWire; não é componente de navegador.
 - Aviso de locale `C.UTF-8` persistiu no shell e não impediu o diagnóstico.
+
+**Conclusão do diagnóstico de `wpexec`:** a inspeção combinada de formato ELF, arquitetura aarch64 e dependências dinâmicas (WirePlumber/PipeWire/GLib) confirma que o arquivo é utilitário do subsistema de áudio. Nenhuma evidência o associa a WPE WebKit ou a um navegador.
