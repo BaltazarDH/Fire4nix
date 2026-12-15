@@ -28,7 +28,6 @@ PKG_CMAKE_OPTS_TARGET="-DPORT=WPE \
                        -DENABLE_WPE_PLATFORM_HEADLESS=OFF \
                        -DENABLE_WPE_LEGACY_API=OFF \
                        -DENABLE_WPE_QT_API=OFF \
-                       -DENABLE_COG=OFF \
                        -DENABLE_GAMEPAD=ON \
                        -DENABLE_GPU_PROCESS=ON \
                        -DUSE_LIBDRM=ON \
