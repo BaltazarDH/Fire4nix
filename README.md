@@ -1,6 +1,6 @@
 # Fire4Nix
 
-Navegador leve para portáteis ROCKNIX/RK3326, desenvolvido como uma camada de interface e inicialização sobre um motor de navegação disponível no sistema.
+Navegador leve para portáteis ROCKNIX/RK3326, executado diretamente por scripts Shell (.sh). Não é um aplicativo Android e não requer APK.
 
 > Estado: protótipo de integração. Ainda não é um navegador validado no R36S/R36H físico.
 
