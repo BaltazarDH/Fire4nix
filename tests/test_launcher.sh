@@ -13,14 +13,16 @@ if [ "$1" = info ]; then
 fi
 if [ "$1" = run ]; then
   shift
+  APP_ID=""
+  URL=""
   while [ "$#" -gt 0 ]; do
     case "$1" in
-      --filesystem=*) printf 'filesystem_grant:%s\n' "$1" >> "$FIRE4NIX_TEST_LOG"; shift ;;
-      --*) printf 'browser_flag:%s\n' "$1" >> "$FIRE4NIX_TEST_LOG"; shift ;;
-      *) APP_ID=$1; shift; break ;;
+      --filesystem=*) printf 'filesystem_grant:%s\n' "$1" >> "$FIRE4NIX_TEST_LOG" ;;
+      --*) printf 'browser_flag:%s\n' "$1" >> "$FIRE4NIX_TEST_LOG" ;;
+      *) if [ -z "$APP_ID" ]; then APP_ID=$1; else URL=$1; fi ;;
     esac
+    shift
   done
-  URL=${1:-}
   printf 'FAKE_FLATPAK_LAUNCH %s %s\n' "$APP_ID" "$URL"
   printf 'browser_started:%s:%s\n' "$APP_ID" "$URL" >> "$FIRE4NIX_TEST_LOG"
   sleep 0.4
