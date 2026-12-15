@@ -582,3 +582,27 @@ Comando executado: busca em `/usr/lib` e `/usr/lib64`, profundidade máxima 4, p
 **Conclusão limitada:** combina-se com o cache do linker sem entradas libsoup/WebKit/JavaScriptCore/WPE e com a busca anterior sem nomes WebKit/WPE/Cog. Até agora, não há evidência de mecanismo web ou dessas bibliotecas instalados nos locais examinados. Isso não é uma varredura global de todo o filesystem.
 
 **Decisão de engenharia:** não tentar construir um navegador usando apenas GTK 3/GDK/Cairo/Pango; esses componentes não substituem o motor HTML/CSS/JavaScript. Próxima fase deve comparar uma distribuição ARM64 autocontida/portável de mecanismo web com a possibilidade de construir o pacote contra a base ROCKNIX, preservando o sistema raiz somente leitura.
+
+### Pesquisa oficial: fluxo de compilação ROCKNIX para mecanismo web (2026-12-15)
+
+Fontes oficiais consultadas:
+- ROCKNIX Wiki — Build locally: https://rocknix.org/contribute/build/
+- ROCKNIX Wiki — Packages / estrutura de `package.mk`: https://rocknix.org/contribute/packages/
+- Repositório da distribuição: https://github.com/ROCKNIX/distribution
+
+**Fatos documentados:**
+- O ROCKNIX tem um sistema próprio de pacotes baseado em receitas `package.mk` dentro de `packages/`.
+- A documentação identifica explicitamente o alvo `RK3326` e a arquitetura `aarch64`, com comando Docker `make docker-RK3326` ou build manual `make RK3326`.
+- O fluxo oficial recomenda Docker e Ubuntu 22.04 como host.
+- A documentação estima pelo menos 200 GB livres para construir uma imagem de um dispositivo e cerca de 10 horas para o primeiro build completo.
+- Uma receita declara versão, SHA-256, licença, URL, arquitetura e dependências; o sistema possui estágios separados de host e target.
+- A árvore de pacotes é o local recomendado para integrar software novo ao sistema, em vez de instalar manualmente no dispositivo.
+
+**Decisão técnica para Fire4Nix:**
+- Não compilar o mecanismo web no R36H: o sistema local tem apenas 43 GB livres em `/storage`, RAM total de aproximadamente 981 MiB e raiz SquashFS somente leitura.
+- Investigar primeiro se existe receita WPE WebKit/Cog ou WebKitGTK já mantida na árvore oficial. A busca inicial de código por `wpewebkit cog webkitgtk` não retornou resultados; isso não substitui a inspeção completa da árvore de pacotes.
+- Se não houver receita, avaliar uma receita própria no ambiente de build oficial RK3326, mas somente depois de mapear dependências, compatibilidade EGL/Wayland/Mali e custo de RAM.
+- Não é necessário reconstruir a imagem ROCKNIX inteira como primeira tentativa: estudar o mecanismo de build de pacote individual e a possibilidade de empacotar os artefatos necessários para implantação isolada em `/storage/Fire4Nix`. A documentação descreve estágios de build/install de pacote, mas o procedimento exato de extração/instalação isolada ainda precisa ser validado.
+- Não alterar a imagem do sistema nem abrir PR upstream nesta fase.
+
+**Estado:** pesquisa documental confirmada; nenhuma compilação iniciada e nenhum motor web validado no R36H.
