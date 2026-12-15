@@ -68,7 +68,7 @@ int
 main(int argc, char **argv)
 {
     gchar *uri;
-    WPEDisplay *display;
+    WPEToplevel *toplevel;
     WebKitWebView *web_view;
     WPEView *wpe_view;
     GMainLoop *loop;
@@ -78,16 +78,8 @@ main(int argc, char **argv)
 
     uri = normalize_uri(argc > 1 ? argv[1] : NULL);
 
-    display = wpe_display_get_default();
-    if (!display) {
-        g_printerr("Fire4Nix: could not connect to WPE display. "
-                   "Check WAYLAND_DISPLAY and the Sway session.\n");
-        g_free(uri);
-        return EXIT_FAILURE;
-    }
-
-    web_view = WEBKIT_WEB_VIEW(
-        g_object_new(WEBKIT_TYPE_WEB_VIEW, "display", display, NULL));
+    /* Let WPEPlatform create and connect its built-in Wayland display. */
+    web_view = WEBKIT_WEB_VIEW(g_object_new(WEBKIT_TYPE_WEB_VIEW, NULL));
     if (!web_view) {
         g_printerr("Fire4Nix: could not create WebKitWebView.\n");
         g_free(uri);
@@ -96,9 +88,22 @@ main(int argc, char **argv)
 
     loop = g_main_loop_new(NULL, FALSE);
     wpe_view = webkit_web_view_get_wpe_view(web_view);
+    if (!wpe_view) {
+        g_printerr("Fire4Nix: WPEPlatform did not create a view. "
+                   "Check WAYLAND_DISPLAY and the Sway session.\n");
+        g_main_loop_unref(loop);
+        g_object_unref(web_view);
+        g_free(uri);
+        return EXIT_FAILURE;
+    }
 
     g_signal_connect(wpe_view, "closed",
                      G_CALLBACK(on_view_closed), loop);
+    toplevel = wpe_view_get_toplevel(wpe_view);
+    if (toplevel) {
+        wpe_toplevel_set_title(toplevel, "Fire4Nix");
+        wpe_toplevel_fullscreen(toplevel);
+    }
     g_signal_connect(web_view, "load-failed",
                      G_CALLBACK(on_load_failed), NULL);
 
