@@ -633,3 +633,10 @@ Pesquisa na documentação oficial do projeto WPE WebKit:
 - `pkg-config --modversion wayland-client` não pôde ser executado: `pkg-config` não está disponível no PATH. Isso não indica ausência das bibliotecas Wayland.
 - `strings /usr/lib/libwayland-client.so.0 | grep -m 5 -E 'WAYLAND_VERSION|1\\.[0-9]+\\.[0-9]+'` não retornou correspondências. Strings da biblioteca não forneceram uma versão identificável; resultado inconclusivo.
 - A presença e o funcionamento do cliente Wayland continuam sustentados pelo benchmark `glmark2-es2-wayland` já executado com sucesso. A versão exata do protocolo/biblioteca ainda precisa ser identificada por outro método.
+
+## Biblioteca Wayland — identificação pelo SONAME (15/12/2026)
+
+- `/usr/lib/libwayland-client.so` aponta para `libwayland-client.so.0`, que aponta para `libwayland-client.so.0.26.0` (200.400 bytes).
+- O sufixo `0.26.0` é consistente com a série Wayland 1.26.0; tratar como identificação provável da versão da biblioteca cliente, não como confirmação via metadados de pacote (`pkg-config` não está disponível).
+- `/usr/include/wayland*` não retornou cabeçalhos. A listagem não encontrou headers Wayland no caminho padrão, o que pode impedir compilação nativa direta nesse sistema sem um SDK/sysroot de desenvolvimento.
+- O runtime Wayland continua confirmado pelo `glmark2-es2-wayland` já executado. A versão do protocolo negociada com o compositor não foi medida.
