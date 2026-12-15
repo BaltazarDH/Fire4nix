@@ -26,15 +26,23 @@ SWAPPED=0
 
 cleanup() {
   code=$?
-  if [ "$code" -ne 0 ] && [ "$SWAPPED" -eq 1 ]; then
-    echo "Falha após a troca; tentando restaurar a instalação anterior..." >&2
-    [ ! -e "$DEST" ] || rm -rf "$DEST"
-    if [ -d "$BACKUP" ]; then mv "$BACKUP" "$DEST" || true; fi
+  if [ "$code" -ne 0 ]; then
+    if [ -d "$BACKUP" ]; then
+      echo "Falha na instalação; restaurando o backup..." >&2
+      [ ! -e "$DEST" ] || rm -rf "$DEST"
+      mv "$BACKUP" "$DEST" || true
+    elif [ "$SWAPPED" -eq 1 ]; then
+      echo "Falha na verificação; removendo a instalação incompleta..." >&2
+      rm -rf "$DEST"
+    fi
   fi
   rm -rf "$WORK"
   exit "$code"
 }
-trap cleanup 0 HUP INT TERM
+trap cleanup 0
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 mkdir -p "$WORK" "$STAGE"
 
