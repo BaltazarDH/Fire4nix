@@ -531,3 +531,7 @@ Comando executado pelo usuário: busca em `/usr/bin` e `/usr/lib`, profundidade 
 - Nenhum executável ou biblioteca de navegador correspondente aos padrões pesquisados foi localizado nesses caminhos e nessa profundidade.
 
 **Limite:** a busca não cobre todo o filesystem, nomes sem esses padrões, pacotes externos nem componentes que ainda não estejam instalados. Não declarar ausência global definitiva.
+
+**Inspeção adicional de `/usr/bin/wpexec` (2026-12-15):**
+- `file /usr/bin/wpexec` identificou ELF 64-bit LSB, ARM aarch64, dinamicamente ligado, com interpretador `/lib/ld-linux-aarch64.so.1`.
+- Isso confirma formato/arquitetura do executável, não suas funções por si só. Pelo nome e sua associação ao WirePlumber no sistema, não é tratado como mecanismo de navegador.
