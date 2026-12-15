@@ -752,3 +752,7 @@ Fontes candidatas e SHA-256 oficiais/verificados:
 - libsoup 3.8.2: `9e15633566bf262f052a7cd5b873538df83477b966ac5c7ca9705b2d0bad9570`
 
 libsoup 3.8.2 é o `LATEST-IS` no GNOME em 13/12/2026. glib-networking 2.90.1 inclui correções de segurança no backend GnuTLS e deve ser mantida como candidata atual. Links e detalhes de verificação em `docs/WPE-ARM64-RESEARCH.md`. Os checksums ainda precisam ser confirmados no download efetivo do host de build.
+
+### Receitas experimentais e verificador de sysroot
+
+Foram adicionados ao Fire4Nix quatro rascunhos `package.mk` (libtasn1 4.21.0, libpsl 0.23.3, glib-networking 2.90.1 e libsoup 3.8.2) em `packaging/rocknix/packages/`, além de `packaging/rocknix/check-wpe-sysroot.sh` para inventariar headers, bibliotecas e metadados do sysroot. Esses arquivos ainda não foram testados pelo build system ROCKNIX; são overlays experimentais para copiar para o checkout ROCKNIX em host Linux. A opção de libsoup `tls_check=false` pula somente o teste de execução durante cross-build; TLS continua obrigatório em runtime por meio do módulo GIO GnuTLS. Nenhuma compilação ou instalação foi feita no aparelho. Detalhes em `packaging/rocknix/README.md` e `docs/WPE-ARM64-RESEARCH.md`.
