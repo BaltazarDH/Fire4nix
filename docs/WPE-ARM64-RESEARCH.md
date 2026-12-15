@@ -180,3 +180,47 @@ A busca e leitura de receitas confirmaram:
 **Estado:** auditoria estática de receitas upstream; nenhuma compilação nem alteração na árvore ROCKNIX foi feita.
 
 Referência do código CMake consultado (branch principal, versão indicada no arquivo 2.55.0): https://github.com/WebKit/WebKit/blob/main/Source/cmake/OptionsWPE.cmake
+
+## Dependências e opções verificadas no tag exato WPE 2.54.5 — 15/12/2026
+
+A leitura foi repetida diretamente no arquivo `Source/cmake/OptionsWPE.cmake` do tag `wpewebkit-2.54.5`, não mais apenas na branch principal. O arquivo declara explicitamente `SET_PROJECT_VERSION(2 54 5)`.
+
+### Dependências obrigatórias no CMake desse tag
+
+- GLib >= 2.70.0 (GioUnix, Thread, Module).
+- HarfBuzz >= 2.7.4 com componente ICU; ICU >= 70.1 (data, i18n, uc).
+- JPEG, PNG, zlib, SQLite3, WebP com demux.
+- libepoxy >= 1.5.4.
+- libgcrypt >= 1.7.0 e libtasn1.
+- libsoup3 >= 3.0.0.
+- libxkbcommon >= 0.4.0.
+- libxml2 >= 2.9.13.
+- Threads.
+- FreeType >= 2.9.0.
+- Dependências adicionais ativadas por opções padrão: ATK/ATK Bridge, Flite (síntese de voz), libavif, LCMS2, libjxl, libhyphen, WOFF2 ou suporte equivalente no FreeType, libxslt, libsystemd/libelogind para journald, Enchant para correção ortográfica, GI e gi-docgen para introspecção/documentação, e bibliotecas do pipeline GStreamer conforme configuração.
+
+### Opções relevantes no tag 2.54.5
+
+O CMake define WPEPlatform, Wayland, DRM, headless e API legada como habilitados por padrão; também ativa várias funcionalidades opcionais que aumentam o grafo de dependências. Para o primeiro protótipo Fire4Nix, a configuração deve ser explícita:
+
+- Manter `PORT=WPE`, `ENABLE_WPE_PLATFORM=ON`, `ENABLE_WPE_PLATFORM_WAYLAND=ON`.
+- Desligar `ENABLE_WPE_LEGACY_API`, `ENABLE_WPE_QT_API` e `ENABLE_COG`; não construir a pilha antiga.
+- Desligar `ENABLE_WPE_PLATFORM_DRM` e headless se não forem necessários. O alvo de tela é Wayland/Sway.
+- Desligar documentação e introspecção (`ENABLE_DOCUMENTATION`, `ENABLE_INTROSPECTION`) para evitar ferramentas de documentação/gi-docgen no target.
+- Avaliar desligar speech synthesis/Flite, spellcheck/Enchant, journald, XSLT, AVIF, JPEG XL, LCMS, WOFF2 externo e outras funções opcionais que não sejam necessárias ao navegador. Cada opção precisa ser confirmada no CMake e no comportamento desejado; não desligar indiscriminadamente recursos web essenciais.
+- Não desligar TLS, sandbox ou processos de conteúdo como atalho de build.
+- `ENABLE_GAMEPAD` está ON por padrão; Manette >= 0.2.4 é opcional para suporte a gamepad no WebKit. Avaliar receita Manette no ROCKNIX antes de decidir se a API Gamepad do navegador será suportada no primeiro pacote.
+- `ENABLE_GPU_PROCESS` depende de `USE_GBM`, e `USE_GBM` depende de `USE_LIBDRM`. A plataforma DRM e o uso de GBM são opções diferentes: não concluir que desligar DRM também elimina GBM/GPU process. O dispositivo já tem libgbm/libdrm no runtime; a configuração final precisa ser testada com o driver Mali e Wayland.
+- Wayland requer Wayland >= 1.20 e wayland-protocols >= 1.24. O runtime do R36H tem libwayland-client série 1.26.0; a versão de wayland-protocols no build tree ainda precisa ser conferida.
+
+### Bloqueadores e riscos confirmados
+
+- `libsoup3` é dependência obrigatória no tag 2.54.5. Não foi localizada receita correspondente na árvore ROCKNIX `next` durante a busca. Tratar como bloqueador de receita até localizar alternativa/receita correta.
+- A variante HarfBuzz comum do ROCKNIX desliga ICU; WPE requer HarfBuzz com ICU. A variante `harfbuzz-icu` existente é candidata, mas precisa ser verificada quanto a headers, bibliotecas e metadados no sysroot.
+- A receita libxml2 atual desliga ICU e zlib; avaliar se isso é compatível com a detecção de dependências do WPE.
+- A receita libwebp encontrada está sob `projects/ROCKNIX`; confirmar que é incluída no build RK3326.
+- A versão de wayland-protocols e receitas de ATK/ATK Bridge, Flite, AVIF, LCMS, JPEG XL, Hyphen, WOFF2, XSLT, Enchant, GI/gi-docgen, Manette e libsoup precisam ser auditadas antes de fechar a configuração mínima.
+
+**Estado:** lista obrigatória e opções foram confirmadas no tag 2.54.5; matriz de receitas ROCKNIX ainda é parcial. Nenhuma receita ou build foi iniciado.
+
+Fonte exata: https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/OptionsWPE.cmake
