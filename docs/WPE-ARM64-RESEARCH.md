@@ -766,3 +766,32 @@ O launcher usa a API WPEPlatform 2.54+:
 A receita manual compila com o toolchain ROCKNIX e `pkg-config --cflags --libs wpe-webkit-2.0`, depende de `wpewebkit` e instala o binário em `/usr/bin/fire4nix-launcher` dentro do pacote. O overlay agora copia a receita e os arquivos fonte para `packages/web/fire4nix-launcher/`.
 
 **Limitação atual:** é um launcher mínimo para validar o engine, sem barra de endereço, abas, histórico, bookmarks ou UI de navegador. Não foi compilado nem executado. A interface do navegador será construída depois de comprovar o primeiro frame Wayland e navegação HTTPS.
+
+## Runtime relocável: subprocessos WebKit, TLS GIO e diretórios persistentes — 15/12/2026
+
+A leitura do código exato WPE 2.54.5 confirmou que o WebKit localiza os subprocessos por `WEBKIT_EXEC_PATH` antes de recorrer ao diretório compilado `PKGLIBEXECDIR`. Nomes de processo da plataforma WPE:
+- `WPEWebProcess`
+- `WPENetworkProcess`
+- `WPEGPUProcess` (porque ENABLE_GPU_PROCESS permanece ON)
+
+A configuração do bundle usa `/storage/Fire4Nix/libexec` para esses três executáveis. A variável é usada somente quando os arquivos existem nesse diretório; por isso o futuro estágio de deploy precisa copiar os processos para lá.
+
+Foi adicionado `packaging/rocknix/launcher/fire4nix-browser.sh`, wrapper que:
+- fixa `WPE_PLATFORM=wayland`;
+- define `WEBKIT_EXEC_PATH=/storage/Fire4Nix/libexec`;
+- acrescenta `/storage/Fire4Nix/lib/gio/modules` a `GIO_EXTRA_MODULES`, para carregar o backend GnuTLS de glib-networking;
+- acrescenta `/storage/Fire4Nix/lib` a `LD_LIBRARY_PATH`;
+- coloca `XDG_CONFIG_HOME`, `XDG_CACHE_HOME` e `XDG_DATA_HOME` em diretórios persistentes dentro de /storage;
+- executa `/storage/Fire4Nix/bin/fire4nix-launcher`.
+
+A receita `fire4nix-launcher` agora instala o wrapper em `/usr/bin/fire4nix-browser` dentro do pacote e o overlay copia o script fonte. O estágio final terá de copiar o wrapper, o launcher, os três subprocessos, libs WPE/HTTP/TLS e o módulo GIO. Bibliotecas de GPU/Mali, EGL/GLES, GBM, Wayland e DRM não devem ser substituídas por cópias genéricas do bundle; o alvo deve usar a pilha do ROCKNIX já validada no dispositivo.
+
+O launcher C força `WPE_PLATFORM=wayland`, cria WebKitWebView sem backend manual, obtém WPEView, pede fullscreen pelo WPEToplevel e fecha pelo sinal `closed`/SIGINT/SIGTERM. O callback `load-failed` retorna gboolean conforme a assinatura real do WebKit API.
+
+**Estado:** wrapper e launcher escritos; ainda não compilados. Nenhum pacote foi copiado para o aparelho.
+
+Fontes:
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/WebKit/Shared/glib/ProcessExecutablePathGLib.cpp
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/WebKit/PlatformWPE.cmake
+- https://wpewebkit.org/blog/2026-10-06-wpe-platform.html
+- https://wpewebkit.org/about/faq.html
