@@ -3,16 +3,28 @@
 set -u
 APP_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 GAMEPAD_PID=""
+BROWSER_PID=""
 
+stop_browser() {
+  [ -n "$BROWSER_PID" ] || return 0
+  if kill -0 "$BROWSER_PID" 2>/dev/null; then
+    kill "$BROWSER_PID" 2>/dev/null || true
+  fi
+  wait "$BROWSER_PID" 2>/dev/null || true
+  BROWSER_PID=""
+}
 stop_gamepad() {
   [ -n "$GAMEPAD_PID" ] || return 0
-  kill "$GAMEPAD_PID" 2>/dev/null || true
+  if kill -0 "$GAMEPAD_PID" 2>/dev/null; then
+    kill "$GAMEPAD_PID" 2>/dev/null || true
+  fi
   wait "$GAMEPAD_PID" 2>/dev/null || true
   GAMEPAD_PID=""
 }
 finish() {
   code=$?
   trap - 0
+  stop_browser
   stop_gamepad
   exit "$code"
 }
@@ -53,10 +65,9 @@ if [ "${FIRE4NIX_GAMEPAD:-auto}" != 0 ]; then
   fi
 fi
 
-set +e
 sh "$APP_DIR/scripts/fire4nix-launch.sh" "$@" &
 BROWSER_PID=$!
 wait "$BROWSER_PID"
 RESULT=$?
-set -e
+BROWSER_PID=""
 exit "$RESULT"
