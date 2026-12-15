@@ -23,6 +23,7 @@ if [ "$1" = run ]; then
     esac
     shift
   done
+  trap 'printf "browser_terminated\\n" >> "$FIRE4NIX_TEST_LOG"; exit 0' TERM
   printf 'FAKE_FLATPAK_LAUNCH %s %s\n' "$APP_ID" "$URL"
   printf 'browser_started:%s:%s\n' "$APP_ID" "$URL" >> "$FIRE4NIX_TEST_LOG"
   sleep 0.4
