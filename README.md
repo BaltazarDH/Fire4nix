@@ -74,3 +74,14 @@ Veja `docs/ARCHITECTURE.md`, `docs/ROCKNIX-COMPATIBILITY.md`, `docs/WPE-ARM64-RE
 A auditoria estática confirmou a sintaxe principal do perfil gptokeyb contra o código upstream consultado. A sensibilidade do analógico não foi alterada: depende de teste físico no R36S/R36H.
 
 O repositório é uma base nova e seletiva, não uma migração integral do repositório histórico Baltdh/Fire4nix.
+
+
+## Implantação por SSH no ROCKNIX
+
+Com o clone local limpo e na branch desejada, transfira a versão atual para o portátil:
+
+```sh
+sh deploy/fire4nix-deploy-ssh.sh usuario@IP_DO_ROCKNIX
+```
+
+O script empacota o commit atual, envia por SCP, valida os scripts no destino e instala em `~/Fire4Nix`. Se já houver uma instalação, ela é preservada em uma pasta de backup. Não usa sudo, não instala pacotes e não inicia o navegador. Consulte [docs/SSH-DEPLOYMENT.md](docs/SSH-DEPLOYMENT.md) para requisitos, diagnóstico e reversão.
