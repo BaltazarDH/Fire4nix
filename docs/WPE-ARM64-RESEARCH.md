@@ -735,3 +735,9 @@ Fontes:
 - https://github.com/ROCKNIX/distribution/blob/next/packages/addons/addon-depends/flatpak-depends/bubblewrap/package.mk
 - https://github.com/ROCKNIX/distribution/blob/next/packages/addons/addon-depends/flatpak-depends/xdg-dbus-proxy/package.mk
 - https://github.com/ROCKNIX/distribution/blob/next/packages/wayland/wayland-protocols/package.mk
+
+### Host toolchain audit and unifdef
+
+The official ROCKNIX build container Dockerfile installs host `perl`, `gperf` and Python 3; the distribution has target/host recipes for CMake, Ninja, Bison and Flex. The initial WPE recipe declares `cmake:host`, `ninja:host`, `Python3:host`, `bison:host` and `flex:host`. It sets `USE_SYSTEM_UNIFDEF=OFF` because the standard ROCKNIX Dockerfile does not install an `unifdef` host package; the WPE source option allows avoiding a system-provided unifdef. This option has not yet been tested in the ROCKNIX cross-build.
+
+No Ruby dependency was added: it was not confirmed as a required WPE CMake host tool, and the standard ROCKNIX container does not install Ruby. If configure/build reveals a missing Ruby tool, add it deliberately rather than declaring an unverified package name.
