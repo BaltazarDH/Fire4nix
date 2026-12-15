@@ -17,15 +17,13 @@ Fire4Nix será um shell pequeno. O motor de renderização será uma dependênci
 ## Ordem de seleção
 
 1. Motor definido em `FIRE4NIX_ENGINE`.
-2. Cog nativo.
-3. WPE launcher nativo.
-4. WPE MiniBrowser nativo.
-5. Chromium Flatpak.
-6. Brave Flatpak.
-7. Firefox Flatpak.
-8. Binários nativos Chromium/Firefox.
+2. Cog/WPE legado somente se instalado e selecionado explicitamente.
+3. Chromium Flatpak.
+4. Brave Flatpak.
+5. Firefox Flatpak.
+6. Binários nativos Chromium/Firefox.
 
-O launcher não deve assumir que Flatpak existe nem tentar instalar pacotes automaticamente. O modo `--list` mostra candidatos e `--check` faz validação sem iniciar janela.
+WPE WebKit 2.54 mudou a direção recomendada: novos launchers devem usar WPEPlatform, não Cog legado. A árvore ROCKNIX `next` consultada não contém receita de WPE/Cog; a implementação WPEPlatform fica bloqueada até confirmar runtime, bibliotecas e backend gráfico no aparelho. Ver `docs/WPE-ARM64-RESEARCH.md`.
 
 ## Acesso ao arquivo inicial e modo tela cheia
 
