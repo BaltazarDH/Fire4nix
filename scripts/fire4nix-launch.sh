@@ -5,6 +5,10 @@ APP_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 URL="${FIRE4NIX_START_URL:-file://$APP_DIR/ui/home.html}"
 ENGINE="${FIRE4NIX_ENGINE:-auto}"
 KIOSK="${FIRE4NIX_KIOSK:-1}"
+case "$KIOSK" in
+  0|1) ;;
+  *) echo "FIRE4NIX_KIOSK inválido: use 0 ou 1." >&2; exit 2 ;;
+esac
 FLATPAK_BIN="${FIRE4NIX_FLATPAK_BIN:-}"
 if [ -z "$FLATPAK_BIN" ] && command -v flatpak >/dev/null 2>&1; then FLATPAK_BIN=$(command -v flatpak); fi
 if [ -z "$FLATPAK_BIN" ] && [ -x /storage/.kodi/addons/tools.flatpak/bin/flatpak ]; then FLATPAK_BIN=/storage/.kodi/addons/tools.flatpak/bin/flatpak; fi
