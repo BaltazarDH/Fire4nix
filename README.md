@@ -718,3 +718,11 @@ Leitura dos package.mk reais encontrou nghttp2 1.70.0, SQLite 3.53.4, libxml2 2.
 ### Tarball WPE fixado para a futura compilação
 
 WPE WebKit 2.54.5 (release de 14/12/2026): arquivo oficial wpewebkit-2.54.5.tar.xz, 47,3 MiB. SHA-256 oficial: f9b8bad19d2873a5a433b2d69877319ad1d910cb10fce7d35e2ae8ac42f6f77c. Validar o arquivo no host antes de compilar. O tarball contém o código-fonte, não as dependências. Fonte: https://wpewebkit.org/release/wpewebkit-2.54.5.html.
+
+### Correção: dependências do WPE WebKit 2.54.5 no tag exato
+
+A conferência direta do `OptionsWPE.cmake` no tag `wpewebkit-2.54.5` confirmou `LibGcrypt >=1.7.0`, `Tasn1` e `Soup3 >=3.0.0` como dependências obrigatórias. Esse tag não contém a opção `USE_OPENSSL`/detecção OpenSSL que aparece no código mais recente; não aplicar a configuração da branch principal ao release 2.54.5. ROCKNIX já tem receitas para libgcrypt 1.12.2 e libgpg-error 1.61, mas a disponibilidade dos artefatos de desenvolvimento no sysroot ainda precisa ser verificada. GnuTLS usa libtasn1 embutida, o que não garante uma instalação standalone compatível com `find_package(Tasn1 REQUIRED)`.
+
+A busca na branch ROCKNIX `next` não encontrou receitas para libsoup3 ou glib-networking. Para libpsl, as receitas encontradas explicitamente desativam essa integração (curl: `CURL_USE_LIBPSL=OFF`; NetworkManager: `libpsl=false`). Assim, libsoup3, glib-networking, libpsl e libtasn1 continuam como lacunas de receita/SDK até prova de artefatos no sysroot. nghttp2 1.70.0 e libxml2 2.15.3 têm receitas existentes, mas ainda precisam ser validados quanto a headers, .pc/config CMake e linkagem AArch64. Nenhuma receita foi criada e nenhum build foi executado.
+
+Detalhes, versões e referências em `docs/WPE-ARM64-RESEARCH.md`.
