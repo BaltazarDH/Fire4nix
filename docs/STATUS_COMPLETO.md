@@ -4,7 +4,7 @@
 
 Fire4Nix é um navegador/shell de interface leve para ROCKNIX em portáteis RK3326, com alvo R36H/R36S. O repositório tem a interface HTML/JavaScript, scripts de seleção/diagnóstico de motores e um launcher nativo experimental para WPEPlatform. O WPE WebKit 2.54.5 **ainda não foi compilado** neste projeto; não há pacote Fire4Nix/WPE instalável nem artefato CI disponível.
 
-Esta auditoria partiu do commit Fire4Nix `986c535` na branch `feature/ssh-deploy-rocknix`. O relatório de sincronização registra os commits resultantes desta atualização. Nenhuma alteração local do ROCKNIX foi perdida ou removida.
+Esta auditoria partiu do commit Fire4Nix `986c535` na branch `feature/ssh-deploy-rocknix`. A sincronização publicada inclui `275d7d85edd557697d6d5a5c716050c3b5cfb966520a667991939ff1a7abdea1` e `19b4c2826745a42881d067925f554d4cee7c443690809aa333dd1df37e9a86e2`; o relatório registra os detalhes. Nenhuma alteração local do ROCKNIX foi perdida ou removida.
 
 ## Arquitetura e instalação pretendida
 
@@ -51,7 +51,7 @@ As receitas existem, mas não estão construídas para o target neste sysroot. V
 - Deploy de scripts do projeto por SSH: `deploy/fire4nix-deploy-ssh.sh`; instalador online de código: `deploy/fire4nix-install-online.sh`. Nenhum deles instala o pacote WPE nem foi usado nesta auditoria.
 - Teste host-side existente: `sh tests/test_launcher.sh`. Não testa renderização WPE nem hardware.
 
-O workflow teve o run `49618661222` após a publicação da atualização, mas terminou sem jobs/logs; o dispatch manual anterior foi negado por HTTP 403 ao token de integração. Não há artefato WPE publicado. A causa de não agendamento não foi exposta pela API disponível e não deve ser apresentada como falha de compilação.
+Os runs `49618661222` e `49619068740` após a publicação terminaram sem jobs/logs; o dispatch manual anterior foi negado por HTTP 403 ao token de integração. Não há artefato WPE publicado. A causa de não agendamento não foi exposta pela API disponível e não deve ser apresentada como falha de compilação.
 
 ## Fatos confirmados e pendências
 
