@@ -83,3 +83,13 @@ PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libtasn1
 ```
 
 This command was not run. Each later package command in the documented sequence is also pending. Do not run `make clean`, `make docker-RK3326`, or `scripts/install`.
+
+
+## CI recovery — 2026-12-15 (run #15)
+
+- Default-branch workflow: `.github/workflows/rocknix-wpe-build.yml` is now present on `main`, enabling `workflow_dispatch` as required by GitHub. Main workflow commit: `e3eff59e5fe80702de2a167ba15ba48466ce2765fac0c95135f22704bea105b1`.
+- Root cause of the previous zero-job pattern: the job-level `env` referenced `${{ runner.temp }}`, but GitHub's context-availability table does not allow the `runner` context in `jobs.<job_id>.env`. The workflow now exports `ROCKNIX_DIR=$RUNNER_TEMP/ROCKNIX` from the first runtime step via `GITHUB_ENV`.
+- The repository uses Git's SHA-256 object format. The old pinned `actions/checkout` v4.2.2 initialized SHA-1 and failed with `mismatched algorithms: client sha1; server sha256`. Updated to immutable `actions/checkout` v6.0.3 commit `df4cb1c069e1874edd31b4311f1884172cec0e10`, which includes SHA-256 checkout support.
+- Feature branch CI fix commit: `69c1394f75f80e883be39d17a30dad333d2ee07b2856de5cb83032386fab3497`.
+- Run #15: `49621388281`, job `152817352294`. Checkout Fire4Nix and immutable SHA verification passed. The job is currently in runner preparation; no package build or artifact is confirmed yet.
+- Runs #13 (`49621039500`) and #14 (`49621232403`) are diagnostic failures only; neither reached package build.
