@@ -714,3 +714,7 @@ Fontes: https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/Opti
 ### Receitas ROCKNIX auditadas: reaproveitamento parcial
 
 Leitura dos package.mk reais encontrou nghttp2 1.70.0, SQLite 3.53.4, libxml2 2.15.3, libxslt 1.1.45, wayland-protocols 1.49, libepoxy 1.5.10, ATK 2.38.0 e OpenSSL 3.6.3. Atenção: a receita curl desliga libpsl; GnuTLS embute libtasn1 em vez de garantir biblioteca de desenvolvimento separada; glib-networking não foi localizado. Portanto, WPE ainda precisa resolver libsoup3, glib-networking, libpsl e possivelmente libtasn1. A existência de uma receita não prova que os headers, arquivos .pc e bibliotecas necessários estejam no sysroot. Nenhuma compilação foi iniciada. Detalhes em docs/WPE-ARM64-RESEARCH.md.
+
+### Tarball WPE fixado para a futura compilação
+
+WPE WebKit 2.54.5 (release de 14/12/2026): arquivo oficial wpewebkit-2.54.5.tar.xz, 47,3 MiB. SHA-256 oficial: f9b8bad19d2873a5a433b2d69877319ad1d910cb10fce7d35e2ae8ac42f6f77c. Validar o arquivo no host antes de compilar. O tarball contém o código-fonte, não as dependências. Fonte: https://wpewebkit.org/release/wpewebkit-2.54.5.html.
