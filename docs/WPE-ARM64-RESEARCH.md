@@ -416,3 +416,65 @@ Fontes exatas:
 - https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/FindSoup3.cmake
 - https://github.com/ROCKNIX/distribution/blob/next/packages/security/libgcrypt/package.mk
 - https://github.com/ROCKNIX/distribution/blob/next/packages/security/libgpg-error/package.mk
+
+## Fechamento parcial do grafo libsoup3/TLS — candidatos de versões e configuração enxuta — 15/12/2026
+
+Foram lidos os arquivos Meson upstream de libsoup 3.8.2, glib-networking 2.90.1 e libpsl 0.23.3, além das versões correspondentes encontradas nas fontes de release e receitas ROCKNIX.
+
+### Versões candidatas compatíveis
+
+| Componente | Versão candidata | Evidência/compatibilidade |
+|---|---:|---|
+| libsoup | 3.8.2 | Release GNOME de 13/12/2026; WPE 2.54.5 pede Soup3 >=3.0.0. SHA-256 oficial: `9e15633566bf262f052a7cd5b873538df83477b966ac5c7ca9705b2d0bad9570`. |
+| glib-networking | 2.90.1 | Release GNOME de 23/10/2026; requer GLib >=2.73.3 e GnuTLS >=3.7.4 quando o backend GnuTLS está habilitado. SHA-256 oficial: `ea95636590098355a05e3027579dba1a9a950b05e456b2488ea03d82e4b6c18a`. |
+| libpsl | 0.23.3 | Release upstream de agosto de 2026; libsoup pede libpsl >=0.20. Pode usar ICU como backend IDNA. Não fixar SHA-256 ainda: validar o arquivo oficial de release e sua assinatura/checksum no host. |
+| libtasn1 | 4.21.0 | Release GNU de janeiro de 2026; necessário ao FindTasn1 do WPE. SHA-256 oficial publicado em Base64; converter/verificar diretamente com o arquivo no host antes de gravar em receita. |
+
+### Compatibilidade observada com receitas ROCKNIX
+
+- GLib 2.89.3 na receita `packages/devel/glib/package.mk`: atende libsoup (>=2.70), glib-networking (>=2.73.3) e WPE (>=2.70).
+- GnuTLS 3.8.13 na receita ROCKNIX: atende glib-networking (>=3.7.4).
+- ICU 78.3 na receita `packages/addons/addon-depends/icu/package.mk`: pode ser selecionada como backend de IDNA do libpsl, evitando introduzir libunistring como nova dependência. A receita precisa ser confirmada como disponível no alvo ROCKNIX principal e no sysroot ARM64.
+- libidn2 2.3.8 existe, mas a busca não localizou libunistring. Para reduzir o grafo, a configuração candidata do libpsl é `-Druntime=libicu`, usando o ICU já requerido pelo WebKit.
+- nghttp2 1.70.0 existe; libsoup 3.8.2 exige libnghttp2 e detecta a API nova a partir de >=1.50. Confirmar headers e metadados no sysroot.
+- SQLite e zlib têm receitas existentes; confirmar artefatos no sysroot.
+- Não foram localizadas receitas ROCKNIX para libsoup, glib-networking ou libpsl.
+
+### Opções Meson candidatas (ainda não testadas no cross-build)
+
+**glib-networking 2.90.1**
+- Habilitar backend GnuTLS (`-Dgnutls=enabled`); GnuTLS é obrigatório como ao menos um backend TLS.
+- Desabilitar integrações não essenciais sem receitas confirmadas: `-Dlibproxy=disabled -Dgnome_proxy=disabled`.
+- Desabilitar testes para pacote cross-compilado: `-Dtests=false -Dinstalled_tests=false`.
+- O pacote instala módulos GIO; a implantação isolada deverá garantir que o processo Fire4Nix consiga carregá-los, provavelmente por `GIO_EXTRA_MODULES` apontando para o diretório do bundle. Validar com HTTPS real; não basta compilar a biblioteca.
+
+**libpsl 0.23.3**
+- Selecionar `-Druntime=libicu` para usar ICU 78.3 e não depender de libunistring/libidn2.
+- Desativar documentação/testes no pacote: `-Ddocs=false -Dtests=false`.
+- Preservar dados PSL embutidos (`builtin=true`) para evitar dependência de arquivo de dados externo em runtime, sujeito à validação do build.
+- Confirmar se a configuração selecionada gera `libpsl.so`, headers e `libpsl.pc`.
+
+**libsoup 3.8.2**
+- Requer GLib >=2.70, libnghttp2, libpsl >=0.20, SQLite e zlib.
+- Brotli >=1.1.0 e Zstd são opções; podem ser desativadas inicialmente para reduzir dependências, sem desligar HTTPS.
+- Sysprof, introspecção, Vala, documentação, testes e GSSAPI/NTLM são opcionais e devem ficar desabilitados se não forem necessários.
+- `tls_check=true` testa se GIO tem TLS funcional durante a configuração. Em cross-build esse teste pode falhar por não carregar módulos GIO do sysroot no host. Pode-se usar `-Dtls_check=false` somente como workaround de configuração, **desde que** glib-networking seja empacotado e carregado no runtime. Isso não pode ser interpretado como autorização para entregar navegador sem TLS.
+- A versão 3.8.2 é maior que o mínimo do WPE e contém a API de compressão introduzida em libsoup 3.7.3.
+
+### Próximo bloqueio
+
+Antes de escrever as receitas definitivas, verificar no checkout ROCKNIX se ICU 78.3, GnuTLS 3.8.13, SQLite, zlib e nghttp2 realmente instalam headers/libs/metadata no sysroot do projeto RK3326. Depois disso, as quatro receitas ausentes podem ser preparadas e compiladas em sequência: libtasn1, libpsl, glib-networking, libsoup. A ordem final deve respeitar as dependências de cada receita.
+
+**Estado:** versões candidatas e opções identificadas; nenhuma receita foi criada; nenhum cross-build executado; nenhum arquivo do dispositivo alterado.
+
+Fontes:
+- https://download.gnome.org/sources/libsoup/3.8/
+- https://download.gnome.org/sources/glib-networking/2.90/
+- https://github.com/rockdaboot/libpsl/releases
+- https://ftp.gnu.org/gnu/libtasn1/
+- https://github.com/GNOME/libsoup/blob/3.8.2/meson.build
+- https://github.com/GNOME/libsoup/blob/3.8.2/meson_options.txt
+- https://github.com/GNOME/glib-networking/blob/2.90.1/meson.build
+- https://github.com/GNOME/glib-networking/blob/2.90.1/meson_options.txt
+- https://github.com/rockdaboot/libpsl/blob/0.23.3/meson_options.txt
+- https://github.com/ROCKNIX/distribution/tree/next/packages
