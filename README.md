@@ -280,6 +280,41 @@ Conclusões confirmadas:
 
 Próxima etapa: consultar as dependências resolvidas desse executável de referência com `ldd`. Não executar nem instalar qualquer navegador externo nesta fase.
 
+### Dependências dinâmicas do benchmark Wayland (2026-12-15)
+
+Comando executado:
+
+```sh
+ldd /usr/bin/glmark2-es2-wayland
+```
+
+Bibliotecas resolvidas:
+
+```text
+linux-vdso.so.1
+libwayland-client.so.0 => /usr/lib/libwayland-client.so.0
+libwayland-cursor.so.0 => /usr/lib/libwayland-cursor.so.0
+libwayland-egl.so.1 => /usr/lib/libwayland-egl.so.1
+libjpeg.so.8 => /usr/lib/libjpeg.so.8
+libpng16.so.16 => /usr/lib/libpng16.so.16
+libstdc++.so.6 => /usr/lib/libstdc++.so.6
+libm.so.6 => /usr/lib/libm.so.6
+libgcc_s.so.1 => /usr/lib/libgcc_s.so.1
+libc.so.6 => /usr/lib/libc.so.6
+libz.so.1 => /usr/lib/libz.so.1
+/lib/ld-linux-aarch64.so.1 => /usr/lib/ld-linux-aarch64.so.1
+```
+
+Conclusões:
+
+- As dependências diretas resolvidas incluem Wayland client, cursor e EGL, além da biblioteca C/C++, matemática, compressão e codecs de imagem.
+- O carregador AArch64 está presente e resolve corretamente o conjunto de dependências deste benchmark.
+- `ldd` não listou `libEGL` nem `libGLES` como dependências diretas. Isso não contradiz o benchmark: o programa ou uma biblioteca intermediária pode carregar APIs gráficas dinamicamente em tempo de execução.
+- Esta lista é a linha de base de um aplicativo Wayland/OpenGL ES funcional, não uma lista completa de dependências exigidas por WPE WebKit/Cog ou Chromium.
+- O aviso de locale `C.UTF-8` ausente voltou a aparecer, sem impedir a resolução das bibliotecas. Não alterar o locale por enquanto.
+
+Próxima etapa: inspecionar a seção dinâmica ELF do benchmark (`NEEDED`, `RPATH` e `RUNPATH`) para distinguir dependências declaradas e caminhos de busca. Nenhuma biblioteca do sistema será modificada.
+
 ### Instalação Fire4Nix no equipamento
 
 - Instalação online concluída com `ONLINE_INSTALL_OK=1` em `/storage/Fire4Nix`.
