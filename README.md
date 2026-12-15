@@ -34,7 +34,7 @@ Abrir um endereço:
 sh Fire4Nix.sh https://example.org
 ```
 
-O launcher procura Cog/WPE, Chromium, Brave e Firefox instalados. Não baixa motores automaticamente. Quando usa Flatpak, concede acesso somente de leitura à pasta Fire4Nix para permitir a abertura do HTML local. Chromium, Brave e Firefox iniciam em modo quiosque por padrão.
+No modo automático, o launcher procura Chromium, Brave e Firefox instalados. Cog/WPE legado só é iniciado quando selecionado explicitamente. Não baixa motores automaticamente. Quando usa Flatpak, concede acesso somente de leitura à pasta Fire4Nix para permitir a abertura do HTML local. Chromium, Brave e Firefox iniciam em modo quiosque por padrão.
 
 ## Variáveis úteis
 
