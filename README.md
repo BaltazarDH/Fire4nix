@@ -786,3 +786,7 @@ O launcher usa também o módulo pkg-config `gio-unix-2.0` para registrar SIGINT
 ### Launcher WPE atualizado
 
 O código atual força `WPE_PLATFORM=wayland`, cria `WebKitWebView` sem backend manual para deixar WPEPlatform selecionar o display Wayland, obtém `WPEView`, solicita fullscreen e trata o sinal `closed`/SIGINT/SIGTERM. A versão intermediária com `wpe_display_get_default()` foi removida.
+
+### Verificação de integridade das fontes
+
+Os SHA-256 de libtasn1 4.21.0 e libpsl 0.23.3 foram confirmados contra os anúncios/índices de release; a licença de libpsl agora declara MIT e BSD-3-Clause. A receita libtasn1 usa opções Autotools existentes na versão 4.21.0.
