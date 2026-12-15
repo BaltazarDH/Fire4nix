@@ -772,3 +772,7 @@ The WPE recipe uses CMake/Ninja/Python3/Bison/Flex host tools; ROCKNIX's officia
 ### Aplicação segura do overlay ROCKNIX
 
 Foi criado `packaging/rocknix/apply-overlay.sh`: recebe o caminho de um checkout ROCKNIX no host, copia as cinco receitas e quatro overrides para os destinos corretos e **recusa sobrescrever qualquer arquivo existente**. É uma preparação local do checkout, não um build nem instalação no dispositivo.
+
+### Launcher mínimo WPEPlatform
+
+Foi criado `packaging/rocknix/launcher/fire4nix-launcher.c` com Makefile e receita ROCKNIX `packages/fire4nix-launcher/package.mk`. O programa abre uma `WebKitWebView` no display Wayland, carrega a URI recebida na linha de comando (ou `https://wpewebkit.org/`) e fecha com a janela/sinais. É apenas um teste de integração do engine, sem barra de endereço ou abas. Ainda não foi compilado ou executado.
