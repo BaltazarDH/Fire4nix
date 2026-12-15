@@ -12,7 +12,6 @@ if [ ! -x "$ROOT/bin/fire4nix-launcher" ]; then
 fi
 
 export WPE_PLATFORM=wayland
-export WEBKIT_EXEC_PATH="$ROOT/libexec"
 export GIO_EXTRA_MODULES="$ROOT/lib/gio/modules${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}"
 export LD_LIBRARY_PATH="$ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 

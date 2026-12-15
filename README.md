@@ -781,7 +781,7 @@ Foi criado `packaging/rocknix/launcher/fire4nix-launcher.c` com Makefile e recei
 
 O código do WPE WebKit 2.54.5 só usa `WEBKIT_EXEC_PATH` para localizar subprocessos quando `DEVELOPER_MODE` está habilitado. Como a receita Fire4Nix usa `DEVELOPER_MODE=OFF`, o caminho de produção é compilado em `PKGLIBEXECDIR`; ele precisa coincidir com `LIBEXEC_INSTALL_DIR` e com o local de instalação do bundle. A configuração Fire4Nix reserva `/storage/Fire4Nix/libexec` para `WPEWebProcess`, `WPENetworkProcess` e `WPEGPUProcess`. O wrapper `packaging/rocknix/launcher/fire4nix-browser.sh` seleciona Wayland, acrescenta o caminho de módulos GIO, configura bibliotecas e diretórios XDG persistentes. Ele não comprova que o backend TLS foi empacotado nem selecionado. O deploy deverá copiar os subprocessos e módulo TLS para esses caminhos, sem substituir as bibliotecas Mali/EGL/GLES/GBM/Wayland do ROCKNIX.
 
-O launcher usa também o módulo pkg-config `gio-unix-2.0` para registrar SIGINT/SIGTERM no loop GLib. O wrapper de execução é instalado como `fire4nix-browser`; ele configura o caminho de módulos GIO, bibliotecas e diretórios persistentes. Em produção, o caminho dos subprocessos WebKit vem de `LIBEXEC_INSTALL_DIR`, não de `WEBKIT_EXEC_PATH`; TLS só estará disponível quando o módulo GnuTLS for incluído e selecionado no bundle.
+O launcher usa os módulos pkg-config `wpe-webkit-2.0`, `wpe-platform-2.0` e `gio-unix-2.0`: o primeiro expõe o `WebKitWebView`, o segundo os headers/símbolos WPEPlatform e o terceiro `g_unix_signal_add()`. O wrapper `fire4nix-browser` configura o caminho de módulos GIO, bibliotecas e diretórios persistentes. O launcher e o wrapper não definem `WEBKIT_EXEC_PATH`; em produção, os subprocessos vêm de `LIBEXEC_INSTALL_DIR`/`PKGLIBEXECDIR`. TLS só estará disponível quando o módulo GnuTLS for instalado no `giomoduledir` e também copiado para `/storage/Fire4Nix/lib/gio/modules`.
 
 ### Launcher WPE atualizado
 
@@ -865,13 +865,13 @@ O container `ecstatic_ptolemy` (`ghcr.io/rocknix/rocknix-build:latest`) está at
 
 O stamp `build.ROCKNIX-RK3326.aarch64/.stamps/toolchain/build_target` existe (10:21 UTC). O wrapper `aarch64-rocknix-linux-gnu-gcc` responde como GCC 16.2.0 para `aarch64-rocknix-linux-gnu`; assembler e linker Binutils também estão disponíveis. O sysroot inclui headers e libc da glibc. OpenSSL 3.6.3 tem somente o stamp `openssl/build_host`, isto é, ferramenta host, não biblioteca target. `config.log` está disponível para GCC, GCC bootstrap e Binutils; não foi encontrado erro de configuração nesses logs nas buscas realizadas.
 
-O sysroot **ainda não está pronto para WPE**: não foram encontrados `glib-2.0.pc`, `freetype2.pc`, headers EGL/GBM/libdrm, entre outros artefatos de dependências WPE. Não há evidência de build dos pacotes Fire4Nix nem teste no R36H. As correções nesta revisão declaram FreeType e compilam o caminho de libexec, além de alinhar o stage do launcher a `/storage/Fire4Nix/bin`; elas não completam o bundle de bibliotecas, GIO TLS, Bubblewrap ou `xdg-dbus-proxy`.
+O sysroot **ainda não está pronto para WPE**: não foram encontrados `glib-2.0.pc`, `freetype2.pc`, headers EGL/GBM/libdrm, entre outros artefatos de dependências WPE. A auditoria mais recente confirmou 1,1 GiB livres no volume de 32 GiB; o workflow exige pelo menos 35 GiB livres antes de qualquer cross-build direcionado. Portanto, não inicie ainda os comandos da sequência incremental em `packaging/rocknix/README.md`. Não há evidência de build dos pacotes Fire4Nix nem teste no R36H. As correções declaram FreeType e compilam o caminho de libexec, além de alinhar o stage do launcher a `/storage/Fire4Nix/bin`; elas não completam o bundle de bibliotecas, GIO TLS, Bubblewrap ou `xdg-dbus-proxy`.
 
-Para continuar manualmente, dentro do container já aberto, a partir do checkout ROCKNIX:
+O volume atual tem apenas 1,1 GiB livres, abaixo da barreira mínima de 35 GiB do workflow; não iniciar build até aumentar o espaço disponível. Depois disso, a sequência manual documentada começa pelo primeiro pacote Fire4Nix:
 
 ```sh
 cd /workspaces/rocknix-distribution
-PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libtasn1
 ```
 
-Esse comando constrói o launcher e resolve recursivamente WPE e suas dependências; **não foi executado nesta revisão**. Os stamps existentes devem permitir reaproveitar componentes concluídos sem `make clean`. Não execute `make docker-RK3326` nem instale pacotes no dispositivo antes de revisar o bundle. Os testes de shell e validações estáticas não demonstram funcionamento no R36H; isso requer testes reais de Wayland/EGL/Mali, sandbox, TLS/HTTPS e processos WPE no aparelho.
+O comando não foi executado nesta revisão. A sequência incremental completa, gates de cada pacote e verificações AArch64 estão em `packaging/rocknix/README.md`. Stamps existentes da toolchain devem ser reaproveitados sem `make clean`. Não execute `make docker-RK3326` nem instale pacotes no dispositivo antes de revisar o bundle. Os testes de shell e validações estáticas não demonstram funcionamento no R36H; isso requer testes reais de Wayland/EGL/Mali, sandbox, TLS/HTTPS e processos WPE no aparelho.

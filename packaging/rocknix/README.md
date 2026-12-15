@@ -48,11 +48,11 @@ ROCKNIX constrói dependências automaticamente ao executar `scripts/build <pack
 Após build de cada pacote, verificar no sysroot:
 - libtasn1: `libtasn1.so`, `libtasn1.h`, `libtasn1.pc` se instalado.
 - libpsl: `libpsl.so`, `libpsl.h`, `libpsl.pc`.
-- glib-networking: módulos GIO GnuTLS e o diretório de módulos retornado por `gio-2.0.pc`.
+- glib-networking: `libgiognutls.so` no diretório `giomoduledir` reportado por `gio-2.0.pc`.
 - libsoup: `libsoup-3.0.so`, `libsoup/soup.h`, `libsoup-3.0.pc`.
 - Todos os ELF devem ser AArch64 e não devem depender de bibliotecas do host.
 
-A opção `-Dtls_check=false` em libsoup só evita uma execução de teste durante cross-compilation (o cross-file ROCKNIX exige exe-wrapper). Ela **não desativa TLS**. O módulo GIO TLS de glib-networking é dependência de runtime obrigatória e precisa ser carregado pelo launcher Fire4Nix; validar com HTTPS real antes de considerar o navegador funcional.
+A opção `-Dtls_check=false` em libsoup só evita uma execução de teste durante cross-compilation (o cross-file ROCKNIX exige exe-wrapper). Ela **não desativa TLS**. O GLib 2.89.3 define `giomoduledir` como `${libdir}/gio/modules`; em ROCKNIX, confira o valor real pelo `gio-2.0.pc` do sysroot. `GIO_EXTRA_MODULES` é reconhecido pelo GIO e varre diretórios adicionais. O wrapper aponta para `/storage/Fire4Nix/lib/gio/modules`, mas o bundle ainda precisa copiar `libgiognutls.so` para lá. HTTPS não foi testado.
 
 ## Fontes e integridade
 
@@ -79,11 +79,74 @@ PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libtasn1
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libpsl
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build glib-networking
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libsoup
+PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build freetype
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build wpewebkit
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
 ```
 
-The build system recursively resolves `PKG_DEPENDS_TARGET`; the explicit order above is useful for catching the first failing package. Do not run `scripts/install` or a full image build for this validation. After each package, run the sysroot inventory script against the actual `SYSROOT_PREFIX`/shared target sysroot and inspect ELF architecture/linkage.
+O sistema de build resolve `PKG_DEPENDS_TARGET` recursivamente; as receitas existentes (GLib, GnuTLS, ICU, HarfBuzz ICU, FreeType e stack gráfico) serão reutilizadas, sem receitas Fire4Nix duplicadas. A ordem explícita ajuda a localizar a primeira falha. Não execute `scripts/install` nem build de imagem. Após cada pacote, valide os artefatos e ELF AArch64; caminhos do sysroot não substituem a inspeção final de dependências/ABI.
+
+## Pré-condições e gates incrementais
+
+**Não iniciar os comandos acima com o espaço atual.** Na inspeção de 2026-12-15 havia apenas 1,1 GiB livres em `/workspaces` (volume de 32 GiB, 97% utilizado). O workflow Fire4Nix exige pelo menos 35 GiB livres antes de iniciar um cross-build direcionado; esse valor é uma barreira operacional, não uma medição que garanta espaço suficiente. A recomendação ROCKNIX de 200 GB se refere a build integral de dispositivo. Não remova fontes, stamps ou arquivos para liberar espaço.
+
+O stamp agregado da toolchain e o compilador GCC AArch64 existem, mas não há stamps target das dependências WPE listadas abaixo. O sysroot atual é `/workspaces/rocknix-distribution/build.ROCKNIX-RK3326.aarch64/toolchain/aarch64-rocknix-linux-gnu/sysroot`; contém somente a base da toolchain, não o grafo WPE.
+
+Todos os comandos são **para execução manual posterior**, no container já aberto, a partir de `/workspaces/rocknix-distribution`. Pare após qualquer gate falhar:
+
+1. **libtasn1** — depende da toolchain/Autotools host já construída.
+
+   ```sh
+   PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libtasn1
+   ```
+
+   Gate: `usr/include/libtasn1.h`, `usr/lib/libtasn1.so*` e `usr/lib/pkgconfig/libtasn1.pc`; confira o ELF AArch64.
+2. **libpsl** — requer ICU; a receita existente é ICU 78.3, com override Fire4Nix para exportar SDK ao sysroot.
+
+   ```sh
+   PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libpsl
+   ```
+
+   Gate: `usr/include/libpsl.h`, `usr/lib/libpsl.so*` e `usr/lib/pkgconfig/libpsl.pc`; confira o ELF AArch64.
+3. **glib-networking** — usa GLib/GIO 2.89.3 e GnuTLS 3.8.13 existentes; ambos ainda precisam ser construídos para o target neste checkout.
+
+   ```sh
+   PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build glib-networking
+   ```
+
+   Gate: `gio-2.0.pc` resolve `giomoduledir`, e `libgiognutls.so` aparece nesse diretório do sysroot; confira o ELF AArch64. O Meson registra `gio-querymodules` como post-install.
+4. **libsoup** — usa GLib, nghttp2, SQLite, libpsl, zlib e glib-networking.
+
+   ```sh
+   PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libsoup
+   ```
+
+   Gate: `usr/include/libsoup-3.0/libsoup/soup.h`, `usr/lib/libsoup-3.0.so*` e `usr/lib/pkgconfig/libsoup-3.0.pc`; confira o ELF AArch64.
+5. **freetype** — a receita ROCKNIX 2.14.3 satisfaz o mínimo WPE 2.9.0, mas não há stamp target nem `freetype2.pc` no sysroot atual. HarfBuzz também depende dela.
+
+   ```sh
+   PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build freetype
+   ```
+
+   Gate: `usr/include/freetype2/ft2build.h`, `usr/lib/libfreetype.so*` e `usr/lib/pkgconfig/freetype2.pc`; confira o ELF AArch64.
+6. **wpewebkit** — além das receitas acima, requer HarfBuzz ICU, ICU, JPEG/PNG/WebP, libepoxy, xkbcommon, libxml2, libgcrypt, libdrm, GBM/Mesa, libmali, Wayland/protocols, ATK, XSLT, LCMS, libseccomp, Bubblewrap, xdg-dbus-proxy e ferramentas host CMake/Ninja/Python/Bison/Flex. A resolução recursiva constrói dependências sem stamps.
+
+   ```sh
+   PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build wpewebkit
+   ```
+
+   Gate: `wpe-webkit-2.0.pc`, `wpe-platform-2.0.pc`, bibliotecas WPE e processos AArch64 `storage/Fire4Nix/libexec/{WPEWebProcess,WPENetworkProcess,WPEGPUProcess}` no sysroot/package stage. A receita configura `LIBEXEC_INSTALL_DIR=/storage/Fire4Nix/libexec`; esse é também o valor compilado em `PKGLIBEXECDIR`.
+7. **fire4nix-launcher** — só depois de `wpe-webkit-2.0.pc`, `wpe-platform-2.0.pc` e `gio-unix-2.0.pc` estarem visíveis pelo pkg-config target.
+
+   ```sh
+   PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
+   ```
+
+   Gate: `build.ROCKNIX-RK3326.aarch64/install_pkg/fire4nix-launcher-0.1.0/storage/Fire4Nix/bin/fire4nix-launcher` é AArch64 e o wrapper fica em `usr/bin/fire4nix-browser`. Por `PKG_BUILD_FLAGS=-sysroot`, esse pacote instala no `install_pkg`, não exporta o próprio executável ao sysroot.
+
+Para validar arquitetura, use `file -L <caminho-do-ELF>` e confirme `ARM aarch64`; para o pkg-config target, use o `pkg-config` do toolchain com `PKG_CONFIG_LIBDIR` restrito ao sysroot. O launcher usa `wpe_web_view_get_wpe_view()` e símbolos WPEPlatform; seus módulos são `wpe-webkit-2.0`, `wpe-platform-2.0` e `gio-unix-2.0`.
+
+Os executáveis auxiliares Bubblewrap e xdg-dbus-proxy vêm de receitas ROCKNIX existentes com `-sysroot`: os pacotes os instalam em seus próprios `install_pkg/.../usr/bin`. A compilação cruzada só verifica que `BWRAP_EXECUTABLE` e `DBUS_PROXY_EXECUTABLE` são caminhos absolutos; ainda não existe etapa que os copie para os caminhos compilados `/storage/Fire4Nix/bin/{bwrap,xdg-dbus-proxy}`. O mesmo trabalho de estágio é necessário para levar `libgiognutls.so` de `giomoduledir` a `/storage/Fire4Nix/lib/gio/modules`. Isso não impede a configuração cross, mas bloqueia um runtime completo.
 
 The WPE recipe's first profile deliberately has no audio/video. Media support needs a separate GStreamer override because the stock ROCKNIX gst-plugins-base recipe disables several components that WebKit's CMake checks expect.
 

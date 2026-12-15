@@ -3,7 +3,7 @@ PKG_CONFIG ?= pkg-config
 TARGET := fire4nix-launcher
 SOURCE := fire4nix-launcher.c
 BINDIR ?= /usr/bin
-MODULES := wpe-webkit-2.0 gio-unix-2.0
+MODULES := wpe-webkit-2.0 wpe-platform-2.0 gio-unix-2.0
 
 WPE_CFLAGS := $(shell $(PKG_CONFIG) --cflags $(MODULES))
 WPE_LIBS := $(shell $(PKG_CONFIG) --libs $(MODULES))

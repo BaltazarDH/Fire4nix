@@ -3,7 +3,7 @@
  * Fire4Nix minimal WPEPlatform launcher.
  *
  * Build against the WPE WebKit 2.54+ API:
- *   pkg-config --cflags --libs wpe-webkit-2.0
+ *   pkg-config --cflags --libs wpe-webkit-2.0 wpe-platform-2.0 gio-unix-2.0
  *
  * The ROCKNIX package profile selects Wayland at runtime. Browser chrome,
  * tabs and navigation UI will be layered on after the engine bring-up passes.
@@ -76,8 +76,6 @@ main(int argc, char **argv)
 
     /* This first package is built for Wayland and staged under /storage. */
     g_setenv("WPE_PLATFORM", "wayland", TRUE);
-    if (!g_getenv("WEBKIT_EXEC_PATH"))
-        g_setenv("WEBKIT_EXEC_PATH", "/storage/Fire4Nix/libexec", FALSE);
     if (!g_getenv("GIO_EXTRA_MODULES"))
         g_setenv("GIO_EXTRA_MODULES", "/storage/Fire4Nix/lib/gio/modules", FALSE);
 
