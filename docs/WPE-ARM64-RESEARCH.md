@@ -756,10 +756,10 @@ Foi adicionado um primeiro executável de integração:
 - receita `packaging/rocknix/packages/fire4nix-launcher/package.mk`
 
 O launcher usa a API WPEPlatform 2.54+:
-- seleciona Wayland via `WPE_PLATFORM=wayland` se a variável não estiver definida;
-- obtém o display com `wpe_display_get_default()`;
-- cria `WebKitWebView` com a propriedade `display`;
+- força `WPE_PLATFORM=wayland` antes de inicializar WebKit;
+- cria `WebKitWebView` sem backend manual, deixando WPEPlatform selecionar/conectar o display Wayland padrão;
 - obtém `WPEView` por `webkit_web_view_get_wpe_view()`;
+- obtém o `WPEToplevel`, define o título `Fire4Nix` e solicita fullscreen;
 - encerra o loop ao receber o sinal `closed` da view, SIGINT ou SIGTERM;
 - aceita URI como argumento; se não houver esquema, acrescenta `https://`.
 
@@ -786,7 +786,7 @@ Foi adicionado `packaging/rocknix/launcher/fire4nix-browser.sh`, wrapper que:
 
 A receita `fire4nix-launcher` agora instala o wrapper em `/usr/bin/fire4nix-browser` dentro do pacote e o overlay copia o script fonte. O estágio final terá de copiar o wrapper, o launcher, os três subprocessos, libs WPE/HTTP/TLS e o módulo GIO. Bibliotecas de GPU/Mali, EGL/GLES, GBM, Wayland e DRM não devem ser substituídas por cópias genéricas do bundle; o alvo deve usar a pilha do ROCKNIX já validada no dispositivo.
 
-O launcher C força `WPE_PLATFORM=wayland`, cria WebKitWebView sem backend manual, obtém WPEView, pede fullscreen pelo WPEToplevel e fecha pelo sinal `closed`/SIGINT/SIGTERM. O callback `load-failed` retorna gboolean conforme a assinatura real do WebKit API.
+O launcher C força `WPE_PLATFORM=wayland`, cria WebKitWebView sem backend manual, obtém WPEView, pede fullscreen pelo WPEToplevel e fecha pelo sinal `closed`/SIGINT/SIGTERM. O callback `load-failed` respeita o retorno `gboolean` da assinatura WebKit. O callback `load-failed` retorna gboolean conforme a assinatura real do WebKit API.
 
 **Estado:** wrapper e launcher escritos; ainda não compilados. Nenhum pacote foi copiado para o aparelho.
 
@@ -799,3 +799,7 @@ Fontes:
 ### Ajuste do Makefile do launcher
 
 O Makefile agora consulta `wpe-webkit-2.0` e `gio-unix-2.0`; este segundo módulo fornece o header/API `glib-unix.h` usado por `g_unix_signal_add()`. A receita launcher instala o binário e o wrapper `fire4nix-browser`. O overlay copia os três arquivos de launcher (C, Makefile e shell wrapper).
+
+### Correção do fluxo de criação do display
+
+O launcher foi simplificado para seguir o fluxo de seleção automática documentado do WPEPlatform: define `WPE_PLATFORM=wayland` e cria `WebKitWebView` sem passar a propriedade `display`. O WPEPlatform instancia/conecta o backend Wayland padrão. Depois o launcher obtém o `WPEView`, define o título e solicita fullscreen via `WPEToplevel`. Isso substitui uma versão intermediária da documentação que mencionava `wpe_display_get_default()` e a propriedade `display`; esses passos não estão mais no código atual.
