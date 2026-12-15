@@ -50,6 +50,15 @@ l1_hk = add_alt
 r1_hk = right
 r1_hk = add_alt
 
+# Browser tabs: Select+Y opens; Select+L2/R2 cycles tabs.
+y_hk = t
+y_hk = add_ctrl
+l2_hk = tab
+l2_hk = add_ctrl
+l2_hk = add_shift
+r2_hk = tab
+r2_hk = add_ctrl
+
 deadzone_y = 15000
 deadzone_x = 15000
 deadzone_triggers = 3000
