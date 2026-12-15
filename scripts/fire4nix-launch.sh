@@ -1,0 +1,86 @@
+#!/bin/sh
+# Lightweight browser launcher. It never installs or modifies system packages.
+set -eu
+APP_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+URL="${FIRE4NIX_START_URL:-https://duckduckgo.com/}"
+ENGINE="${FIRE4NIX_ENGINE:-auto}"
+usage() {
+  echo "Uso: $0 [--list|--check] [URL]"
+  echo "FIRE4NIX_ENGINE=auto|cog|wpe|chromium|brave|firefox"
+}
+have() { command -v "$1" >/dev/null 2>&1; }
+flatpak_has() { have flatpak && flatpak info "$1" >/dev/null 2>&1; }
+list_engines() {
+  for bin in cog wpe-launcher wpewebkit-mini-browser chromium chromium-browser firefox; do
+    if have "$bin"; then echo "native:$bin=$(command -v "$bin")"; fi
+  done
+  for app in org.chromium.Chromium com.brave.Browser org.mozilla.firefox; do
+    if flatpak_has "$app"; then echo "flatpak:$app=installed"; fi
+  done
+}
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then usage; exit 0; fi
+if [ "${1:-}" = "--list" ]; then list_engines; exit 0; fi
+if [ "${1:-}" = "--check" ]; then
+  sh "$APP_DIR/scripts/fire4nix-check.sh"
+  exit $?
+fi
+case "${1:-}" in
+  http://*|https://*|file://*) URL="$1" ;;
+  "") ;;
+  *) usage >&2; exit 2 ;;
+esac
+if [ "$ENGINE" = auto ]; then
+  if have cog; then ENGINE=cog
+  elif have wpe-launcher; then ENGINE=wpe
+  elif have wpewebkit-mini-browser; then ENGINE=wpe-mini
+  elif flatpak_has org.chromium.Chromium; then ENGINE=chromium
+  elif flatpak_has com.brave.Browser; then ENGINE=brave
+  elif flatpak_has org.mozilla.firefox; then ENGINE=firefox
+  elif have chromium; then ENGINE=chromium-native
+  elif have chromium-browser; then ENGINE=chromium-browser
+  elif have firefox; then ENGINE=firefox-native
+  else
+    echo "Nenhum motor compatível foi encontrado. Execute --list e --check." >&2
+    exit 127
+  fi
+fi
+case "$ENGINE" in
+  cog)
+    have cog || { echo "Cog não instalado" >&2; exit 127; }
+    exec cog "$URL"
+    ;;
+  wpe)
+    have wpe-launcher || { echo "wpe-launcher não instalado" >&2; exit 127; }
+    exec wpe-launcher "$URL"
+    ;;
+  wpe-mini)
+    have wpewebkit-mini-browser || { echo "MiniBrowser WPE não instalado" >&2; exit 127; }
+    exec wpewebkit-mini-browser "$URL"
+    ;;
+  chromium)
+    flatpak_has org.chromium.Chromium || { echo "Chromium Flatpak não instalado" >&2; exit 127; }
+    exec flatpak run org.chromium.Chromium "$URL"
+    ;;
+  brave)
+    flatpak_has com.brave.Browser || { echo "Brave Flatpak não instalado" >&2; exit 127; }
+    exec flatpak run com.brave.Browser "$URL"
+    ;;
+  firefox)
+    flatpak_has org.mozilla.firefox || { echo "Firefox Flatpak não instalado" >&2; exit 127; }
+    exec flatpak run org.mozilla.firefox "$URL"
+    ;;
+  chromium-native)
+    exec chromium "$URL"
+    ;;
+  chromium-browser)
+    exec chromium-browser "$URL"
+    ;;
+  firefox-native)
+    exec firefox "$URL"
+    ;;
+  *)
+    echo "Motor desconhecido: $ENGINE" >&2
+    usage >&2
+    exit 2
+    ;;
+esac
