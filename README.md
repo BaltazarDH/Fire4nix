@@ -776,3 +776,7 @@ Foi criado `packaging/rocknix/apply-overlay.sh`: recebe o caminho de um checkout
 ### Launcher mínimo WPEPlatform
 
 Foi criado `packaging/rocknix/launcher/fire4nix-launcher.c` com Makefile e receita ROCKNIX `packages/fire4nix-launcher/package.mk`. O programa abre uma `WebKitWebView` no display Wayland, carrega a URI recebida na linha de comando (ou `https://wpewebkit.org/`) e fecha com a janela/sinais. É apenas um teste de integração do engine, sem barra de endereço ou abas. Ainda não foi compilado ou executado.
+
+### Runtime relocável do WPE
+
+O WebKit WPE 2.54.5 procura subprocessos via `WEBKIT_EXEC_PATH`; a configuração Fire4Nix reserva `/storage/Fire4Nix/libexec` para `WPEWebProcess`, `WPENetworkProcess` e `WPEGPUProcess`. Foi adicionado o wrapper `packaging/rocknix/launcher/fire4nix-browser.sh`, que configura Wayland, subprocessos, módulo GIO TLS, bibliotecas e diretórios XDG persistentes em /storage. O deploy deverá copiar os subprocessos e módulo TLS para esses caminhos, sem substituir as bibliotecas Mali/EGL/GLES/GBM/Wayland do ROCKNIX.
