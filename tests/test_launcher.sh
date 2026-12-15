@@ -45,7 +45,7 @@ exit 99
 EOF
 cat > "$TMP/native-bin/chromium" <<'EOF'
 #!/bin/sh
-printf 'native_chromium:%s\\n' "$*" >> "$FIRE4NIX_TEST_LOG"
+printf 'native_chromium:%s\n' "$*" >> "$FIRE4NIX_TEST_LOG"
 echo "FAKE_NATIVE_CHROMIUM $*"
 EOF
 chmod +x "$TMP/bin/flatpak" "$TMP/bin/gptokeyb" "$TMP/bin/cog" "$TMP/native-bin/chromium"
