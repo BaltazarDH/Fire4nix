@@ -51,7 +51,20 @@ jobs:
       - name: Checkout Fire4Nix
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.ref }}
+
+      - name: Verify immutable Fire4Nix revision
+        shell: bash
+        run: |
+          set -euo pipefail
+          actual_sha=$(git rev-parse HEAD)
+          if [ "$actual_sha" != "$GITHUB_SHA" ]; then
+            git fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+            git checkout --detach "$GITHUB_SHA"
+            actual_sha=$(git rev-parse HEAD)
+          fi
+          test "$actual_sha" = "$GITHUB_SHA"
+          echo "FIRE4NIX_SHA=$actual_sha"
 
       - name: Prepare disposable runner and output directory
         shell: bash
