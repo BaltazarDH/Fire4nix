@@ -424,3 +424,12 @@ Ambas as bibliotecas resolvem as seguintes dependências no ROCKNIX:
 Conclusão confirmada: EGL e GLESv2 são fornecidos pela pilha Mali ARM instalada no sistema, com dependência de `libmali` e `libmali-hook`. Isso é coerente com o benchmark reportando `GL_VENDOR=ARM`, `GL_RENDERER=Mali-G31` e GLES 3.2.
 
 Diretriz: preservar e utilizar as bibliotecas gráficas do ROCKNIX; não empacotar versões substitutas de EGL/GLES/Mali no navegador sem justificativa técnica e teste controlado. O `ldd` confirma resolução das dependências diretas, não todas as bibliotecas carregadas dinamicamente nem compatibilidade completa de um motor web.
+
+### Busca local por WebKit/WPE/Cog — 2026-12-15
+
+Comando executado:
+`find /usr/lib /usr/lib64 -maxdepth 3 \( -iname '*webkit*' -o -iname '*wpe*' -o -iname '*cog*' -o -iname '*javascriptcore*' \) 2>/dev/null`
+
+Resultado enviado pelo usuário: nenhuma linha de caminho encontrada.
+
+Interpretação limitada: não foram encontrados nomes correspondentes nos diretórios pesquisados (`/usr/lib` e `/usr/lib64`), até profundidade 3. Isso não prova ausência absoluta no sistema: os componentes podem estar em outros diretórios, em pacotes não instalados ou com nomes diferentes. Não há evidência, até agora, de WPE WebKit, Cog ou JavaScriptCore instalados nesses caminhos.
