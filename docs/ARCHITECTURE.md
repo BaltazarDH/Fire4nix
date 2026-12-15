@@ -6,22 +6,38 @@ Fire4Nix será um shell pequeno. O motor de renderização será uma dependênci
 
 ## Componentes
 
-- scripts/fire4nix-check.sh: diagnóstico não destrutivo do sistema, sessão gráfica, rede e motores conhecidos.
-- scripts/fire4nix-launch.sh: seleção explícita ou automática do motor e abertura da URL.
-- ui/: interface 640x480, página local e teclado virtual (próxima fase).
-- input/: perfil gamepad/gptokeyb e testes de mapeamento (próxima fase).
-- tests/: testes host-side e fixtures (próxima fase).
+- `Fire4Nix.sh`: entrypoint para uso normal.
+- `scripts/fire4nix-check.sh`: diagnóstico não destrutivo do sistema, sessão gráfica, rede e motores conhecidos.
+- `scripts/fire4nix-launch.sh`: seleção explícita ou automática do motor e abertura da URL.
+- `scripts/fire4nix-session.sh`: ciclo de vida do auxiliar de controle e do processo do navegador.
+- `input/fire4nix.gptk`: perfil de mapeamento lógico SDL para gptokeyb/ROCKNIX.
+- `ui/`: interface local 640x480; teclado virtual permanece na próxima fase.
+- `tests/`: testes host-side com executáveis simulados.
 
 ## Ordem de seleção
 
-1. Motor definido em FIRE4NIX_ENGINE.
-2. WPE/Cog nativo somente quando executável e runtime forem encontrados.
-3. Chromium Flatpak.
-4. Brave Flatpak.
-5. Firefox Flatpak.
-6. Binários nativos Chromium/Firefox.
+1. Motor definido em `FIRE4NIX_ENGINE`.
+2. Cog nativo.
+3. WPE launcher nativo.
+4. WPE MiniBrowser nativo.
+5. Chromium Flatpak.
+6. Brave Flatpak.
+7. Firefox Flatpak.
+8. Binários nativos Chromium/Firefox.
 
-O launcher não deve assumir que flatpak existe nem tentar instalar pacotes automaticamente. O modo --list mostra os candidatos e --check faz validação sem iniciar janela.
+O launcher não deve assumir que Flatpak existe nem tentar instalar pacotes automaticamente. O modo `--list` mostra candidatos e `--check` faz validação sem iniciar janela.
+
+## Controle do portátil
+
+O perfil gptokeyb foi recuperado do repositório histórico e usa nomes lógicos SDL, não números físicos de botões. O wrapper de sessão:
+
+- inicia o auxiliar somente para abertura interativa;
+- permite desativação por `FIRE4NIX_GAMEPAD=0`;
+- não inicia um segundo auxiliar quando `pgrep` identifica um gptokeyb já ativo;
+- aguarda brevemente e detecta encerramento imediato;
+- encerra apenas o PID que a própria sessão iniciou.
+
+O teste host-side simula o auxiliar e verifica start/stop. Isso não prova que o firmware exponha o gptokeyb, que o perfil corresponda à revisão do controle, ou que uinput entregue eventos ao compositor.
 
 ## Por que não incorporar o motor
 
@@ -29,11 +45,12 @@ O código ROCKNIX next declara add-ons Chromium e Brave para AArch64 via Flatpak
 
 ## Portões de qualidade
 
-- Não marcar navegador funcional com base apenas em compilação.
+- Não marcar navegador funcional com base apenas em compilação ou seleção do motor.
 - Confirmar ELF AArch64, ABI, bibliotecas transitivas e subprocessos do runtime WPE.
 - Confirmar socket Wayland real e renderização 640x480.
 - Testar HTTP e HTTPS com certificados válidos.
-- Testar gamepad e analógicos no hardware.
+- Testar foco, teclado virtual, gamepad e analógicos no hardware.
+- Confirmar encerramento limpo do navegador e do auxiliar.
 - Preservar rollback e nunca escrever no rootfs.
 
 ## Estado conhecido
