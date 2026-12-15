@@ -34,20 +34,19 @@ case "${1:-}" in
   *) usage >&2; exit 2 ;;
 esac
 if [ "$ENGINE" = auto ]; then
-  if have cog; then ENGINE=cog
-  elif have wpe-launcher; then ENGINE=wpe
-  elif have wpewebkit-mini-browser; then ENGINE=wpe-mini
-  elif flatpak_has org.chromium.Chromium; then ENGINE=chromium
+  # Prefer maintained browser packages. WPE/Cog are legacy/experimental
+  # candidates and must be selected explicitly until a WPEPlatform runtime
+  # is confirmed on the target firmware.
+  if flatpak_has org.chromium.Chromium; then ENGINE=chromium
   elif flatpak_has com.brave.Browser; then ENGINE=brave
   elif flatpak_has org.mozilla.firefox; then ENGINE=firefox
   elif have chromium; then ENGINE=chromium-native
   elif have chromium-browser; then ENGINE=chromium-browser
   elif have firefox; then ENGINE=firefox-native
   else
-    echo "Nenhum motor compatível foi encontrado. Execute --list e --check." >&2
+    echo "Nenhum motor compatível foi encontrado. Execute --list e --check; Cog/WPE pode ser selecionado explicitamente." >&2
     exit 127
   fi
-fi
 case "$ENGINE" in
   cog)
     have cog || { echo "Cog não instalado" >&2; exit 127; }
