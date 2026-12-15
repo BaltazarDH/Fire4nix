@@ -704,3 +704,9 @@ Fonte técnica: https://github.com/WebKit/WebKit/blob/main/Source/cmake/OptionsW
 A leitura de `OptionsWPE.cmake` no tag `wpewebkit-2.54.5` confirmou dependências obrigatórias como GLib, HarfBuzz+ICU, ICU, JPEG/PNG, SQLite, WebP, libepoxy, libgcrypt/libtasn1, libsoup3, libxkbcommon, libxml2, zlib e FreeType. O CMake também ativa várias opções opcionais por padrão (ATK, Flite, AVIF, LCMS, JPEG XL, XSLT, Enchant, introspecção/documentação e outras), que precisam ser reduzidas de forma controlada para o primeiro pacote. Wayland requer versão 1.20+ e wayland-protocols 1.24+. O bloqueio mais claro no ROCKNIX é libsoup3 ainda não localizada; HarfBuzz precisa da variante ICU. A matriz completa está em `docs/WPE-ARM64-RESEARCH.md`.
 
 Fonte exata: https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/OptionsWPE.cmake
+
+### Bloqueio libsoup3/glib-networking identificado
+
+A busca adicional na branch `next` do ROCKNIX não localizou receitas com os nomes `libsoup3`, `glib-networking` ou `libmanette`. Foram localizadas receitas de nghttp2, libxml2, SQLite, wayland-protocols e libepoxy, entre outras. libsoup3 depende de componentes de rede como glib-networking, libpsl e nghttp2; por isso, não basta adicionar apenas uma receita libsoup. A próxima tarefa é verificar quais dependências já são exportadas pelo sysroot ROCKNIX e criar somente as receitas ausentes. Não houve build nem alteração no firmware. Detalhes em `docs/WPE-ARM64-RESEARCH.md`.
+
+Fontes: https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/OptionsWPE.cmake ; https://www.linuxfromscratch.org/blfs/view/git/basicnet/libsoup3.html.
