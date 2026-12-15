@@ -2,6 +2,9 @@
 # Non-destructive Fire4Nix / ROCKNIX diagnostic.
 set -u
 APP_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+FLATPAK_BIN="${FIRE4NIX_FLATPAK_BIN:-}"
+if [ -z "$FLATPAK_BIN" ] && command -v flatpak >/dev/null 2>&1; then FLATPAK_BIN=$(command -v flatpak); fi
+if [ -z "$FLATPAK_BIN" ] && [ -x /storage/.kodi/addons/tools.flatpak/bin/flatpak ]; then FLATPAK_BIN=/storage/.kodi/addons/tools.flatpak/bin/flatpak; fi
 printf 'Fire4Nix diagnostic\n'
 printf 'date=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null || echo unknown)"
 printf 'kernel=%s\n' "$(uname -sr 2>/dev/null || echo unknown)"
@@ -16,21 +19,24 @@ if [ -n "${XDG_RUNTIME_DIR:-}" ] && [ -S "$XDG_RUNTIME_DIR/${WAYLAND_DISPLAY:-wa
 else
   echo 'wayland_socket=not-confirmed'
 fi
-for tool in flatpak curl wget gptokeyb cog wpe-launcher wpewebkit-mini-browser chromium chromium-browser firefox; do
+for tool in curl wget gptokeyb cog wpe-launcher wpewebkit-mini-browser chromium chromium-browser firefox; do
   if command -v "$tool" >/dev/null 2>&1; then
     printf 'tool_%s=%s\n' "$tool" "$(command -v "$tool")"
   else
     printf 'tool_%s=missing\n' "$tool"
   fi
 done
-if command -v flatpak >/dev/null 2>&1; then
+if [ -n "$FLATPAK_BIN" ] && [ -x "$FLATPAK_BIN" ]; then
+  printf 'flatpak_bin=%s\n' "$FLATPAK_BIN"
   for app in org.chromium.Chromium com.brave.Browser org.mozilla.firefox; do
-    if flatpak info "$app" >/dev/null 2>&1; then
+    if "$FLATPAK_BIN" info "$app" >/dev/null 2>&1; then
       printf 'flatpak_%s=installed\n' "$app"
     else
       printf 'flatpak_%s=missing\n' "$app"
     fi
   done
+else
+  echo 'flatpak_bin=missing'
 fi
 if command -v curl >/dev/null 2>&1; then
   if curl -fsSI --connect-timeout 3 --max-time 6 https://example.com >/dev/null 2>&1; then
