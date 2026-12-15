@@ -634,3 +634,104 @@ Fontes:
 - https://download.gnome.org/sources/glib-networking/2.90/glib-networking-2.90.1.sha256sum
 - https://github.com/rockdaboot/libpsl/releases/tag/0.23.3
 - https://www.openwall.com/lists/oss-security/2026/01/08/5
+
+## WPE 2.54.5: plataforma Wayland, GPU process, sandbox e perfil inicial mínimo — 15/12/2026
+
+A leitura integral dos blocos relevantes de `OptionsWPE.cmake`, `GStreamerDefinitions.cmake`, `GStreamerDependencies.cmake`, `GStreamerChecks.cmake` e `BubblewrapSandboxChecks.cmake` no tag exato `wpewebkit-2.54.5` levou a uma configuração inicial mais precisa.
+
+### Configuração de plataforma selecionada
+
+- WPEPlatform habilitado.
+- Wayland habilitado: R36H tem Sway/Wayland ativo e o cliente Wayland 1.26.0 foi confirmado.
+- Plataforma WPE DRM desabilitada; WPEPlatform Wayland é o backend de janela inicial.
+- Plataforma headless desabilitada.
+- API legacy libwpe desabilitada; Cog não será usado.
+- API Qt desabilitada.
+- `USE_LIBDRM=ON`, `USE_GBM=ON`, `ENABLE_GPU_PROCESS=ON`: mantidos para preservar o caminho de GPU process/GBM e a possibilidade de buffers acelerados. Isso requer libdrm, GBM/Mesa e a pilha Mali target.
+- `USE_VULKAN=OFF`: Vulkan não será usado nesta primeira configuração; o benchmark comprovou GLES 3.2 no Mali-G31 e não precisamos introduzir uma segunda API gráfica.
+- `ENABLE_GAMEPAD=ON`: Manette é opcional no CMake. Se não estiver presente, a API pode não ter backend Manette; Fire4Nix poderá continuar tratando os controles pelo seu próprio roteamento de input.
+- `ENABLE_WEBXR=OFF` nesta primeira compilação; é recurso experimental e não necessário para o navegador básico.
+
+### Sandbox Bubblewrap — manter habilitado
+
+No Linux, OptionsWPE liga Bubblewrap sandbox por padrão. `BubblewrapSandboxChecks.cmake` exige:
+- libseccomp com headers e biblioteca;
+- executável bwrap >=0.3.1;
+- executável xdg-dbus-proxy;
+- durante cross-compilation, os dois executáveis precisam ser fornecidos por caminhos absolutos em `BWRAP_EXECUTABLE` e `DBUS_PROXY_EXECUTABLE`.
+
+A receita experimental mantém `ENABLE_BUBBLEWRAP_SANDBOX=ON` e aponta para:
+- `/storage/Fire4Nix/bin/bwrap`
+- `/storage/Fire4Nix/bin/xdg-dbus-proxy`
+
+ROCKNIX tem receitas para libseccomp 2.6.1, bubblewrap 0.11.2 e xdg-dbus-proxy 0.1.7. As receitas de bubblewrap e xdg-dbus-proxy têm `-sysroot`, mas são executáveis de runtime; não precisam ser detectadas como bibliotecas pelo CMake. libseccomp também tinha `-sysroot`, e por isso recebeu override específico para exportar SDK ao sysroot. O runtime ainda precisa provar suporte a user namespaces, seccomp, D-Bus proxy e permissões no kernel do R36H; o build não comprova isso.
+
+### Perfil inicial sem mídia para reduzir o primeiro build
+
+O CMake WPE 2.54.5 habilita GStreamer, vídeo, WebAudio, media stream/recorder e alguns recursos por padrão. ROCKNIX tem GStreamer 1.29.2, mas sua receita de gst-plugins-base desliga vários plugins (app, áudio, GL etc.) na configuração padrão. Um build de WPE com mídia ligada falharia até existir um override específico para reativar os componentes app/pbutils/video/tag/gl/audio/fft e mpegts.
+
+Para não bloquear o primeiro navegador em uma segunda grande pilha, a receita inicial Fire4Nix desliga:
+- `USE_GSTREAMER`, `ENABLE_VIDEO`, `ENABLE_WEB_AUDIO`;
+- `ENABLE_WEB_CODECS`, `ENABLE_MEDIA_STREAM`, `ENABLE_MEDIA_RECORDER`, `ENABLE_MEDIA_SESSION`, `ENABLE_WEB_RTC`;
+- fala/speech synthesis e Flite.
+
+**Limitação explícita do primeiro marco:** não haverá reprodução de vídeo, áudio de páginas nem WebAudio. HTML, CSS, JavaScript, imagens e navegação continuam no escopo. Depois de validar inicialização, rendering, input e consumo de RAM, a mídia será ativada numa etapa separada com overrides GStreamer adequados.
+
+Também foram desligados recursos opcionais sem receitas ROCKNIX confirmadas no inventário: spellcheck/Enchant, AVIF, JPEG XL, WOFF2, libhyphen, libbacktrace e Sysprof. ATK/ATK bridge, XSLT e LCMS foram mantidos porque há receitas ROCKNIX correspondentes. Introspection, docs e journald foram desligados para reduzir ferramentas e dependências de build.
+
+### Correção crítica: semântica de PKG_BUILD_FLAGS=-sysroot
+
+A leitura do `scripts/build` na branch ROCKNIX `next` confirmou:
+- por padrão, pacotes target são instalados tanto em `INSTALL` quanto no sysroot temporário;
+- `PKG_BUILD_FLAGS=-sysroot` desativa especificamente a cópia de headers/libs/metadata para o sysroot compartilhado;
+- o conteúdo final do pacote ainda é instalado em `INSTALL`.
+
+Por isso, a presença de uma receita não significa que o CMake consiga encontrar o SDK.
+
+### Overrides de projeto criados para exportar SDK
+
+Foram adicionados quatro overrides locais sob `packaging/rocknix/overrides/projects/ROCKNIX/packages/`:
+- ICU: remove somente `-sysroot` da receita addon-depends.
+- HarfBuzz ICU: remove somente `-sysroot` da variante chrome-depends, necessária para `find_package(HarfBuzz COMPONENTS ICU)`.
+- libseccomp: remove somente `-sysroot`, necessário para BubblewrapSandboxChecks.
+- wayland-protocols: remove somente `-sysroot`, necessário para `find_package(WaylandProtocols 1.24)`.
+
+Esses overrides são locais ao projeto e não alteram receitas globais. A resolução de pacote local tem precedência sobre a receita global. Devem ser testados em checkout ROCKNIX limpo e a resolução efetiva do pacote deve ser inspecionada antes do build.
+
+### Receita WPE criada
+
+`packaging/rocknix/packages/wpewebkit/package.mk` fixa:
+- WPE WebKit 2.54.5 e SHA-256 oficial `f9b8bad19d2873a5a433b2d69877319ad1d910cb10fce7d35e2ae8ac42f6f77c`;
+- WPEPlatform Wayland;
+- GPU process + GBM + libdrm + Mesa + libmali;
+- Bubblewrap sandbox;
+- dependências SDK e pacote de input/acessibilidade;
+- perfil mínimo sem GStreamer/mídia.
+
+A receita de libmali em ROCKNIX para RK3326 seleciona o driver ARM Mali correspondente à família do dispositivo e instala o runtime EGL/GLES; Mesa fornece GBM. O pacote libmali tem dependências adicionais (incluindo componentes Vulkan) no recipe RK3326, mesmo que WPE esteja com `USE_VULKAN=OFF`; o build poderá trazer essas dependências transitivamente. Não substituir a biblioteca Mali do firmware pelo Mesa genérico.
+
+### Verificação do sysroot
+
+O script `packaging/rocknix/check-wpe-sysroot.sh` foi ampliado para verificar headers, bibliotecas e pkg-config de:
+- GLib/GIO, HarfBuzz ICU, ICU, libxml2, libsoup, libpsl, SQLite, nghttp2, libgcrypt, libgpg-error, libtasn1;
+- JPEG, PNG estático PIC, WebP demux, libepoxy, EGL/GLES, Mali hook/runtime;
+- libdrm/GBM, Wayland/Wayland EGL, xkbcommon, ATK/ATK bridge, libxslt, LCMS;
+- libseccomp e metadados de Wayland protocols.
+
+O script é inventário de presença, não valida arquitetura ELF, ABI, símbolo, linkagem ou runtime. A presença de PNG estático é aceita porque a receita ROCKNIX constrói libpng static-only com PIC. O script ainda não foi executado num sysroot de build real.
+
+**Estado:** quatro receitas de dependência, quatro overrides, uma receita WPE e um script de verificação foram criados no Fire4Nix. Nenhum foi compilado, copiado para ROCKNIX ou instalado no R36H. A primeira versão não terá áudio/vídeo; isso é intencional para isolar o bring-up do navegador.
+
+Fontes:
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/OptionsWPE.cmake
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/GStreamerDefinitions.cmake
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/GStreamerDependencies.cmake
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/GStreamerChecks.cmake
+- https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/BubblewrapSandboxChecks.cmake
+- https://github.com/ROCKNIX/distribution/blob/next/scripts/build
+- https://github.com/ROCKNIX/distribution/blob/next/packages/graphics/libmali/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/projects/ROCKNIX/packages/graphics/mesa/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/libseccomp/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/addons/addon-depends/flatpak-depends/bubblewrap/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/addons/addon-depends/flatpak-depends/xdg-dbus-proxy/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/wayland/wayland-protocols/package.mk
