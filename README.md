@@ -710,3 +710,7 @@ Fonte exata: https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake
 A busca adicional na branch `next` do ROCKNIX não localizou receitas com os nomes `libsoup3`, `glib-networking` ou `libmanette`. Foram localizadas receitas de nghttp2, libxml2, SQLite, wayland-protocols e libepoxy, entre outras. libsoup3 depende de componentes de rede como glib-networking, libpsl e nghttp2; por isso, não basta adicionar apenas uma receita libsoup. A próxima tarefa é verificar quais dependências já são exportadas pelo sysroot ROCKNIX e criar somente as receitas ausentes. Não houve build nem alteração no firmware. Detalhes em `docs/WPE-ARM64-RESEARCH.md`.
 
 Fontes: https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/cmake/OptionsWPE.cmake ; https://www.linuxfromscratch.org/blfs/view/git/basicnet/libsoup3.html.
+
+### Receitas ROCKNIX auditadas: reaproveitamento parcial
+
+Leitura dos package.mk reais encontrou nghttp2 1.70.0, SQLite 3.53.4, libxml2 2.15.3, libxslt 1.1.45, wayland-protocols 1.49, libepoxy 1.5.10, ATK 2.38.0 e OpenSSL 3.6.3. Atenção: a receita curl desliga libpsl; GnuTLS embute libtasn1 em vez de garantir biblioteca de desenvolvimento separada; glib-networking não foi localizado. Portanto, WPE ainda precisa resolver libsoup3, glib-networking, libpsl e possivelmente libtasn1. A existência de uma receita não prova que os headers, arquivos .pc e bibliotecas necessários estejam no sysroot. Nenhuma compilação foi iniciada. Detalhes em docs/WPE-ARM64-RESEARCH.md.
