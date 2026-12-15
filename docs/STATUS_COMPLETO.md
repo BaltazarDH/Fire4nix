@@ -67,3 +67,15 @@ Os runs `49618661222` e `49619068740` após a publicação terminaram sem jobs/l
 4. Auditar closure/ABI e montar o bundle privado sem substituir bibliotecas gráficas do firmware. Só depois planejar teste físico, sem instalar automaticamente.
 
 Os comandos reproduzíveis e critérios de aceitação estão em [BUILD_REPRODUCIBLE.md](BUILD_REPRODUCIBLE.md).
+
+
+## Atualização CI — recuperação do workflow (2026-12-15)
+
+O workflow foi corrigido em duas etapas após inspeção dos logs dos runs:
+
+- Removido o uso inválido de `${{ runner.temp }}` no `env` do job; agora `ROCKNIX_DIR` é exportado no primeiro step via `GITHUB_ENV`.
+- Confirmado que o repositório Fire4Nix usa Git SHA-256. A action antiga checkout v4.2.2 falhava com `mismatched algorithms: client sha1; server sha256`. Atualizada para checkout v6.0.3, commit `df4cb1c069e1874edd31b4311f1884172cec0e10`.
+- O workflow foi publicado também em `main` para suportar `workflow_dispatch`.
+- Run #15 `49621388281`: checkout e verificação de commit passaram; na última consulta o runner ainda estava na etapa de preparação. **Ainda não há confirmação de build WPE, validação AArch64 ou artifact.**
+
+Consulte [COLLAB_NOTES.md](../COLLAB_NOTES.md) e [RELATORIO_SYNCHRONIZACAO.md](RELATORIO_SYNCHRONIZACAO.md) para commits e logs de diagnóstico.
