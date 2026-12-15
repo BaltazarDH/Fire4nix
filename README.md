@@ -443,3 +443,24 @@ command -v pacman apk opkg apt apt-get dnf rpm nix pkg
 Resultado: nenhum caminho foi retornado para os comandos consultados. Isso confirma apenas que esses executáveis não estão disponíveis no `PATH` atual; não prova ausência de gerenciador interno, banco de pacotes ou ferramentas em diretórios não incluídos no `PATH`.
 
 Consequência para o desenvolvimento: não presumir que seja possível instalar WebKit/WPE/Cog ou dependências via gerenciador de pacotes. Próxima etapa é identificar a distribuição e procurar metadados locais de pacotes sem modificar a raiz SquashFS somente leitura.
+
+### Identificação da distribuição ROCKNIX (2026-12-15)
+
+Comando executado no R36H:
+```sh
+cat /etc/os-release
+```
+Saída confirmada:
+- `OS_NAME=ROCKNIX`
+- `OS_VERSION=20261201`
+- `OS_BUILD=official`
+- `BUILD_BRANCH=next`
+- `BUILD_ID=1f458414f03e0ae6ce946c742f1580d1421c93b`
+- `BUILD_DATE=Tue Dec 1 22:06:44 UTC 2026`
+- `HW_DEVICE=RK3326`
+- `HW_ARCH=aarch64`
+- `HW_CPU=Rockchip RK3326`
+- `DISTRO_DEVICE=RK3326`
+- `GIT_ORGANIZATION=ROCKNIX`, `GIT_REPO=distribution`
+
+Interpretação: aparelho executa imagem oficial ROCKNIX 20261201, branch `next`, compilada para RK3326/aarch64. Não presumir comportamento de uma distribuição Linux convencional nem disponibilidade de gerenciador de pacotes. Investigar estrutura e metadados da imagem antes de decidir a distribuição do motor de navegador. Nenhuma instalação ou alteração de sistema foi feita.
