@@ -2,7 +2,7 @@
 # Lightweight browser launcher. It never installs or modifies system packages.
 set -eu
 APP_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-URL="${FIRE4NIX_START_URL:-https://duckduckgo.com/}"
+URL="${FIRE4NIX_START_URL:-file://$APP_DIR/ui/home.html}"
 ENGINE="${FIRE4NIX_ENGINE:-auto}"
 FLATPAK_BIN="${FIRE4NIX_FLATPAK_BIN:-}"
 if [ -z "$FLATPAK_BIN" ] && command -v flatpak >/dev/null 2>&1; then FLATPAK_BIN=$(command -v flatpak); fi
