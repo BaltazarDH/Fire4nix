@@ -93,11 +93,11 @@ No host Linux, depois de clonar/atualizar Fire4Nix e ROCKNIX:
 sh /caminho/Fire4nix/packaging/rocknix/apply-overlay.sh /caminho/ROCKNIX
 ```
 
-O script copia seis receitas, quatro overrides e os dois arquivos fonte do launcher. Se qualquer destino já existir, ele interrompe sem sobrescrever; compare e integre manualmente nesse caso. Ele não executa build nem instalação.
+O script copia seis receitas, quatro overrides e os três arquivos fonte do launcher. Se qualquer destino já existir, ele interrompe sem sobrescrever; compare e integre manualmente nesse caso. Ele não executa build nem instalação.
 
 ## Launcher mínimo
 
-O overlay inclui também `packages/web/fire4nix-launcher/package.mk` e copia `launcher/fire4nix-launcher.c` + `launcher/Makefile` para o diretório do pacote. Depois de compilar WPE, construir:
+O overlay inclui também `packages/web/fire4nix-launcher/package.mk` e copia `launcher/fire4nix-launcher.c`, `launcher/Makefile` e `launcher/fire4nix-browser.sh` para o diretório do pacote. Depois de compilar WPE, construir:
 
 ```sh
 PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build fire4nix-launcher
