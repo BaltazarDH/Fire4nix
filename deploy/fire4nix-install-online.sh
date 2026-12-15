@@ -26,6 +26,7 @@ SWAPPED=0
 
 cleanup() {
   code=$?
+  trap - 0 HUP INT TERM
   if [ "$code" -ne 0 ]; then
     if [ -d "$BACKUP" ]; then
       echo "Falha na instalação; restaurando o backup..." >&2
