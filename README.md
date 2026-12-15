@@ -790,3 +790,11 @@ O código atual força `WPE_PLATFORM=wayland`, cria `WebKitWebView` sem backend 
 ### Verificação de integridade das fontes
 
 Os SHA-256 de libtasn1 4.21.0 e libpsl 0.23.3 foram confirmados contra os anúncios/índices de release; a licença de libpsl agora declara MIT e BSD-3-Clause. A receita libtasn1 usa opções Autotools existentes na versão 4.21.0.
+
+### Compilação cruzada automatizada pelo GitHub Actions — 15/12/2026
+
+Foi adicionado `.github/workflows/rocknix-wpe-build.yml` à branch de trabalho. O workflow clona ROCKNIX `next`, registra o SHA da revisão, aplica o overlay Fire4Nix e tenta construir o pacote selecionado no ambiente oficial `ghcr.io/rocknix/rocknix-build:latest`, usando `PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64`. O alvo padrão é `fire4nix-launcher`, que resolve recursivamente WPE WebKit e suas dependências. Não executa build de imagem completa nem instala no console.
+
+O runner é limpo e precisa apresentar pelo menos 35 GiB livres antes do início da compilação; o job tem limite de seis horas. Esse gate é apenas uma proteção mínima: não garante espaço, memória ou tempo suficientes para todo o grafo de dependências. Se o runner não suportar a carga, usar o Codespace ou host Linux com armazenamento maior. A documentação ROCKNIX recomenda 200 GB para build completo de dispositivo; a automação tenta somente o pacote e suas dependências.
+
+O resultado e o log serão publicados como artefato se o build terminar com sucesso. **Estado no momento deste registro:** workflow criado; execução e compilação ainda não confirmadas. Nenhum pacote foi instalado no R36H.
