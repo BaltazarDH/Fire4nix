@@ -47,6 +47,7 @@ if [ "$ENGINE" = auto ]; then
     echo "Nenhum motor compatível foi encontrado. Execute --list e --check; Cog/WPE pode ser selecionado explicitamente." >&2
     exit 127
   fi
+fi
 case "$ENGINE" in
   cog)
     have cog || { echo "Cog não instalado" >&2; exit 127; }
