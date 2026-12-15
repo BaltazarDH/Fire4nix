@@ -478,3 +478,72 @@ Fontes:
 - https://github.com/GNOME/glib-networking/blob/2.90.1/meson_options.txt
 - https://github.com/rockdaboot/libpsl/blob/0.23.3/meson_options.txt
 - https://github.com/ROCKNIX/distribution/tree/next/packages
+
+## Auditoria do mecanismo real de build ROCKNIX e sysroot ARM64 — 15/12/2026
+
+Foi lido o código da branch `next` do ROCKNIX, especialmente `scripts/build` e `config/functions`, além das receitas reais do conjunto de dependências.
+
+### Como o ROCKNIX faz cross-build (confirmado no código)
+
+- `scripts/build <package>[:target|host|init|bootstrap]` é o ponto de entrada de build por pacote. O alvo padrão é `target`.
+- O script lê `PKG_DEPENDS_TARGET` e, em build sequencial, chama `scripts/build` recursivamente para cada dependência antes de compilar o pacote.
+- O resolvedor de pacotes indexa `packages/`, `projects/ROCKNIX/packages/` e `projects/ROCKNIX/devices/<DEVICE>/packages/`; se houver uma receita local/projeto e uma global com o mesmo nome, o mecanismo prefere a receita local, mas falha se encontrar duplicidade dentro do mesmo nível de resolução.
+- O Meson cross-file é gerado pelo próprio ROCKNIX: define compilador C/C++, linker, archiver, strip, pkg-config, host_machine, sysroot e pkg_config_libdir.
+- Para builds target, `PKG_CONFIG_LIBDIR` aponta para `$SYSROOT_PREFIX/usr/lib/pkgconfig:$SYSROOT_PREFIX/usr/share/pkgconfig` e `PKG_CONFIG_SYSROOT_DIR` aponta para o sysroot do build. Isso evita consultar acidentalmente as bibliotecas do host, desde que as receitas instalem os arquivos de desenvolvimento corretamente.
+- A configuração Meson também injeta o caminho do `libgcrypt-config` no sysroot, compatível com o fallback de `FindLibGcrypt.cmake` do WebKit.
+- O alvo RK3326 é AArch64 no firmware investigado; o script usa `/usr/lib` para a arquitetura aarch64 (usa `/usr/lib32` somente quando ARCH=arm).
+- O diretório de instalação temporário por pacote fica em `$BUILD/install_pkg/<nome>-<versão>`; o sysroot compartilhado é separado desse diretório.
+
+### Receitas reabertas e verificadas
+
+| Pacote | Receita ROCKNIX | Versão | Resultado da inspeção |
+|---|---|---:|---|
+| GLib | `packages/devel/glib/package.mk` | 2.89.3 | shared target; remove ferramentas e dados da instalação final, mas a etapa de build usa sysroot. Atende mínimos GLib do WPE/libsoup/glib-networking. |
+| GnuTLS | `packages/security/gnutls/package.mk` | 3.8.13 | atende >=3.7.4 do glib-networking; configura `--with-included-libtasn1` e `--with-included-unistring`, portanto não gera garantia de bibliotecas standalone para o WPE/libpsl. |
+| ICU | `packages/addons/addon-depends/icu/package.mk` | 78.3 | receita existente; depende de ICU host para cross-build e tem `PKG_BUILD_FLAGS=-sysroot`. Precisa validar artefatos AArch64/headers/pkg-config no sysroot antes de escolher libpsl com ICU. |
+| libidn2 | `packages/textproc/libidn2/package.mk` | 2.3.8 | shared habilitado, static desabilitado. Alternativa para libpsl, mas depende de libunistring; GnuTLS embute unistring e não fornece necessariamente libunistring standalone. |
+| nghttp2 | `packages/web/nghttp2/package.mk` | 1.70.0 | shared library only; remove `/usr/share` da instalação final. Atende o teste de API >=1.50 em libsoup 3.8.2, mas headers e .pc ainda precisam ser validados no sysroot. |
+| libxml2 | `packages/textproc/libxml2/package.mk` | 2.15.3 | shared; desliga ICU, zlib, iconv e testes. Supera o mínimo >=2.9.13 do WPE. É requisito do WPE; não foi confirmado como requisito direto de compilação do libsoup 3.8.2. |
+| SQLite | `packages/databases/sqlite/package.mk` | 3.53.4 | shared habilitado, static desabilitado; libsoup 3.8.2 usa sqlite3 com fallback por biblioteca/header. |
+| libgcrypt | `packages/security/libgcrypt/package.mk` | 1.12.2 | depende de libgpg-error; instala `libgcrypt-config` no sysroot e a receita é reconhecida pelo cross-file Meson. |
+| libgpg-error | `packages/security/libgpg-error/package.mk` | 1.61 | static-only; não remove explicitamente headers/libs do sysroot. Compatibilidade deve ser verificada após build: `gpg-error.h` e `libgpg-error.a`. |
+
+### Ajustes na escolha de libsoup
+
+A inspeção direta de `GNOME/libsoup` tag 3.8.2 mostra:
+- GLib >=2.70;
+- nghttp2 é dependência e a API recente é reconhecida com versão >=1.50;
+- SQLite é dependência;
+- libpsl >=0.20;
+- Brotli >=1.1.0 e Zstd >=1.4.0 são opcionais por feature;
+- zlib tem detecção/fallback;
+- `tls_check` é habilitado por padrão e verifica TLS real no backend GIO.
+A página BLFS consultada para libsoup 3.8.1 recomenda versões de dependências mais novas do que as receitas ROCKNIX existentes, mas isso não significa automaticamente que o código Meson de 3.8.2 imponha esses mínimos. O arquivo upstream 3.8.2 é a fonte de verdade para suas verificações; a compilação ainda precisa provar compatibilidade.
+Correção de escopo: libxml2 é requisito explícito do WPE WebKit 2.54.5; a leitura do Meson libsoup 3.8.2 não encontrou uma dependência obrigatória direta de libxml2.
+
+### Estratégia de pacote proposta
+
+1. Reutilizar receitas ROCKNIX já existentes para GLib, GnuTLS, SQLite, nghttp2, libxml2, libgcrypt e libgpg-error.
+2. Construir uma receita standalone `libtasn1` para o detector `FindTasn1.cmake` do WPE.
+3. Construir `libpsl` com ICU somente depois de validar ICU target; se ICU não estiver completo no sysroot, escolher libidn2 somente se a dependência standalone libunistring estiver resolvida.
+4. Construir `glib-networking` com GnuTLS habilitado e integrações libproxy/GNOME desabilitadas inicialmente. Confirmar o caminho de instalação dos módulos GIO e preparar variável de runtime `GIO_EXTRA_MODULES` no launcher.
+5. Construir `libsoup` com SQLite/nghttp2/libpsl e TLS funcional. Brotli, Zstd, docs, Vala, introspecção, sysprof, GSSAPI/NTLM e testes podem ser desabilitados se a inspeção do Meson confirmar que são opcionais.
+6. Adicionar a receita WPE WebKit 2.54.5 com `PKG_DEPENDS_TARGET` fechado e opções explícitas para WPEPlatform Wayland; compilar por pacote, não imagem completa.
+7. Validar os módulos TLS com uma requisição HTTPS real no runtime, não apenas pelo sucesso do build.
+
+**Estado:** mecanismo de cross-build e receitas base auditados estaticamente; não há checkout ROCKNIX no host desta sessão, nenhum build foi iniciado, nenhuma receita foi criada/alterada no repositório ROCKNIX e o R36H permanece inalterado.
+
+Fontes:
+- https://github.com/ROCKNIX/distribution/blob/next/scripts/build
+- https://github.com/ROCKNIX/distribution/blob/next/config/functions
+- https://github.com/ROCKNIX/distribution/blob/next/packages/devel/glib/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/gnutls/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/addons/addon-depends/icu/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/textproc/libidn2/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/web/nghttp2/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/textproc/libxml2/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/databases/sqlite/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/libgcrypt/package.mk
+- https://github.com/ROCKNIX/distribution/blob/next/packages/security/libgpg-error/package.mk
+- https://github.com/GNOME/libsoup/blob/3.8.2/meson.build
+- https://github.com/GNOME/glib-networking/blob/2.90.1/meson.build
