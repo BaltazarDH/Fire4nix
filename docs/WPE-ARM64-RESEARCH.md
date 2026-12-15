@@ -81,3 +81,30 @@ Fontes:
 - https://rocknix.org/devices/unbranded/game-console-r35s-r36s/
 - https://docs.mesa3d.org/drivers/panfrost.html
 - https://github.com/ROCKNIX/distribution/releases (release 20261202; changelog menciona correção Vulkan para RK3326)
+
+## Revisão upstream WPEPlatform e versão estável — 15/12/2026
+
+Consulta refeita à documentação oficial do WPE WebKit em 15/12/2026.
+
+- A página oficial "Get WPE" identifica **WPE WebKit 2.54.5** como versão estável mais recente nesta data; 2.55.1 aparece como desenvolvimento. A recomendação para Fire4Nix passa a ser avaliar 2.54.5, não fixar 2.54.1. Antes de baixar/buildar, registrar URL e SHA-256 do tarball exato.
+- Desde 2.54, o WPEPlatform está incluído no próprio WPE WebKit. Para Wayland, DRM/KMS e headless, não são necessários libwpe, WPEBackend-fdo nem Cog (todos pertencem à API legada).
+- A FAQ oficial mostra que o launcher mínimo pode ser compilado usando o módulo pkg-config `wpe-webkit-2.0`; para selecionar Wayland explicitamente, usar `WPE_PLATFORM=wayland` ou a API `wpe_display_wayland_new()`. O backend Wayland requer um compositor; o R36H já teve Sway/Wayland e socket confirmados.
+- A API WPEPlatform entrega eventos à aplicação por meio do sinal `event` de `WPEView`, incluindo eventos de teclado e outros tipos. A documentação descreve também suporte a telas, keymaps, input methods, gestos, gamepads, clipboard e acessibilidade. Isso abre uma integração mais limpa para os atalhos/controles do Fire4Nix, mas o mapeamento concreto do gamepad ainda precisa ser implementado e testado.
+- A documentação de arquitetura informa que WPEPlatform recebe os buffers produzidos pelo processo WebKit e os apresenta pela implementação de plataforma; a aplicação não precisa fazer manualmente a apresentação de cada frame, ao contrário do fluxo legado com WPEBackend-fdo.
+- O release 2.54.1 corrigiu especificamente a integração Wayland para libwayland-client 1.25 ou superior. O R36H tem biblioteca cliente Wayland 1.26.0 identificada por SONAME/metadado disponível, portanto satisfaz o requisito mínimo documentado; isso não prova compatibilidade completa nem elimina a necessidade de teste.
+- A página de desenvolvedores recomenda meta-webkit/OpenEmbedded/Yocto como conjunto de receitas para builds embarcados. A página "Get WPE" descreve esse caminho como opção simples para cross-compilar WPE e dependências. O ROCKNIX, porém, usa seu próprio sistema de receitas; ainda não foi validado um fluxo de integração direta de meta-webkit nele.
+
+### Decisão técnica revisada
+
+1. Alvo de pesquisa: WPE WebKit 2.54.5 + WPEPlatform Wayland, launcher C/C++ mínimo próprio; não usar Cog/libwpe legado como base nova.
+2. Compilar em host Linux ARM64 cross-build/sysroot alinhado ao ROCKNIX, ou adaptar receita ao sistema de build ROCKNIX. Não copiar um pacote Debian/Ubuntu diretamente sem resolver ABI e dependências.
+3. Primeiro protótipo deve priorizar navegação HTTPS, teclado/controle e estabilidade; não ativar DRM/KMS direto, Vulkan ou recursos de vídeo acelerado como requisitos iniciais.
+4. Não assumir que WPE será leve apenas por ser destinado a embarcados: medir RAM do processo UI, processos WebKit, cache e páginas reais no R36H. A máquina tem cerca de 981 MiB totais, sem swap, com 553 MiB disponíveis na coleta anterior.
+5. Nenhum código WPE foi compilado/instalado ainda; nenhuma aceleração WebKit foi validada no aparelho.
+
+Fontes oficiais:
+- https://wpewebkit.org/about/get-wpe.html
+- https://wpewebkit.org/about/faq.html
+- https://wpewebkit.org/about/architecture.html
+- https://wpewebkit.org/blog/2026-10-06-wpe-platform.html
+- https://wpewebkit.org/release/wpewebkit-2.54.1.html
