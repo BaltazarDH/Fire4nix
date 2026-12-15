@@ -13,7 +13,7 @@ PKG_URL="https://wpewebkit.org/releases/wpewebkit-${PKG_VERSION}.tar.xz"
 PKG_DEPENDS_TARGET="toolchain cmake:host ninja:host Python3:host bison:host flex:host \
                     glib harfbuzz-icu icu libjpeg-turbo libepoxy libsoup libxkbcommon \
                     libxml2 libpng sqlite libwebp zlib libgcrypt libtasn1 \
-                    libdrm mesa wayland wayland-protocols atk at-spi2-atk \
+                    libdrm mesa libmali wayland wayland-protocols atk at-spi2-atk \
                     libxslt lcms2 libseccomp bubblewrap xdg-dbus-proxy"
 PKG_LONGDESC="WPE WebKit browser engine with WPEPlatform Wayland support."
 PKG_TOOLCHAIN="cmake"
