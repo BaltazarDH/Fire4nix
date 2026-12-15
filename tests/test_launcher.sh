@@ -28,11 +28,11 @@ sh -n "$ROOT/scripts/fire4nix-check.sh"
 sh -n "$ROOT/scripts/fire4nix-launch.sh"
 sh -n "$ROOT/scripts/fire4nix-session.sh"
 : > "$TMP/actions"
-PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto \
+PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=chromium \
   sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output"
 grep -q 'FAKE_FLATPAK_LAUNCH https://example.org' "$TMP/output"
 : > "$TMP/actions"
-PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto \
+PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=chromium \
   sh "$ROOT/scripts/fire4nix-session.sh" https://example.org
 grep -q 'gamepad_started:-c .*fire4nix.gptk' "$TMP/actions"
 grep -q 'browser_started:https://example.org' "$TMP/actions"
