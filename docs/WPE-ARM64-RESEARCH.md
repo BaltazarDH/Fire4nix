@@ -795,3 +795,7 @@ Fontes:
 - https://github.com/WebKit/WebKit/blob/wpewebkit-2.54.5/Source/WebKit/PlatformWPE.cmake
 - https://wpewebkit.org/blog/2026-10-06-wpe-platform.html
 - https://wpewebkit.org/about/faq.html
+
+### Ajuste do Makefile do launcher
+
+O Makefile agora consulta `wpe-webkit-2.0` e `gio-unix-2.0`; este segundo módulo fornece o header/API `glib-unix.h` usado por `g_unix_signal_add()`. A receita launcher instala o binário e o wrapper `fire4nix-browser`. O overlay copia os três arquivos de launcher (C, Makefile e shell wrapper).
