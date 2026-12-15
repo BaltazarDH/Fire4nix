@@ -649,3 +649,10 @@ Pesquisa na documentação oficial do projeto WPE WebKit:
 - GLES presente: `libGLESv1_CM.so.1.2.0` e `libGLESv2.so.2.1.0` (ambas ~130,7 KiB). Os sufixos são versões de ABI/SONAME do arquivo, não a versão da especificação OpenGL ES. O benchmark `glmark2-es2-wayland` já confirmou OpenGL ES 3.2 funcional no caminho testado.
 - `/usr/lib` contém bibliotecas Wayland cliente, cursor, servidor e EGL, além de EGL/GLES. Não foram instalados nem substituídos componentes do sistema.
 - Próxima investigação: identificar diretórios de metadados pkg-config e possíveis arquivos `.pc`/headers disponíveis fora de `/usr/include`, sem instalar pacotes ou alterar a raiz SquashFS.
+
+## Busca por SDK Wayland/EGL em /usr e /storage (15/12/2026)
+
+- A busca `find /usr /storage -type f` pelos arquivos `wayland-client.h`, `wayland-egl.h`, `wayland-client.pc` e `egl.pc` retornou somente `/usr/lib32/pkgconfig/egl.pc` e `/usr/lib32/pkgconfig/wayland-client.pc`.
+- Não foram encontrados, nos caminhos pesquisados, os cabeçalhos Wayland solicitados nem arquivos `.pc` correspondentes para AArch64. Os dois metadados encontrados estão no diretório `lib32`; não presumir que sirvam para compilar binários ARM64.
+- Isso corrige a hipótese anterior de ausência total de arquivos `.pc`: existem metadados para a pilha de 32 bits, mas ainda não foi demonstrado um SDK de desenvolvimento AArch64.
+- Próximo passo: ler os dois `.pc` e verificar a existência de `/usr/lib/pkgconfig` e outros diretórios de metadados, sem instalar ou modificar arquivos do sistema.
