@@ -41,6 +41,9 @@ copy_new "$PACKAGES_DIR/libpsl/package.mk" "$ROCKNIX_ROOT/packages/network/libps
 copy_new "$PACKAGES_DIR/glib-networking/package.mk" "$ROCKNIX_ROOT/packages/network/glib-networking/package.mk"
 copy_new "$PACKAGES_DIR/libsoup/package.mk" "$ROCKNIX_ROOT/packages/web/libsoup/package.mk"
 copy_new "$PACKAGES_DIR/wpewebkit/package.mk" "$ROCKNIX_ROOT/packages/web/wpewebkit/package.mk"
+copy_new "$PACKAGES_DIR/fire4nix-launcher/package.mk" "$ROCKNIX_ROOT/packages/web/fire4nix-launcher/package.mk"
+copy_new "$SCRIPT_DIR/launcher/fire4nix-launcher.c" "$ROCKNIX_ROOT/packages/web/fire4nix-launcher/launcher/fire4nix-launcher.c"
+copy_new "$SCRIPT_DIR/launcher/Makefile" "$ROCKNIX_ROOT/packages/web/fire4nix-launcher/launcher/Makefile"
 
 copy_new "$OVERRIDES_DIR/devel/icu/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/devel/icu/package.mk"
 copy_new "$OVERRIDES_DIR/graphics/harfbuzz-icu/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/graphics/harfbuzz-icu/package.mk"
