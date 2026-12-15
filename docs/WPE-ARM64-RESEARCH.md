@@ -741,3 +741,9 @@ Fontes:
 The official ROCKNIX build container Dockerfile installs host `perl`, `gperf` and Python 3; the distribution has target/host recipes for CMake, Ninja, Bison and Flex. The initial WPE recipe declares `cmake:host`, `ninja:host`, `Python3:host`, `bison:host` and `flex:host`. It sets `USE_SYSTEM_UNIFDEF=OFF` because the standard ROCKNIX Dockerfile does not install an `unifdef` host package; the WPE source option allows avoiding a system-provided unifdef. This option has not yet been tested in the ROCKNIX cross-build.
 
 No Ruby dependency was added: it was not confirmed as a required WPE CMake host tool, and the standard ROCKNIX container does not install Ruby. If configure/build reveals a missing Ruby tool, add it deliberately rather than declaring an unverified package name.
+
+## Script de aplicação do overlay no checkout ROCKNIX
+
+Criado `packaging/rocknix/apply-overlay.sh` para copiar as cinco receitas (libtasn1, libpsl, glib-networking, libsoup, wpewebkit) e quatro overrides de SDK para um checkout ROCKNIX. O script valida a existência de `scripts/build`, cria diretórios de destino e recusa sobrescrever arquivos existentes. Ele é destinado a um host de build e não deve ser executado no R36H. O script apenas copia arquivos; não compila, instala nem altera o firmware.
+
+Fonte: https://github.com/BaltazarDH/Fire4nix/blob/feature/ssh-deploy-rocknix/packaging/rocknix/apply-overlay.sh
