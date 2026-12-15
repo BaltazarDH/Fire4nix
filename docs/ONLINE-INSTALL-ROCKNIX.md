@@ -81,6 +81,6 @@ mv ~/Fire4Nix.backup.DATAHORA ~/Fire4Nix
 
 - O download direto requer internet funcional e certificados TLS válidos no ROCKNIX.
 - O repositório precisa permanecer público até o término do download.
-- O padrão usa o SHA imutável `5ddfed7b92149630b52bb1d9a6b5c3ff1d7b28de5f1304dfc649bead889bca7f`, para baixar uma fotografia reproduzível do código. É possível informar outra branch, tag ou SHA como argumento.
+- O padrão usa o SHA imutável `f549b22d5e0d2afbd6b3003e80e9b6d3dfc2d90c775183b8345e0460a3b82ffe`, para baixar uma fotografia reproduzível do código. É possível informar outra branch, tag ou SHA como argumento.
 - A validação do pacote não prova compatibilidade do motor gráfico, renderização, áudio ou controles no aparelho.
 - Nenhuma validação física foi feita; o R36H ainda precisa ser testado.
