@@ -656,3 +656,11 @@ Pesquisa na documentação oficial do projeto WPE WebKit:
 - Não foram encontrados, nos caminhos pesquisados, os cabeçalhos Wayland solicitados nem arquivos `.pc` correspondentes para AArch64. Os dois metadados encontrados estão no diretório `lib32`; não presumir que sirvam para compilar binários ARM64.
 - Isso corrige a hipótese anterior de ausência total de arquivos `.pc`: existem metadados para a pilha de 32 bits, mas ainda não foi demonstrado um SDK de desenvolvimento AArch64.
 - Próximo passo: ler os dois `.pc` e verificar a existência de `/usr/lib/pkgconfig` e outros diretórios de metadados, sem instalar ou modificar arquivos do sistema.
+
+## Metadados pkg-config de 32 bits — Wayland/EGL (15/12/2026)
+
+- Conteúdo de `/usr/lib32/pkgconfig/wayland-client.pc`: `Version: 1.26.0`, `libdir=/usr/lib32`, `includedir=/usr/include`, link `-lwayland-client -lm` e dependência privada `libffi`.
+- Conteúdo de `/usr/lib32/pkgconfig/egl.pc`: `Version: 1.5`, `libdir=/usr/lib32`, `includedir=/usr/include`, link `-lEGL`.
+- Os arquivos `.pc` encontrados descrevem bibliotecas de 32 bits (`/usr/lib32`), embora apontem para cabeçalhos em `/usr/include`. Isso não constitui metadado de linkagem AArch64.
+- A versão declarada pelo arquivo Wayland confirma 1.26.0 para esse pacote de metadados. O arquivo EGL declara API EGL 1.5; isso não deve ser confundido com a versão da implementação EGL instalada.
+- Ainda precisamos verificar quais cabeçalhos realmente existem em `/usr/include` e se há diretórios `pkgconfig` AArch64 adicionais. Nenhum arquivo foi alterado.
