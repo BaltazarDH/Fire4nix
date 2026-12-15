@@ -764,3 +764,7 @@ Foi criada a receita experimental `packaging/rocknix/packages/wpewebkit/package.
 O primeiro marco desliga GStreamer, vídeo, WebAudio, WebRTC e codecs de mídia para reduzir o grafo e evitar a receita padrão de gst-plugins-base do ROCKNIX, que desativa componentes que WPE exigiria. Assim, o primeiro navegador terá HTML/CSS/JavaScript, imagens, navegação e input, mas ainda sem áudio/vídeo. A mídia será ativada depois.
 
 Foram adicionados overrides locais (sem alterar receitas globais) para ICU, HarfBuzz ICU, libseccomp e wayland-protocols, pois as receitas globais usam `PKG_BUILD_FLAGS=-sysroot` e não exportam SDK ao sysroot. A receita WPE, os overrides e o script de sysroot continuam não testados em build real. Nenhuma instalação foi feita no R36H.
+
+### Host build tools
+
+The WPE recipe uses CMake/Ninja/Python3/Bison/Flex host tools; ROCKNIX's official build container already includes Perl and gperf. `USE_SYSTEM_UNIFDEF=OFF` avoids depending on a system `unifdef` executable, which is not installed by the stock ROCKNIX Dockerfile. This configuration still requires validation by an actual cross-build.
