@@ -70,11 +70,11 @@ Os SHA-256 das quatro dependências de rede foram conferidos; o tarball WPE 2.54
 
 A receita experimental inicial do WPE está em `packages/wpewebkit/package.mk`. Ela fixa WPE WebKit 2.54.5, usa WPEPlatform Wayland, mantém GPU process/GBM/Mali e Bubblewrap sandbox, e desativa inicialmente vídeo/áudio/GStreamer e formatos opcionais que aumentariam muito o grafo. O objetivo é obter primeiro um navegador com HTML/CSS/JavaScript, navegação, entrada e renderização acelerada; mídia será uma etapa separada.
 
-Copiar também os arquivos de `overrides/projects/ROCKNIX/packages/` para o diretório equivalente dentro do checkout ROCKNIX. Eles retiram somente `-sysroot` de quatro receitas addon/runtime que precisam exportar SDK para o WebKit: ICU, HarfBuzz ICU, libseccomp e wayland-protocols. Sem isso, o CMake não encontra headers/bibliotecas/metadados no sysroot apesar de os pacotes existirem.
+Copiar também os arquivos de `overrides/projects/ROCKNIX/packages/` para o diretório equivalente dentro do checkout ROCKNIX. Os três overrides restantes retiram somente `-sysroot` de receitas addon/runtime que precisam exportar SDK para o WebKit: HarfBuzz ICU, libseccomp e wayland-protocols. **Não criar override separado para ICU**: o ROCKNIX pinado já fornece `projects/ROCKNIX/packages/textproc/icu/package.mk`, que faz `unset PKG_BUILD_FLAGS` e exporta os arquivos de desenvolvimento ao sysroot. Uma segunda receita em `devel/icu` duplica o nome do pacote e interrompe o resolvedor.
 
 O sandbox permanece ligado. O CMake grava os caminhos absolutos `/storage/Fire4Nix/bin/bwrap` e `/storage/Fire4Nix/bin/xdg-dbus-proxy`; o deploy deverá copiar esses executáveis e suas bibliotecas runtime para o bundle. O build cross não executa esses binários, mas o runtime precisa validar namespaces, seccomp, D-Bus proxy e permissões no R36H.
 
-**A receita WPE e os overrides são rascunhos não testados.** Não copiar para o aparelho. Antes de build real, conferir os nomes de dependências no checkout, validar os quatro overrides e executar build por pacote no host ROCKNIX.
+**A receita WPE e os overrides são rascunhos não testados.** Não copiar para o aparelho. Antes de build real, conferir os nomes de dependências no checkout, validar os três overrides e executar build por pacote no host ROCKNIX.
 
 ## Build order (host only)
 
@@ -107,7 +107,7 @@ Todos os comandos são **para execução manual posterior** em um Linux/Docker p
    ```
 
    Gate: `usr/include/libtasn1.h`, `usr/lib/libtasn1.so*` e `usr/lib/pkgconfig/libtasn1.pc`; confira o ELF AArch64.
-2. **libpsl** — requer ICU; a receita existente é ICU 78.3, com override Fire4Nix para exportar SDK ao sysroot.
+2. **libpsl** — requer ICU; a receita existente é ICU 78.3, cuja receita de projeto já exporta os arquivos de desenvolvimento ao sysroot; não adicionar uma segunda receita ICU.
 
    ```sh
    PROJECT=ROCKNIX DEVICE=RK3326 ARCH=aarch64 ./scripts/build libpsl
@@ -164,7 +164,7 @@ No host Linux, depois de clonar/atualizar Fire4Nix e ROCKNIX:
 sh /caminho/Fire4nix/packaging/rocknix/apply-overlay.sh /caminho/ROCKNIX
 ```
 
-O script copia seis receitas, quatro overrides e os três arquivos fonte do launcher. Se qualquer destino já existir, ele interrompe sem sobrescrever; compare e integre manualmente nesse caso. Ele não executa build nem instalação.
+O script copia seis receitas, três overrides e os três arquivos fonte do launcher (12 arquivos no total). Se qualquer destino já existir, ele interrompe sem sobrescrever; compare e integre manualmente nesse caso. Ele não executa build nem instalação.
 
 ## Launcher mínimo
 
@@ -201,3 +201,8 @@ O workflow `.github/workflows/rocknix-wpe-build.yml` executa apenas `scripts/bui
 O runner deve ter 35 GiB livres depois de checkout e pull do builder. O workflow executa testes estáticos, aplica o overlay sem sobrescrita, passa ao container somente PROJECT/DEVICE/ARCH/BUILD_DIR/BUILD_PACKAGE, registra os commits e versão do cross-compiler, valida ELF AArch64 do stage escolhido e exige WPE libraries/processes nos alvos WPE/launcher. Logs e metadata são preservados; o tarball de stages só é produzido após a validação.
 
 O `install_pkg` da máquina auditada contém apenas `glibc-2.44` e `libxcrypt-4.5.2`; não há artefato WPE publicado. As execuções automáticas anteriores (incluindo run `49609927031`) encerraram sem jobs/logs, e o dispatch manual retornou HTTP 403 para o token disponível. A causa de não agendamento continua desconhecida. Não tratar a falha de agendamento como erro de build ou como evidência de incompatibilidade WPE. Veja [RELATORIO_SYNCHRONIZACAO.md](../../docs/RELATORIO_SYNCHRONIZACAO.md) para o estado do run da sincronização.
+
+
+## Diagnóstico CI — run #15 (2026-12-16)
+
+O run [49621388281](https://github.com/BaltazarDH/Fire4nix/actions/runs/49621388281) passou pelo checkout SHA-256, testes estáticos, aplicação do overlay, pull da imagem e gate de espaço. A compilação parou durante a resolução das dependências com: `Error - multiple package folders for package icu`. O overlay havia criado `projects/ROCKNIX/packages/devel/icu`, enquanto o ROCKNIX pinado já contém `projects/ROCKNIX/packages/textproc/icu`. O erro foi corrigido removendo o override ICU e as duas operações correspondentes do `apply-overlay.sh`; o README de overrides agora documenta por que ICU deve permanecer no caminho stock. O artefato #15 contém apenas metadata e log (não há pacote validado). O próximo run deve confirmar que a resolução do ICU passa; não declarar sucesso do navegador até validar os ELF AArch64 e os processos/bibliotecas WPE.
