@@ -62,7 +62,6 @@ preflight_new "$PACKAGES_DIR/fire4nix-launcher/package.mk" "$ROCKNIX_ROOT/packag
 preflight_new "$SCRIPT_DIR/launcher/fire4nix-launcher.c" "$ROCKNIX_ROOT/packages/web/fire4nix-launcher/launcher/fire4nix-launcher.c"
 preflight_new "$SCRIPT_DIR/launcher/Makefile" "$ROCKNIX_ROOT/packages/web/fire4nix-launcher/launcher/Makefile"
 preflight_new "$SCRIPT_DIR/launcher/fire4nix-browser.sh" "$ROCKNIX_ROOT/packages/web/fire4nix-launcher/launcher/fire4nix-browser.sh"
-preflight_new "$OVERRIDES_DIR/devel/icu/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/devel/icu/package.mk"
 preflight_new "$OVERRIDES_DIR/graphics/harfbuzz-icu/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/graphics/harfbuzz-icu/package.mk"
 preflight_new "$OVERRIDES_DIR/security/libseccomp/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/security/libseccomp/package.mk"
 preflight_new "$OVERRIDES_DIR/wayland/wayland-protocols/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/wayland/wayland-protocols/package.mk"
@@ -77,7 +76,6 @@ copy_new "$SCRIPT_DIR/launcher/fire4nix-launcher.c" "$ROCKNIX_ROOT/packages/web/
 copy_new "$SCRIPT_DIR/launcher/Makefile" "$ROCKNIX_ROOT/packages/web/fire4nix-launcher/launcher/Makefile"
 copy_new "$SCRIPT_DIR/launcher/fire4nix-browser.sh" "$ROCKNIX_ROOT/packages/web/fire4nix-launcher/launcher/fire4nix-browser.sh"
 
-copy_new "$OVERRIDES_DIR/devel/icu/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/devel/icu/package.mk"
 copy_new "$OVERRIDES_DIR/graphics/harfbuzz-icu/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/graphics/harfbuzz-icu/package.mk"
 copy_new "$OVERRIDES_DIR/security/libseccomp/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/security/libseccomp/package.mk"
 copy_new "$OVERRIDES_DIR/wayland/wayland-protocols/package.mk" "$ROCKNIX_ROOT/projects/ROCKNIX/packages/wayland/wayland-protocols/package.mk"
