@@ -13,6 +13,7 @@ on:
       - "packaging/rocknix/validate-wpe-artifacts.sh"
       - "deploy/fire4nix-install-runtime.sh"
       - "tests/test_runtime_bundle.sh"
+      - "tests/test_runtime_installer.sh"
       - ".github/workflows/rocknix-wpe-build.yml"
   workflow_dispatch:
     inputs:
@@ -96,6 +97,7 @@ jobs:
           sh -n deploy/fire4nix-install-runtime.sh
           sh tests/test_launcher.sh
           sh tests/test_runtime_bundle.sh
+          sh tests/test_runtime_installer.sh
 
       - name: Checkout pinned ROCKNIX source and apply overlay
         id: source
@@ -195,8 +197,8 @@ jobs:
             bash -lc 'set -euo pipefail
               ./scripts/build "$BUILD_PACKAGE"
               compiler=./build.ROCKNIX-RK3326.aarch64/toolchain/bin/aarch64-rocknix-linux-gnu-gcc
-              printf "TARGET_COMPILER=%s\n" "$("$compiler" --version | head -n 1)"
-              printf "TARGET_TRIPLE=%s\n" "$("$compiler" -dumpmachine)"' \
+              printf "TARGET_COMPILER=%s\\n" "$("$compiler" --version | head -n 1)"
+              printf "TARGET_TRIPLE=%s\\n" "$("$compiler" -dumpmachine)"' \
             2>&1 | tee "$RUNNER_TEMP/fire4nix-rocknix-output/rocknix-build.log"
 
           bash packaging/rocknix/validate-wpe-artifacts.sh "$build_root" "$BUILD_PACKAGE" \
