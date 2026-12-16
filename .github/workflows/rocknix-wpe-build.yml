@@ -12,8 +12,7 @@ on:
       - "packaging/rocknix/apply-overlay.sh"
       - "packaging/rocknix/validate-wpe-artifacts.sh"
       - "deploy/fire4nix-install-runtime.sh"
-      - "tests/test_runtime_bundle.sh"
-      - "tests/test_runtime_installer.sh"
+      - "tests/**"
       - ".github/workflows/rocknix-wpe-build.yml"
   workflow_dispatch:
     inputs:
