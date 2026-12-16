@@ -9,7 +9,7 @@ FIXTURE="$TMP/fixture/Fire4Nix"
 BIN="$TMP/bin"
 ARCHIVE="$TMP/runtime.tar.gz"
 BAD_ARCHIVE="$TMP/runtime-link.tar.gz"
-mkdir -p "$STORAGE" "$FIXTURE/bin" "$FIXTURE/libexec" "$FIXTURE/lib/gio/modules" "$FIXTURE/ui" "$BIN"
+mkdir -p "$STORAGE" "$FIXTURE/bin" "$FIXTURE/lib" "$FIXTURE/libexec" "$FIXTURE/lib/gio/modules" "$FIXTURE/ui" "$BIN"
 
 cat > "$BIN/uname" <<'EOF'
 #!/bin/sh
@@ -29,6 +29,11 @@ done
 for name in WPEWebProcess WPENetworkProcess WPEGPUProcess; do
   make_executable "$FIXTURE/libexec/$name"
 done
+
+# The installer validates the runtime's required WPE shared-library set.
+# These are fixture placeholders, not binaries used for runtime execution.
+: > "$FIXTURE/lib/libWPEWebKit-2.0.so.1"
+: > "$FIXTURE/lib/libWPEPlatform-2.0.so.1"
 printf 'TLS module\n' > "$FIXTURE/lib/gio/modules/libgiognutls.so"
 printf '<html>Fire4Nix</html>\n' > "$FIXTURE/ui/home.html"
 tar -czf "$ARCHIVE" -C "$TMP/fixture" Fire4Nix
@@ -40,6 +45,8 @@ PATH="$BIN:$PATH" FIRE4NIX_STORAGE_ROOT="$STORAGE" \
 grep -q 'RUNTIME_INSTALL_OK=1' "$TMP/install.log"
 grep -q 'keep-me' "$STORAGE/Fire4Nix/config/user.ini"
 test -x "$STORAGE/Fire4Nix/bin/fire4nix-launcher"
+test -s "$STORAGE/Fire4Nix/lib/libWPEWebKit-2.0.so.1"
+test -s "$STORAGE/Fire4Nix/lib/libWPEPlatform-2.0.so.1"
 test -s "$STORAGE/Fire4Nix/ui/home.html"
 
 # A symlink in an archive must be rejected before extraction or replacement.
