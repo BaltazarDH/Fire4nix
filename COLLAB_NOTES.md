@@ -102,3 +102,10 @@ This command was not run. Each later package command in the documented sequence 
 - Corrected on the existing feature branch: removed the ICU copy/preflight entries from packaging/rocknix/apply-overlay.sh, deleted the redundant ICU override file, and updated both overlay READMEs to document the stock ICU path. The overlay now carries three project overrides, not four.
 - Download timeout warnings for xorg.freedesktop.org appeared earlier in the log, but the explicit fatal resolver error was the duplicate ICU package. Reassess network failures only if they become fatal after the resolver fix.
 - Next: verify the pushed branch contents and run a single new CI build. Do not run concurrently. The next build must get beyond package resolution, then inspect the first actual compile failure or package stage. No WPE browser success is established.
+
+## Validador de artefatos — 2026-12-16
+
+- Commit `b495bdd12b70c10564c31188aff900ce7b075609409f85284c37750d41eb7447` corrige `require_file()` em `packaging/rocknix/validate-wpe-artifacts.sh`: remove o pipeline `find | grep -q`, que podia produzir falso negativo sob `set -o pipefail` quando grep encerrava antes de find.
+- A alteração foi conferida novamente no GitHub; o conteúdo remoto contém a busca por `find -print -quit` e teste explícito de string vazia.
+- A consulta de runs associadas ao commit retornou lista vazia. Portanto, ainda não há evidência de que o push tenha iniciado um runner. Não declarar build nem artifact.
+- Próxima ação: verificar o agendamento/permite Actions para a branch e executar um único build direcionado de `fire4nix-launcher` no runner autorizado com pelo menos 35 GiB livres. Depois inspecionar log, metadata, validação ELF e artifact. O teste R36H continua bloqueado até haver pacote validado.
