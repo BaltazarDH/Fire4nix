@@ -74,14 +74,27 @@ jobs:
         run: |
           set -euo pipefail
           echo "ROCKNIX_DIR=$RUNNER_TEMP/ROCKNIX" >> "$GITHUB_ENV"
+          echo "RUNNER_CLEANUP_PID_FILE=$RUNNER_TEMP/fire4nix-runner-cleanup.pid" >> "$GITHUB_ENV"
+          echo "RUNNER_CLEANUP_LOG=$RUNNER_TEMP/fire4nix-runner-cleanup.log" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/fire4nix-rocknix-output"
           : > "$RUNNER_TEMP/fire4nix-rocknix-output/rocknix-build.log"
-          sudo rm -rf -- \
+          cleanup_script="$RUNNER_TEMP/fire4nix-runner-cleanup.sh"
+          cat > "$cleanup_script" <<'CLEANUP'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          sudo -n rm -rf -- \
             /usr/share/dotnet \
             /opt/ghc \
             /usr/local/share/powershell \
             /usr/local/lib/android/sdk \
             /opt/hostedtoolcache/CodeQL
+          echo CLEANUP_DONE
+          CLEANUP
+          chmod 700 "$cleanup_script"
+          nohup bash "$cleanup_script" > "$RUNNER_CLEANUP_LOG" 2>&1 < /dev/null &
+          echo "$!" > "$RUNNER_CLEANUP_PID_FILE"
+          echo "Started runner space cleanup in background (pid $(cat "$RUNNER_CLEANUP_PID_FILE")); static tests and source checkout can proceed."
+
 
       - name: Run host-side static tests
         shell: bash
@@ -134,6 +147,28 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ ! -s "$RUNNER_CLEANUP_PID_FILE" ]; then
+            echo "::error::Runner cleanup process was not started."
+            exit 1
+          fi
+          cleanup_pid=$(cat "$RUNNER_CLEANUP_PID_FILE")
+          for attempt in $(seq 1 180); do
+            if ! kill -0 "$cleanup_pid" 2>/dev/null; then
+              break
+            fi
+            sleep 5
+          done
+          if kill -0 "$cleanup_pid" 2>/dev/null; then
+            echo "::error::Runner cleanup did not finish within 15 minutes."
+            tail -n 80 "$RUNNER_CLEANUP_LOG" || true
+            exit 1
+          fi
+          if ! grep -qx 'CLEANUP_DONE' "$RUNNER_CLEANUP_LOG"; then
+            echo "::error::Runner cleanup failed; refusing to start the build."
+            cat "$RUNNER_CLEANUP_LOG" || true
+            exit 1
+          fi
+          echo "Runner cleanup completed."
           available_kb=$(df -Pk "$ROCKNIX_DIR" | awk 'NR==2 {print $4}')
           available_gib=$((available_kb / 1024 / 1024))
           echo "Available build storage after checkout and image pull: ${available_gib} GiB"
