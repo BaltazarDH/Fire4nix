@@ -2,9 +2,10 @@
 set -eu
 
 ARCHIVE=${1:-}
-DEST=/storage/Fire4Nix
-STAGE=/storage/.Fire4Nix-stage.$$
-BACKUP=/storage/.Fire4Nix-backup.$$
+STORAGE_ROOT=${FIRE4NIX_STORAGE_ROOT:-/storage}
+DEST="$STORAGE_ROOT/Fire4Nix"
+STAGE="$STORAGE_ROOT/.Fire4Nix-stage.$$"
+BACKUP="$STORAGE_ROOT/.Fire4Nix-backup.$$"
 OLD_MOVED=0
 NEW_INSTALLED=0
 
@@ -25,8 +26,8 @@ for command_name in tar gzip awk; do
   }
 done
 
-[ -w /storage ] || {
-  echo "/storage não está gravável; não foi feita nenhuma alteração." >&2
+[ -d "$STORAGE_ROOT" ] && [ -w "$STORAGE_ROOT" ] || {
+  echo "$STORAGE_ROOT não está gravável; não foi feita nenhuma alteração." >&2
   exit 1
 }
 [ ! -L "$DEST" ] || {
@@ -51,11 +52,21 @@ printf '%s\n' "$ARCHIVE_CONTENTS" | awk '
     if (index($0, "/") == 1) bad=1
     n=split($0,a,"/")
     if (a[1] != "Fire4Nix") bad=1
-    for (i=1;i<=n;i++) if (a[i]=="..") bad=1
+    for (i=1;i<=n;i++) if (a[i]==".." || a[i]==".") bad=1
   }
   END { if (bad) exit 1 }
 ' || {
   echo "Arquivo inválido ou contém caminhos fora do bundle Fire4Nix." >&2
+  exit 1
+}
+
+# Do not extract archive links or special files. The bundle producer
+# dereferences its vetted internal shared-library symlinks before packing.
+tar -tvzf "$ARCHIVE" | awk '
+  substr($0,1,1) != "-" && substr($0,1,1) != "d" { bad=1 }
+  END { if (bad) exit 1 }
+' || {
+  echo "Arquivo contém links ou tipos especiais; extração recusada." >&2
   exit 1
 }
 
@@ -115,15 +126,11 @@ done
 sh -n "$BUNDLE/bin/fire4nix-browser"
 
 # Keep user configuration and saved data across runtime upgrades.
-if [ -d "$DEST/config" ]; then
-  cp -a "$DEST/config" "$BUNDLE/config"
-fi
-if [ -d "$DEST/data" ]; then
-  cp -a "$DEST/data" "$BUNDLE/data"
-fi
-if [ -d "$DEST/cache" ]; then
-  cp -a "$DEST/cache" "$BUNDLE/cache"
-fi
+for persistent in config data cache; do
+  if [ -d "$DEST/$persistent" ]; then
+    cp -a "$DEST/$persistent" "$BUNDLE/$persistent"
+  fi
+done
 
 if [ -e "$DEST" ]; then
   mv "$DEST" "$BACKUP"
