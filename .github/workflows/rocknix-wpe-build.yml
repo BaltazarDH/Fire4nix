@@ -73,9 +73,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cleanup_pid_file="$RUNNER_TEMP/fire4nix-runner-cleanup.pid"
+          cleanup_log="$RUNNER_TEMP/fire4nix-runner-cleanup.log"
           echo "ROCKNIX_DIR=$RUNNER_TEMP/ROCKNIX" >> "$GITHUB_ENV"
-          echo "RUNNER_CLEANUP_PID_FILE=$RUNNER_TEMP/fire4nix-runner-cleanup.pid" >> "$GITHUB_ENV"
-          echo "RUNNER_CLEANUP_LOG=$RUNNER_TEMP/fire4nix-runner-cleanup.log" >> "$GITHUB_ENV"
+          echo "RUNNER_CLEANUP_PID_FILE=$cleanup_pid_file" >> "$GITHUB_ENV"
+          echo "RUNNER_CLEANUP_LOG=$cleanup_log" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/fire4nix-rocknix-output"
           : > "$RUNNER_TEMP/fire4nix-rocknix-output/rocknix-build.log"
           cleanup_script="$RUNNER_TEMP/fire4nix-runner-cleanup.sh"
@@ -91,9 +93,9 @@ jobs:
           echo CLEANUP_DONE
           CLEANUP
           chmod 700 "$cleanup_script"
-          nohup bash "$cleanup_script" > "$RUNNER_CLEANUP_LOG" 2>&1 < /dev/null &
-          echo "$!" > "$RUNNER_CLEANUP_PID_FILE"
-          echo "Started runner space cleanup in background (pid $(cat "$RUNNER_CLEANUP_PID_FILE")); static tests and source checkout can proceed."
+          nohup bash "$cleanup_script" > "$cleanup_log" 2>&1 < /dev/null &
+          echo "$!" > "$cleanup_pid_file"
+          echo "Started runner space cleanup in background (pid $(cat "$cleanup_pid_file")); static tests and source checkout can proceed."
 
 
       - name: Run host-side static tests
