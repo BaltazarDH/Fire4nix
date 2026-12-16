@@ -73,7 +73,9 @@ done < <(find "$INSTALL_ROOT" -type f -print0)
 
 require_file() {
   local name=$1
-  if ! find "$INSTALL_ROOT" -type f -name "$name" -print -quit | grep -q .; then
+  local match
+  match=$(find "$INSTALL_ROOT" -type f -name "$name" -print -quit)
+  if [[ -z "$match" ]]; then
     echo "Required WPE output missing: $name" >&2
     exit 1
   fi
