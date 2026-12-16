@@ -165,7 +165,9 @@ while IFS= read -r -d '' link; do
   esac
 done < <(find "$STAGE" -type l -print0)
 
-tar --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
+# Flatten vetted relative symlinks so the device installer only needs to
+# accept regular files and directories; archive links are rejected there.
+tar --dereference --sort=name --mtime='UTC 1970-01-01' --owner=0 --group=0 --numeric-owner \
   --directory="$TEMP_ROOT" --create --file=- Fire4Nix \
   | gzip --no-name > "$TEMP_ARCHIVE"
 mv -- "$TEMP_ARCHIVE" "$OUTPUT_DIR/$OUTPUT_NAME"
