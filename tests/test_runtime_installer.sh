@@ -32,8 +32,8 @@ done
 
 # The installer validates the runtime's required WPE shared-library set.
 # These are fixture placeholders, not binaries used for runtime execution.
-: > "$FIXTURE/lib/libWPEWebKit-2.0.so.1"
-: > "$FIXTURE/lib/libWPEPlatform-2.0.so.1"
+printf 'fixture WPEWebKit placeholder\\n' > "$FIXTURE/lib/libWPEWebKit-2.0.so.1"
+printf 'fixture WPEPlatform placeholder\\n' > "$FIXTURE/lib/libWPEPlatform-2.0.so.1"
 printf 'TLS module\n' > "$FIXTURE/lib/gio/modules/libgiognutls.so"
 printf '<html>Fire4Nix</html>\n' > "$FIXTURE/ui/home.html"
 tar -czf "$ARCHIVE" -C "$TMP/fixture" Fire4Nix
