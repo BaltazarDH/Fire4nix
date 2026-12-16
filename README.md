@@ -4,6 +4,8 @@ Navegador leve para portáteis ROCKNIX/RK3326, executado diretamente por scripts
 
 > Estado: protótipo de integração. Ainda não é um navegador validado no R36S/R36H físico.
 
+Para a compilação experimental WPE destinada ao R36H, consulte [`packaging/rocknix/README.md`](packaging/rocknix/README.md). O runtime só deve ser instalado a partir de um artifact `fire4nix-launcher` com build e validação AArch64 aprovados; ainda exige teste físico de Wayland, sandbox, HTTPS, controles e memória.
+
 ## Motores de navegação
 
 O modo automático prioriza Chromium, Brave e Firefox quando instalados. Cog/WPE legado só é selecionado por `FIRE4NIX_ENGINE=cog`, `wpe` ou `wpe-mini`; não é a rota padrão. Para WPE moderno, a direção de desenvolvimento é um launcher próprio com WPEPlatform 2.54+, condicionado à confirmação das bibliotecas e do backend gráfico no ROCKNIX instalado. Consulte `docs/WPE-ARM64-RESEARCH.md`.

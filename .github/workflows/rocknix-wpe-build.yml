@@ -8,8 +8,11 @@ on:
       - "packaging/rocknix/packages/**"
       - "packaging/rocknix/overrides/**"
       - "packaging/rocknix/launcher/**"
+      - "packaging/rocknix/package-runtime.sh"
       - "packaging/rocknix/apply-overlay.sh"
       - "packaging/rocknix/validate-wpe-artifacts.sh"
+      - "deploy/fire4nix-install-runtime.sh"
+      - "tests/test_runtime_bundle.sh"
       - ".github/workflows/rocknix-wpe-build.yml"
   workflow_dispatch:
     inputs:
@@ -86,10 +89,13 @@ jobs:
           set -euo pipefail
           git diff --check
           bash -n packaging/rocknix/validate-wpe-artifacts.sh
+          bash -n packaging/rocknix/package-runtime.sh
           bash -n packaging/rocknix/launcher/fire4nix-browser.sh
           sh -n packaging/rocknix/apply-overlay.sh
           sh -n packaging/rocknix/check-wpe-sysroot.sh
+          sh -n deploy/fire4nix-install-runtime.sh
           sh tests/test_launcher.sh
+          sh tests/test_runtime_bundle.sh
 
       - name: Checkout pinned ROCKNIX source and apply overlay
         id: source
@@ -204,6 +210,14 @@ jobs:
             --directory="$build_root" --create --file=- install_pkg \
             | gzip --no-name > "$RUNNER_TEMP/fire4nix-rocknix-output/install_pkg.tar.gz"
 
+          if [ "$BUILD_PACKAGE" = fire4nix-launcher ]; then
+            bash packaging/rocknix/package-runtime.sh "$build_root" \
+              "$RUNNER_TEMP/fire4nix-rocknix-output/fire4nix-runtime.tar.gz" \
+              | tee "$RUNNER_TEMP/fire4nix-rocknix-output/runtime-bundle-validation.txt"
+            cp deploy/fire4nix-install-runtime.sh \
+              "$RUNNER_TEMP/fire4nix-rocknix-output/fire4nix-install-runtime.sh"
+          fi
+
           export METADATA_FILE="$RUNNER_TEMP/fire4nix-rocknix-output/build-metadata.json"
           export VALIDATION_RESULT="passed"
           python3 - <<'PY'
@@ -213,6 +227,8 @@ jobs:
           with open(os.environ["METADATA_FILE"], encoding="utf-8") as source:
               metadata = json.load(source)
           metadata["validation"] = os.environ["VALIDATION_RESULT"]
+          if metadata["package"] == "fire4nix-launcher":
+              metadata["runtime_bundle"] = "passed"
           metadata["target_compiler"] = os.environ["TARGET_COMPILER"]
           metadata["target_triple"] = os.environ["TARGET_TRIPLE"]
           with open(os.environ["METADATA_FILE"], "w", encoding="utf-8") as output:

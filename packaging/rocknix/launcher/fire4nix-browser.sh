@@ -11,6 +11,25 @@ if [ ! -x "$ROOT/bin/fire4nix-launcher" ]; then
   exit 127
 fi
 
+if [ -z "${XDG_RUNTIME_DIR:-}" ] || [ ! -d "$XDG_RUNTIME_DIR" ]; then
+  echo "Fire4Nix must be launched from a ROCKNIX Wayland session (XDG_RUNTIME_DIR is unavailable)." >&2
+  exit 1
+fi
+
+if [ -z "${WAYLAND_DISPLAY:-}" ]; then
+  echo "Fire4Nix must be launched from a ROCKNIX Wayland session (WAYLAND_DISPLAY is unavailable)." >&2
+  exit 1
+fi
+
+case "$WAYLAND_DISPLAY" in
+  /*) WAYLAND_SOCKET=$WAYLAND_DISPLAY ;;
+  *) WAYLAND_SOCKET=$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY ;;
+esac
+if [ ! -S "$WAYLAND_SOCKET" ]; then
+  echo "Fire4Nix cannot access the Wayland socket: $WAYLAND_SOCKET" >&2
+  exit 1
+fi
+
 export WPE_PLATFORM=wayland
 export GIO_EXTRA_MODULES="$ROOT/lib/gio/modules${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}"
 export LD_LIBRARY_PATH="$ROOT/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"

@@ -54,7 +54,7 @@ normalize_uri(const gchar *input)
     gchar *scheme;
 
     if (!input || !*input)
-        return g_strdup("https://wpewebkit.org/");
+        return g_strdup("file:///storage/Fire4Nix/ui/home.html");
 
     scheme = g_uri_parse_scheme(input);
     if (scheme) {

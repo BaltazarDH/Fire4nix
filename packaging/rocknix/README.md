@@ -64,7 +64,7 @@ A opção `-Dtls_check=false` em libsoup só evita uma execução de teste duran
 
 Os SHA-256 das quatro dependências de rede foram conferidos; o tarball WPE 2.54.5 também tem SHA-256 oficial registrado em `docs/WPE-ARM64-RESEARCH.md`. O host de build ainda deve verificar os arquivos efetivamente baixados antes da compilação.
 
-**Estado atual:** receitas experimentais escritas, sem compilação; não instaladas no ROCKNIX nem no R36H.
+**Estado atual:** receitas experimentais escritas. O launcher ainda depende de um build AArch64 bem-sucedido e de validação física no R36H; não declare o navegador pronto até passar por esses gates.
 
 ## WPE WebKit recipe and project overrides
 
@@ -182,7 +182,26 @@ O pacote instala o executável do launcher em `/storage/Fire4Nix/bin/fire4nix-la
 - bibliotecas não fornecidas pelo firmware em `/storage/Fire4Nix/lib/`;
 - Bubblewrap e `xdg-dbus-proxy` nos caminhos absolutos configurados pelo WPE.
 
-Não copiar bibliotecas Mali/EGL/GLES/GBM/Wayland/DRM genéricas para o bundle. O wrapper define `GIO_EXTRA_MODULES`, `LD_LIBRARY_PATH` e diretórios XDG persistentes. `WEBKIT_EXEC_PATH` não escolhe os subprocessos no perfil de produção `DEVELOPER_MODE=OFF`; esse caminho é compilado via `LIBEXEC_INSTALL_DIR=/storage/Fire4Nix/libexec`. O wrapper sozinho não empacota nem seleciona um backend TLS. A montagem do bundle e a validação de HTTPS continuam pendentes.
+Não copiar bibliotecas Mali/EGL/GLES/GBM/Wayland/DRM genéricas para o bundle. O wrapper define `GIO_EXTRA_MODULES`, `LD_LIBRARY_PATH` e diretórios XDG persistentes. Os subprocessos WPE são instalados no `LIBEXEC_INSTALL_DIR` absoluto compilado no engine; `WEBKIT_EXEC_PATH` não redireciona subprocessos no perfil `DEVELOPER_MODE=OFF`. As bibliotecas gráficas vêm do firmware. O build não comprova que Bubblewrap funciona com os namespaces/permissões do kernel, que o Wayland aceita a janela, nem que HTTPS/renderização funcionam no dispositivo.
+
+### Empacotar e instalar no R36H
+
+Quando o workflow `fire4nix-launcher` terminar com sucesso, o artifact deverá incluir:
+
+- `fire4nix-runtime.tar.gz`: bundle relocável sob `/storage/Fire4Nix`, com launcher, subprocessos WPE, bibliotecas target, módulo TLS GIO, Bubblewrap, proxy D-Bus e `ui/home.html`;
+- `fire4nix-install-runtime.sh`: instalador para o R36H;
+- `install_pkg.tar.gz`, logs e metadata de build para auditoria.
+
+Copie os dois primeiros arquivos para o armazenamento do R36H por SSH ou cartão SD. No console, dentro da sessão Sway/Wayland, execute:
+
+```sh
+sh /storage/Download/fire4nix-install-runtime.sh /storage/Download/fire4nix-runtime.tar.gz
+sh /storage/Fire4Nix/bin/fire4nix-browser
+```
+
+O instalador exige AArch64 e `/storage` gravável, valida os arquivos antes da troca, preserva `config`, `data` e `cache` e restaura a instalação anterior se a instalação falhar. Ele não modifica `/usr`, não instala pacotes do sistema e não inicia o navegador automaticamente. O launcher abre `ui/home.html`; os controles de navegação dependem do `gptokeyb` do ROCKNIX. Para remover manualmente, pare o navegador e remova somente `/storage/Fire4Nix`.
+
+O bundle inclui bibliotecas de espaço de usuário encontradas nos stages do build, mas exclui deliberadamente EGL/GLES, Mali, GBM, DRM, Wayland e Vulkan para usar as bibliotecas do firmware. Faça primeiro um teste curto; mantenha acesso SSH e o backup da instalação até validar abertura, navegação HTTPS, controle, consumo de RAM e encerramento. O runtime WPE é um launcher mínimo em tela cheia, ainda sem abas ou barra de ferramentas integrada.
 
 ### Estado observado do toolchain
 
