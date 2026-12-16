@@ -25,6 +25,8 @@ Fire4Nix será um shell pequeno. O motor de renderização será uma dependênci
 
 WPE WebKit 2.54 mudou a direção recomendada: novos launchers devem usar WPEPlatform, não Cog legado. A árvore ROCKNIX `next` consultada não contém receita de WPE/Cog; a implementação WPEPlatform fica bloqueada até confirmar runtime, bibliotecas e backend gráfico no aparelho. Ver `docs/WPE-ARM64-RESEARCH.md`.
 
+Para o R36S, a documentação ROCKNIX aponta Mali-G31, Sway e caminhos libmali (GLES 3.2) / Panfrost (GL 3.1 e GLES 3.1). A rota de integração a investigar é EGL + OpenGL ES como cliente Wayland; DRM/KMS direto só em sessão sem compositor. Vulkan é sondado separadamente e não é requisito assumido para o navegador. `scripts/fire4nix-check.sh` inventaria driver DRM, nós render, variáveis gráficas e executa sondas EGL/Vulkan quando disponíveis. Ver `docs/ROCKNIX-COMPATIBILITY.md`.
+
 ## Acesso ao arquivo inicial e modo tela cheia
 
 O HTML inicial é local. Quando Chromium, Brave ou Firefox rodam dentro do Flatpak, o sandbox precisa ler o diretório do Fire4Nix; o launcher concede somente `--filesystem=<APP_DIR>:ro` para esse diretório. Não concede acesso geral ao host nem desativa o sandbox.
@@ -33,7 +35,7 @@ O modo quiosque é padrão para Chromium, Brave e Firefox (`FIRE4NIX_KIOSK=1`). 
 
 ## Controle do portátil
 
-O perfil gptokeyb foi recuperado do repositório histórico e usa nomes lógicos SDL, não números físicos de botões. O manifesto ROCKNIX `next` consultado instala o binário em `/usr/bin/gptokeyb` e o perfil padrão em `/usr/config/gptokeyb/default.gptk`; a presença no manifesto não garante que a imagem instalada tenha o pacote. O teclado virtual da página inicial permite inserir letras, números e pontuação sem teclado físico. O foco pode ser movido por Tab ou pelas setas do controle; Enter/A seleciona a tecla. Escape/B fecha o teclado virtual.
+O perfil gptokeyb foi recuperado do repositório histórico e usa nomes lógicos SDL, não números físicos de botões. O manifesto ROCKNIX `next` consultado instala o binário em `/usr/bin/gptokeyb` e o perfil padrão em `/usr/config/gptokeyb/default.gptk`; a presença no manifesto não garante que a imagem instalada tenha o pacote. O teclado virtual da página inicial permite inserir letras, números e pontuação sem teclado físico. O foco pode ser movido por Tab ou pelas setas do controle; no teclado virtual, as setas escolhem a tecla visível geometricamente mais próxima, respeitando linhas de comprimentos diferentes. Enter/A seleciona a tecla. Escape/B fecha o teclado virtual.
 
 O perfil reserva combinações Select+Y para nova aba, Select+L2/R2 para alternar abas, Select+A para histórico, Select+X para recarregar e Select+L1/R1 para voltar/avançar. Esses atalhos são enviados ao motor do navegador; a disponibilidade visual de abas depende do modo quiosque e do motor instalado.
 

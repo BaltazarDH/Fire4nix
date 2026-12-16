@@ -5,6 +5,10 @@ APP_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 URL="${FIRE4NIX_START_URL:-file://$APP_DIR/ui/home.html}"
 ENGINE="${FIRE4NIX_ENGINE:-auto}"
 KIOSK="${FIRE4NIX_KIOSK:-1}"
+case "$KIOSK" in
+  0|1) ;;
+  *) echo "FIRE4NIX_KIOSK inválido: use 0 ou 1." >&2; exit 2 ;;
+esac
 FLATPAK_BIN="${FIRE4NIX_FLATPAK_BIN:-}"
 if [ -z "$FLATPAK_BIN" ] && command -v flatpak >/dev/null 2>&1; then FLATPAK_BIN=$(command -v flatpak); fi
 if [ -z "$FLATPAK_BIN" ] && [ -x /storage/.kodi/addons/tools.flatpak/bin/flatpak ]; then FLATPAK_BIN=/storage/.kodi/addons/tools.flatpak/bin/flatpak; fi
@@ -29,9 +33,16 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then usage; exit 0; fi
 if [ "${1:-}" = "--list" ]; then list_engines; exit 0; fi
 if [ "${1:-}" = "--check" ]; then exec sh "$APP_DIR/scripts/fire4nix-check.sh"; fi
 case "${1:-}" in
-  http://*|https://*|file://*) URL="$1" ;;
+  [Hh][Tt][Tt][Pp]://*|[Hh][Tt][Tt][Pp][Ss]://*|[Ff][Ii][Ll][Ee]://*) URL="$1" ;;
   "") ;;
   *) usage >&2; exit 2 ;;
+esac
+
+# Validate the final URL too: FIRE4NIX_START_URL must not bypass the
+# same scheme policy applied to command-line arguments.
+case "$URL" in
+  [Hh][Tt][Tt][Pp]://*|[Hh][Tt][Tt][Pp][Ss]://*|[Ff][Ii][Ll][Ee]://*) ;;
+  *) echo "Esquema de URL não permitido: somente HTTP, HTTPS e file://." >&2; exit 2 ;;
 esac
 if [ "$ENGINE" = auto ]; then
   # Prefer maintained browser packages. WPE/Cog are legacy/experimental

@@ -10,7 +10,7 @@ O modo automático prioriza Chromium, Brave e Firefox quando instalados. Cog/WPE
 
 ## Começar
 
-Diagnóstico não destrutivo:
+Diagnóstico não destrutivo (inclui GPU/DRM, driver, Wayland, EGL/GLES e Vulkan quando as ferramentas estão disponíveis):
 
 ```sh
 sh scripts/fire4nix-check.sh
@@ -39,7 +39,7 @@ No modo automático, o launcher procura Chromium, Brave e Firefox instalados. Co
 ## Variáveis úteis
 
 - `FIRE4NIX_ENGINE=auto|cog|wpe|wpe-mini|chromium|brave|firefox`
-- `FIRE4NIX_KIOSK=0`: desativa o modo quiosque para depuração.
+- `FIRE4NIX_KIOSK=1` (padrão) ativa o modo quiosque; `FIRE4NIX_KIOSK=0` desativa para depuração. Outros valores são recusados.
 - `FIRE4NIX_GAMEPAD=0`: não inicia o auxiliar gptokeyb.
 - `FIRE4NIX_START_URL=https://example.org`: define a URL inicial.
 - `FIRE4NIX_FLATPAK_BIN=/caminho/flatpak`: seleciona o executável Flatpak.
@@ -53,9 +53,9 @@ O perfil `input/fire4nix.gptk` reaproveita o mapeamento lógico SDL do projeto h
 - L1/R1: Home/End; L2/R2: Page Up/Page Down.
 - Select+A: histórico; Select+B: sair; Select+X: recarregar.
 - Select+Y: nova aba; Select+L2/R2: aba anterior/próxima.
-- Select+L1/R1: voltar/avançar.
+- Select+L1/R1: voltar/avançar (Alt+Seta esquerda/direita); após abrir um site pela página inicial, Select+L1 retorna pela pilha de histórico.
 
-Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere a tecla e Escape/B fecha o teclado. Termos de pesquisa simples vão ao DuckDuckGo; endereços reconhecidos recebem HTTPS por padrão.
+Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere a tecla e Escape/B fecha o teclado. Termos de pesquisa simples vão ao DuckDuckGo; endereços reconhecidos recebem HTTPS por padrão. Os favoritos usam o armazenamento local do motor; se ele estiver bloqueado, a página informa que não foi possível salvar ou ler os dados.
 
 ## Segurança
 
@@ -69,7 +69,7 @@ Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere
 
 `sh tests/test_launcher.sh` executa smoke tests com Flatpak e gptokeyb simulados. Isso não comprova renderização, GPU, uinput ou funcionamento físico do controle.
 
-Veja `docs/ARCHITECTURE.md`, `docs/ROCKNIX-COMPATIBILITY.md`, `docs/WPE-ARM64-RESEARCH.md`, `docs/INPUT-CONTROLLER-AUDIT.md` e `docs/STATUS-2026-12-14.md`.
+Veja `docs/ARCHITECTURE.md`, `docs/ROCKNIX-COMPATIBILITY.md`, `docs/WPE-ARM64-RESEARCH.md`, `docs/INPUT-CONTROLLER-AUDIT.md`, `docs/STATUS-2026-12-14.md` e `docs/STATUS-2026-12-15.md`.
 
 A auditoria estática confirmou a sintaxe principal do perfil gptokeyb contra o código upstream consultado. A sensibilidade do analógico não foi alterada: depende de teste físico no R36S/R36H.
 

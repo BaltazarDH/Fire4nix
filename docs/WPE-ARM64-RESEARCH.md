@@ -66,3 +66,18 @@ Coletar:
 - saída completa de `sh scripts/fire4nix-check.sh`.
 
 Não instalar nada nem modificar arquivos do sistema nessa etapa.
+
+## Backend gráfico no R36S/RK3326 — revisão 14/12/2026
+
+A documentação de dispositivo do ROCKNIX especifica Mali-G31 e Sway no R36S. Para esse hardware, a própria wiki lista libmali com OpenGL ES 3.2 e Panfrost com OpenGL 3.1 / OpenGL ES 3.1. Portanto, a trilha de renderização a priorizar para um launcher WebKit/WPE é EGL + OpenGL ES; Vulkan deve ser tratado como capacidade separada e condicional, não como requisito do navegador.
+
+**Backend de apresentação preferencial: Wayland.** Se a sessão ROCKNIX estiver sob Sway e o socket Wayland estiver acessível ao processo Fire4Nix, o launcher WPEPlatform deve ser construído como cliente Wayland. DRM/KMS direto só deve ser considerado em sessão sem compositor e com posse/permissão explícita do dispositivo DRM; tentar abrir KMS enquanto Sway controla a tela pode falhar ou disputar o display.
+
+A matriz oficial de dispositivo é uma indicação de software da distribuição, não prova de que cada imagem/clonado carregue libmali ou Panfrost. O diagnóstico deve revelar: driver do DRM card, nós renderD, EGL vendor/renderer/version e extensões, e disponibilidade real de Vulkan via ICD. eglinfo e vulkaninfo são sondas opcionais; não instalar ferramentas nem alterar permissões para obtê-las.
+
+**Consequência de implementação:** não iniciar um launcher WPEPlatform DRM/KMS ainda. Primeiro executar sh scripts/fire4nix-check.sh e registrar se a sessão está em Wayland/Sway, qual driver está ligado ao DRM e qual EGL renderer aparece. Se Wayland + EGL/GLES estiverem operacionais, avançar com um protótipo WPEPlatform Wayland; caso contrário, avaliar o stack já funcional do Chromium Flatpak antes de adicionar bibliotecas.
+
+Fontes:
+- https://rocknix.org/devices/unbranded/game-console-r35s-r36s/
+- https://docs.mesa3d.org/drivers/panfrost.html
+- https://github.com/ROCKNIX/distribution/releases (release 20261202; changelog menciona correção Vulkan para RK3326)

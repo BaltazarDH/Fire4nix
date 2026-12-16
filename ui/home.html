@@ -23,6 +23,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:#071522
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tile{display:flex;align-items:center;gap:8px;min-height:50px;font-weight:650;font-size:13px}.ico{width:27px;height:27px;border-radius:7px;background:#314456;display:grid;place-items:center;color:var(--accent);font-weight:800;flex:0 0 auto}.tile small{display:block;font-size:10px;color:var(--muted);font-weight:450}
 #favorites{display:flex;flex-direction:column;gap:6px}.fav{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 9px;border-radius:8px;background:#111a24;border:1px solid var(--line);font-size:12px}.fav a{color:var(--text);text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fav button{padding:2px 7px;font-size:12px}
 .empty{color:var(--muted);font-size:12px;padding:7px 0}
+.storage-status{color:var(--muted);font-size:11px;min-height:14px;margin:4px 0 8px}.storage-status.error{color:#ffb4a9}.storage-status.ok{color:var(--accent2)}
 .keyboard{margin:8px 0 12px;padding:8px;background:#111a24;border:1px solid var(--line);border-radius:9px}
 .keyboard[hidden]{display:none}.keyrow{display:flex;gap:4px;margin:4px 0}.key{flex:1;min-width:0;padding:8px 2px;font-size:12px;font-weight:650;border-radius:6px}.key.wide{flex:1.8}.key.action{background:#30485d;color:#dff4ff}.key:focus{background:var(--accent);color:#071522}
 footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:10px;border-top:1px solid var(--line);padding:7px 2px 0}
@@ -37,7 +38,7 @@ footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);fo
 <h1>O que vamos acessar?</h1>
 <p class="sub">Digite um endereço ou faça uma pesquisa.</p>
 <form id="addressForm"><input id="address" type="text" inputmode="url" autocomplete="url" placeholder="https://site.com ou pesquisar..." aria-label="Endereço ou pesquisa"><button class="primary" type="submit">IR</button></form>
-<div class="actions"><button id="toggleKeyboard" type="button" aria-expanded="false" aria-controls="virtualKeyboard">⌨ Teclado virtual</button><button id="saveFavorite" type="button">☆ Salvar página</button><button id="clearAddress" type="button">Limpar</button></div>
+<div class="actions"><button id="toggleKeyboard" type="button" aria-expanded="false" aria-controls="virtualKeyboard">⌨ Teclado virtual</button><button id="saveFavorite" type="button">☆ Salvar endereço</button><button id="clearAddress" type="button">Limpar</button></div>
 <div id="virtualKeyboard" class="keyboard" hidden aria-label="Teclado virtual">
 <div class="keyrow"><button class="key" data-char="1">1</button><button class="key" data-char="2">2</button><button class="key" data-char="3">3</button><button class="key" data-char="4">4</button><button class="key" data-char="5">5</button><button class="key" data-char="6">6</button><button class="key" data-char="7">7</button><button class="key" data-char="8">8</button><button class="key" data-char="9">9</button><button class="key" data-char="0">0</button></div>
 <div class="keyrow"><button class="key" data-char="q">Q</button><button class="key" data-char="w">W</button><button class="key" data-char="e">E</button><button class="key" data-char="r">R</button><button class="key" data-char="t">T</button><button class="key" data-char="y">Y</button><button class="key" data-char="u">U</button><button class="key" data-char="i">I</button><button class="key" data-char="o">O</button><button class="key" data-char="p">P</button></div>
@@ -57,6 +58,7 @@ footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);fo
 <section>
 <h2>Favoritos</h2>
 <div id="favorites"><div class="empty">Nenhum favorito salvo ainda.</div></div>
+<div id="favoriteStatus" class="storage-status" role="status" aria-live="polite"></div>
 <h2 style="margin-top:17px">Controles do portátil</h2>
 <div class="empty">Direcional: navegar · A: selecionar · B: voltar · X: próximo foco · Analógico esquerdo: ponteiro · R3: clicar</div>
 </section>
@@ -68,20 +70,65 @@ footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);fo
 const form=document.getElementById('addressForm'),input=document.getElementById('address'),list=document.getElementById('favorites');
 const keyboard=document.getElementById('virtualKeyboard'),toggle=document.getElementById('toggleKeyboard');
 let cursor=0;
-function navigate(value){let q=value.trim();if(!q)return;if(/^https?:\/\//i.test(q)||/^file:\/\//i.test(q)){}else if(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(q)){return;}else{const looksLikeHost=/^(localhost|(?:\d{1,3}\.){3}\d{1,3})(:\d+)?(?:\/|$)/i.test(q)||/^(?:www\.)?[^\s.]+(?:\.[^\s.]+)+(?::\d+)?(?:\/|$)/i.test(q);q=looksLikeHost?'https://'+q:'https://duckduckgo.com/?q='+encodeURIComponent(q);}location.href=q;}
+function resolveAddress(value){let q=String(value||'').trim();if(!q)return '';if(/^https?:\/\//i.test(q)||/^file:\/\//i.test(q))return q;if(/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(q))return '';const hostPattern=/^(localhost|(?:\d{1,3}\.){3}\d{1,3})(:\d+)?(?:[/?#]|$)/i;const domainPattern=/^(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\:\d+)?(?:[/?#]|$)/i;if(hostPattern.test(q)||domainPattern.test(q)){if(!/^www\./i.test(q)&&!/^localhost/i.test(q)&&!/^\d{1,3}\./.test(q)&&!q.includes('://'))q='https://'+q;else if(!/^https?:\/\//i.test(q))q='https://'+q;return q;}return 'https://duckduckgo.com/?q='+encodeURIComponent(q);}
+function navigate(value){const destination=resolveAddress(value);if(destination)location.href=destination;}
 form.addEventListener('submit',e=>{e.preventDefault();navigate(input.value);});
 document.getElementById('clearAddress').addEventListener('click',()=>{input.value='';cursor=0;input.focus();});
 toggle.addEventListener('click',()=>{const open=keyboard.hidden;keyboard.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open){const first=keyboard.querySelector('[data-char]');if(first)first.focus();}});
 function insert(text){const start=Number.isInteger(input.selectionStart)?input.selectionStart:cursor;const end=Number.isInteger(input.selectionEnd)?input.selectionEnd:start;input.value=input.value.slice(0,start)+text+input.value.slice(end);cursor=start+text.length;input.setSelectionRange(cursor,cursor);}
 keyboard.addEventListener('click',e=>{const key=e.target.closest('button');if(!key)return;const action=key.dataset.action;if(action==='space')insert(' ');else if(action==='backspace'){const start=Number.isInteger(input.selectionStart)?input.selectionStart:cursor;const end=Number.isInteger(input.selectionEnd)?input.selectionEnd:start;if(start===end&&start>0){input.value=input.value.slice(0,start-1)+input.value.slice(end);cursor=start-1;}else{input.value=input.value.slice(0,start)+input.value.slice(end);cursor=start;}input.setSelectionRange(cursor,cursor);}else if(action==='clear'){input.value='';cursor=0;input.setSelectionRange(0,0);}else if(action==='https'){insert('https://');}else if(action==='go'){navigate(input.value);}else if(key.dataset.char)insert(key.dataset.char);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!keyboard.hidden){keyboard.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus();}});
-keyboard.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;const keys=Array.from(keyboard.querySelectorAll('button'));const current=keys.indexOf(document.activeElement);if(current<0)return;e.preventDefault();let next=current;if(e.key==='ArrowLeft')next=Math.max(0,current-1);if(e.key==='ArrowRight')next=Math.min(keys.length-1,current+1);if(e.key==='ArrowUp')next=Math.max(0,current-10);if(e.key==='ArrowDown')next=Math.min(keys.length-1,current+10);keys[next].focus();});
+document.addEventListener('keydown',e=>{
+if(e.key==='Escape'&&!keyboard.hidden){keyboard.hidden=true;toggle.setAttribute('aria-expanded','false');toggle.focus();return;}
+if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+if(keyboard.contains(document.activeElement))return;
+if(document.activeElement===input&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+const current=document.activeElement;
+const selector='a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';
+const candidates=Array.from(document.querySelectorAll(selector)).filter(el=>!el.closest('[hidden]')&&el.getClientRects().length>0);
+if(!candidates.length)return;
+if(!current||current===document.body){e.preventDefault();candidates[0].focus();return;}
+const origin=current.getBoundingClientRect();
+const ox=origin.left+origin.width/2,oy=origin.top+origin.height/2;
+const direction=e.key;
+let best=null,bestScore=Infinity;
+for(const candidate of candidates){
+if(candidate===current)continue;
+const rect=candidate.getBoundingClientRect();
+const dx=rect.left+rect.width/2-ox,dy=rect.top+rect.height/2-oy;
+const primary=direction==='ArrowRight'?dx:direction==='ArrowLeft'?-dx:direction==='ArrowDown'?dy:-dy;
+if(primary<=2)continue;
+const secondary=Math.abs(direction==='ArrowLeft'||direction==='ArrowRight'?dy:dx);
+const score=primary+secondary*1.8;
+if(score<bestScore){best=candidate;bestScore=score;}
+}
+if(best){e.preventDefault();best.focus();}
+});
+keyboard.addEventListener('keydown',e=>{
+if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+const current=document.activeElement;
+const keys=Array.from(keyboard.querySelectorAll('button')).filter(el=>el.getClientRects().length>0);
+if(keys.indexOf(current)<0)return;
+const origin=current.getBoundingClientRect(),ox=origin.left+origin.width/2,oy=origin.top+origin.height/2;
+let best=null,bestScore=Infinity;
+for(const key of keys){
+if(key===current)continue;
+const rect=key.getBoundingClientRect(),dx=rect.left+rect.width/2-ox,dy=rect.top+rect.height/2-oy;
+const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight';
+const primary=e.key==='ArrowRight'?dx:e.key==='ArrowLeft'?-dx:e.key==='ArrowDown'?dy:-dy;
+if(primary<=2)continue;
+const secondary=Math.abs(horizontal?dy:dx);
+const score=primary+secondary*1.8;
+if(score<bestScore){best=key;bestScore=score;}
+}
+if(best){e.preventDefault();best.focus();}
+});
 input.addEventListener('click',()=>{cursor=input.selectionStart||0;});
 input.addEventListener('keyup',()=>{cursor=input.selectionStart||0;});
-function read(){try{return JSON.parse(localStorage.getItem('fire4nix.favorites')||'[]')}catch(_){return[]}}
-function write(items){try{localStorage.setItem('fire4nix.favorites',JSON.stringify(items));}catch(_){}}
-function render(){const items=read();list.textContent='';if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='Nenhum favorito salvo ainda.';list.appendChild(e);return;}items.forEach((item,i)=>{const row=document.createElement('div');row.className='fav';const a=document.createElement('a');a.href=item.url;a.textContent=item.title||item.url;const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Remover favorito');b.addEventListener('click',()=>{const next=read();next.splice(i,1);write(next);render();});row.append(a,b);list.appendChild(row);});}
-document.getElementById('saveFavorite').addEventListener('click',()=>{const url=location.href;if(!/^https?:/i.test(url))return;const items=read();if(!items.some(x=>x.url===url)){items.push({url,title:document.title||url});write(items);}render();});
+function read(){try{const data=JSON.parse(localStorage.getItem('fire4nix.favorites')||'[]');if(!Array.isArray(data))return[];return data.filter(item=>item&&typeof item.url==='string'&&/^https?:\/\//i.test(item.url));}catch(_){return null}}
+function write(items){try{localStorage.setItem('fire4nix.favorites',JSON.stringify(items));return true;}catch(_){return false}}
+function storageMessage(message,type){const status=document.getElementById('favoriteStatus');status.textContent=message;status.className='storage-status'+(type?' '+type:'');}
+function render(){const items=read();list.textContent='';if(items===null){const e=document.createElement('div');e.className='empty';e.textContent='Não foi possível ler os favoritos neste motor.';list.appendChild(e);storageMessage('O armazenamento local está bloqueado ou indisponível. Os favoritos não podem ser garantidos.','error');return;}if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='Nenhum favorito salvo ainda.';list.appendChild(e);return;}items.forEach((item,i)=>{const row=document.createElement('div');row.className='fav';const a=document.createElement('a');a.href=item.url;a.textContent=item.title||item.url;const b=document.createElement('button');b.type='button';b.textContent='×';b.setAttribute('aria-label','Remover favorito');b.addEventListener('click',()=>{const next=read();if(!next||!write(next.filter((_,index)=>index!==i))){storageMessage('Não foi possível remover o favorito.','error');return;}storageMessage('Favorito removido.','ok');render();});row.append(a,b);list.appendChild(row);});}
+document.getElementById('saveFavorite').addEventListener('click',()=>{const url=resolveAddress(input.value);if(!/^https?:\/\//i.test(url)){storageMessage('Digite um endereço HTTP ou HTTPS válido antes de salvar.','error');input.focus();return;}const items=read();if(items===null){storageMessage('Armazenamento local indisponível; favorito não salvo.','error');return;}if(items.some(x=>x.url===url)){storageMessage('Este endereço já está nos favoritos.','ok');return;}let title=url;try{title=new URL(url).hostname;}catch(_){}items.push({url,title});if(!write(items)){storageMessage('Falha ao gravar. O motor bloqueou o armazenamento local.','error');return;}storageMessage('Favorito salvo neste navegador.','ok');render();});
 render();
 })();
 </script>

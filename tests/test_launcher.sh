@@ -4,7 +4,7 @@ set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT HUP INT TERM
-mkdir -p "$TMP/bin"
+mkdir -p "$TMP/bin" "$TMP/native-bin"
 cat > "$TMP/bin/flatpak" <<'EOF'
 #!/bin/sh
 if [ "$1" = --version ]; then echo 'Flatpak fake 1.0'; exit 0; fi
@@ -43,7 +43,12 @@ cat > "$TMP/bin/cog" <<'EOF'
 printf 'legacy_cog_started\\n' >> "$FIRE4NIX_TEST_LOG"
 exit 99
 EOF
-chmod +x "$TMP/bin/flatpak" "$TMP/bin/gptokeyb" "$TMP/bin/cog"
+cat > "$TMP/native-bin/chromium" <<'EOF'
+#!/bin/sh
+printf 'native_chromium:%s\n' "$*" >> "$FIRE4NIX_TEST_LOG"
+echo "FAKE_NATIVE_CHROMIUM $*"
+EOF
+chmod +x "$TMP/bin/flatpak" "$TMP/bin/gptokeyb" "$TMP/bin/cog" "$TMP/native-bin/chromium"
 sh -n "$ROOT/scripts/fire4nix-check.sh"
 sh -n "$ROOT/scripts/fire4nix-launch.sh"
 sh -n "$ROOT/scripts/fire4nix-session.sh"
@@ -76,6 +81,14 @@ if grep -q 'browser_flag:--kiosk' "$TMP/actions"; then
   exit 1
 fi
 grep -q 'FAKE_FLATPAK_LAUNCH org.chromium.Chromium https://example.org' "$TMP/output"
+if PATH="$TMP/bin:$PATH" FIRE4NIX_ENGINE=chromium FIRE4NIX_KIOSK=maybe \
+  sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output" 2>&1; then
+  echo "invalid kiosk setting was accepted" >&2
+  exit 1
+else
+  STATUS=$?
+  [ "$STATUS" -eq 2 ] || { echo "unexpected status for invalid kiosk setting: $STATUS" >&2; exit 1; }
+fi
 : > "$TMP/actions"
 PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto \
   sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output"
@@ -84,6 +97,32 @@ if grep -q 'legacy_cog_started' "$TMP/actions"; then
   echo "auto mode selected legacy Cog" >&2
   exit 1
 fi
+: > "$TMP/actions"
+PATH="$TMP/native-bin:/usr/bin:/bin" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto FIRE4NIX_FLATPAK_BIN=/nonexistent \
+  sh "$ROOT/scripts/fire4nix-launch.sh" https://example.org > "$TMP/output"
+grep -q 'FAKE_NATIVE_CHROMIUM --kiosk --no-first-run https://example.org' "$TMP/output"
+grep -q 'native_chromium:--kiosk --no-first-run https://example.org' "$TMP/actions"
+if PATH="$TMP/native-bin:/usr/bin:/bin" FIRE4NIX_ENGINE=chromium FIRE4NIX_FLATPAK_BIN=/nonexistent \
+  sh "$ROOT/scripts/fire4nix-launch.sh" javascript:alert(1) > "$TMP/output" 2>&1; then
+  echo "unsupported URL scheme was accepted" >&2
+  exit 1
+else
+  STATUS=$?
+  [ "$STATUS" -eq 2 ] || { echo "unexpected status for unsupported URL: $STATUS" >&2; exit 1; }
+fi
+: > "$TMP/actions"
+if PATH="$TMP/native-bin:/usr/bin:/bin" FIRE4NIX_ENGINE=chromium FIRE4NIX_FLATPAK_BIN=/nonexistent FIRE4NIX_START_URL=javascript:alert(1) \
+  sh "$ROOT/scripts/fire4nix-launch.sh" > "$TMP/output" 2>&1; then
+  echo "unsupported configured start URL was accepted" >&2
+  exit 1
+else
+  STATUS=$?
+  [ "$STATUS" -eq 2 ] || { echo "unexpected status for configured URL: $STATUS" >&2; exit 1; }
+fi
+: > "$TMP/actions"
+PATH="$TMP/native-bin:/usr/bin:/bin" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=auto FIRE4NIX_FLATPAK_BIN=/nonexistent FIRE4NIX_START_URL=HTTPS://example.org \
+  sh "$ROOT/scripts/fire4nix-launch.sh" > "$TMP/output"
+grep -q 'native_chromium:--kiosk --no-first-run HTTPS://example.org' "$TMP/actions"
 : > "$TMP/actions"
 PATH="$TMP/bin:$PATH" FIRE4NIX_TEST_LOG="$TMP/actions" FIRE4NIX_ENGINE=chromium \
   sh "$ROOT/scripts/fire4nix-session.sh" https://example.org &
@@ -98,4 +137,4 @@ kill -TERM "$SESSION_PID"
 wait "$SESSION_PID" 2>/dev/null || true
 grep -q 'browser_terminated' "$TMP/actions"
 grep -q 'gamepad_stopped' "$TMP/actions"
-echo "PASS: Flatpak access, kiosk toggle, gamepad lifecycle, opt-out and signal cleanup"
+echo "PASS: engine fallback, URL schemes, kiosk configuration, Flatpak access, gamepad lifecycle and signal cleanup"
