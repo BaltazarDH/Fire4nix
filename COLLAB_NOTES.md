@@ -93,3 +93,12 @@ This command was not run. Each later package command in the documented sequence 
 - Feature branch CI fix commit: `69c1394f75f80e883be39d17a30dad333d2ee07b2856de5cb83032386fab3497`.
 - Run #15: `49621388281`, job `152817352294`. Checkout Fire4Nix and immutable SHA verification passed. The job is currently in runner preparation; no package build or artifact is confirmed yet.
 - Runs #13 (`49621039500`) and #14 (`49621232403`) are diagnostic failures only; neither reached package build.
+
+## CI failure analysis and correction — 2026-12-16
+
+- Run #15 (49621388281, job 152817352294) completed with failure in the package-build step. Checkout, immutable revision verification, host static tests, ROCKNIX checkout/overlay, builder pull, and the 35 GiB runner-space gate all passed.
+- The published diagnostic artifact contains build-metadata.json and rocknix-build.log; it contains no validated package stage. Metadata records Fire4Nix 69c1394f75f80e883be39d17a30dad333d2ee07b2856de5cb83032386fab3497, ROCKNIX 197692608a91c4c474266384ce7f198554867858, RK3326/AArch64, package fire4nix-launcher.
+- Fatal log: Error - multiple package folders for package icu. Fire4Nix overlay created projects/ROCKNIX/packages/devel/icu, but the pinned ROCKNIX source already contains projects/ROCKNIX/packages/textproc/icu. The stock project recipe already unsets PKG_BUILD_FLAGS; the extra override was unnecessary and caused duplicate package-name resolution.
+- Corrected on the existing feature branch: removed the ICU copy/preflight entries from packaging/rocknix/apply-overlay.sh, deleted the redundant ICU override file, and updated both overlay READMEs to document the stock ICU path. The overlay now carries three project overrides, not four.
+- Download timeout warnings for xorg.freedesktop.org appeared earlier in the log, but the explicit fatal resolver error was the duplicate ICU package. Reassess network failures only if they become fatal after the resolver fix.
+- Next: verify the pushed branch contents and run a single new CI build. Do not run concurrently. The next build must get beyond package resolution, then inspect the first actual compile failure or package stage. No WPE browser success is established.
