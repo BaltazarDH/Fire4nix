@@ -4,19 +4,21 @@ set -eu
 APP_DIR=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 URL="${FIRE4NIX_START_URL:-file://$APP_DIR/ui/home.html}"
 ENGINE="${FIRE4NIX_ENGINE:-auto}"
+RUNTIME="$APP_DIR/runtime"
 KIOSK="${FIRE4NIX_KIOSK:-1}"
 FLATPAK_BIN="${FIRE4NIX_FLATPAK_BIN:-}"
 if [ -z "$FLATPAK_BIN" ] && command -v flatpak >/dev/null 2>&1; then FLATPAK_BIN=$(command -v flatpak); fi
 if [ -z "$FLATPAK_BIN" ] && [ -x /storage/.kodi/addons/tools.flatpak/bin/flatpak ]; then FLATPAK_BIN=/storage/.kodi/addons/tools.flatpak/bin/flatpak; fi
 usage() {
   echo "Uso: $0 [--list|--check] [URL]"
-  echo "FIRE4NIX_ENGINE=auto|cog|wpe|wpe-mini|chromium|brave|firefox"
+  echo "FIRE4NIX_ENGINE=auto|wpe-portable|cog|wpe|wpe-mini|chromium|brave|firefox"
   echo "FIRE4NIX_KIOSK=1|0 (padrão: 1)"
 }
 have() { command -v "$1" >/dev/null 2>&1; }
 flatpak_has() { [ -n "$FLATPAK_BIN" ] && [ -x "$FLATPAK_BIN" ] && "$FLATPAK_BIN" info "$1" >/dev/null 2>&1; }
 list_engines() {
   found=0
+  if [ -x "$RUNTIME/bin/fire4nix-wpe" ]; then echo "experimental:wpe-portable=$RUNTIME/bin/fire4nix-wpe"; found=1; fi
   for bin in cog wpe-launcher wpewebkit-mini-browser chromium chromium-browser firefox; do
     if have "$bin"; then echo "native:$bin=$(command -v "$bin")"; found=1; fi
   done
@@ -49,6 +51,13 @@ if [ "$ENGINE" = auto ]; then
   fi
 fi
 case "$ENGINE" in
+  wpe-portable)
+    [ -x "$RUNTIME/bin/fire4nix-wpe" ] || { echo "Portable WPE runtime missing" >&2; exit 127; }
+    [ "$(uname -m)" = aarch64 ] || { echo "ARM64 required" >&2; exit 126; }
+    export LD_LIBRARY_PATH="$RUNTIME/lib"
+    export XDG_DATA_DIRS="$RUNTIME/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+    exec "$RUNTIME/bin/fire4nix-wpe" "$URL"
+    ;;
   cog)
     have cog || { echo "Cog não instalado" >&2; exit 127; }
     exec cog "$URL"
