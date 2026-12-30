@@ -1,0 +1,7 @@
+cmake_minimum_required(VERSION 3.16)
+project(fire4nix_wpe LANGUAGES C)
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(WPE REQUIRED IMPORTED_TARGET wpe-webkit-2.0>=2.54 wpe-platform-2.0 wpe-platform-wayland-2.0)
+add_executable(fire4nix-wpe main.c)
+target_link_libraries(fire4nix-wpe PRIVATE PkgConfig::WPE)
+install(TARGETS fire4nix-wpe RUNTIME DESTINATION bin)
