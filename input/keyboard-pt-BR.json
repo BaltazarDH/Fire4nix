@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "locale": "pt-BR",
+  "viewport": {
+    "width": 640,
+    "height": 480
+  },
+  "panel": {
+    "height": 224
+  },
+  "layers": {
+    "lower": [
+      [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "0"
+      ],
+      [
+        "q",
+        "w",
+        "e",
+        "r",
+        "t",
+        "y",
+        "u",
+        "i",
+        "o",
+        "p"
+      ],
+      [
+        "a",
+        "s",
+        "d",
+        "f",
+        "g",
+        "h",
+        "j",
+        "k",
+        "l",
+        "ç"
+      ],
+      [
+        "z",
+        "x",
+        "c",
+        "v",
+        "b",
+        "n",
+        "m",
+        ",",
+        ".",
+        "-"
+      ]
+    ],
+    "upper": [
+      [
+        "!",
+        "@",
+        "#",
+        "$",
+        "%",
+        "¨",
+        "&",
+        "*",
+        "(",
+        ")"
+      ],
+      [
+        "Q",
+        "W",
+        "E",
+        "R",
+        "T",
+        "Y",
+        "U",
+        "I",
+        "O",
+        "P"
+      ],
+      [
+        "A",
+        "S",
+        "D",
+        "F",
+        "G",
+        "H",
+        "J",
+        "K",
+        "L",
+        "Ç"
+      ],
+      [
+        "Z",
+        "X",
+        "C",
+        "V",
+        "B",
+        "N",
+        "M",
+        ";",
+        ":",
+        "_"
+      ]
+    ],
+    "accent": [
+      [
+        "á",
+        "à",
+        "â",
+        "ã",
+        "é",
+        "ê",
+        "í",
+        "ó",
+        "ô",
+        "õ"
+      ],
+      [
+        "ú",
+        "ü",
+        "Á",
+        "À",
+        "Â",
+        "Ã",
+        "É",
+        "Ê",
+        "Í",
+        "Ó"
+      ],
+      [
+        "Ô",
+        "Õ",
+        "Ú",
+        "Ü",
+        "ç",
+        "Ç",
+        "?",
+        "/",
+        "'",
+        "\""
+      ]
+    ]
+  },
+  "actions": [
+    {
+      "id": "shift",
+      "label": "Maiúsculas"
+    },
+    {
+      "id": "accent",
+      "label": "Acentos"
+    },
+    {
+      "id": "space",
+      "label": "Espaço"
+    },
+    {
+      "id": "backspace",
+      "label": "Apagar"
+    },
+    {
+      "id": "enter",
+      "label": "Confirmar"
+    },
+    {
+      "id": "close",
+      "label": "Fechar"
+    }
+  ],
+  "navigation": {
+    "wrapHorizontal": true,
+    "wrapVertical": false,
+    "confirm": "A",
+    "close": "B",
+    "direction": "DPAD"
+  },
+  "status": "layout-only; native rendering and input injection not implemented"
+}
