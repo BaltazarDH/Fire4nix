@@ -37,6 +37,25 @@ case "${1:-}" in
   --list|--check|--help|-h) exec sh "$APP_DIR/scripts/fire4nix-launch.sh" "$@" ;;
 esac
 
+# Exclusive routing is a session-level choice. Never stop another helper.
+if [ -n "${FIRE4NIX_NATIVE_KEYBOARD_DEVICE:-}" ]; then
+  if [ "${FIRE4NIX_ENGINE:-auto}" != wpe-portable ] || [ "${FIRE4NIX_GAMEPAD:-auto}" != 0 ]; then
+    echo "Fire4Nix: native keyboard requires explicit wpe-portable and FIRE4NIX_GAMEPAD=0." >&2
+    exit 2
+  fi
+  if ! command -v pgrep >/dev/null 2>&1; then
+    echo "Fire4Nix: cannot verify gptokeyb conflict; native keyboard not started." >&2
+    exit 2
+  fi
+  pgrep -x gptokeyb >/dev/null 2>&1
+  route_status=$?
+  case "$route_status" in
+    1) ;; # no matching helper
+    0) echo "Fire4Nix: gptokeyb already active; native keyboard not started." >&2; exit 2 ;;
+    *) echo "Fire4Nix: cannot verify gptokeyb conflict; native keyboard not started." >&2; exit 2 ;;
+  esac
+fi
+
 if [ "${FIRE4NIX_GAMEPAD:-auto}" != 0 ]; then
   case "${FIRE4NIX_CONTROL_MODE:-focus}" in
     focus) DEFAULT_PROFILE="$APP_DIR/input/fire4nix.gptk" ;;

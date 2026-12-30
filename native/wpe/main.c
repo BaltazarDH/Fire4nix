@@ -2,6 +2,9 @@
 #include <glib-unix.h>
 #include <signal.h>
 #include <stdlib.h>
+#ifdef FIRE4NIX_NATIVE_KEYBOARD
+#include "keyboard_session.h"
+#endif
 
 static gboolean stop_loop(gpointer data)
 {
@@ -36,10 +39,23 @@ int main(int argc, char **argv)
     g_signal_connect(view, "load-failed", G_CALLBACK(load_failed), NULL);
     guint term = g_unix_signal_add(SIGTERM, stop_loop, loop);
     guint intr = g_unix_signal_add(SIGINT, stop_loop, loop);
+#ifdef FIRE4NIX_NATIVE_KEYBOARD
+    F4NativeKeyboardSession *keyboard=NULL;
+    const char *device=g_getenv("FIRE4NIX_NATIVE_KEYBOARD_DEVICE");
+    if(device && *device) {
+        if(g_strcmp0(g_getenv("FIRE4NIX_GAMEPAD"),"0")!=0)
+            g_printerr("Fire4Nix: set FIRE4NIX_GAMEPAD=0 before enabling native keyboard.\n");
+        else
+            keyboard=f4_native_keyboard_start(view,device);
+    }
+#endif
     webkit_web_view_load_uri(view, argv[1]);
     g_main_loop_run(loop);
     g_source_remove(term);
     g_source_remove(intr);
+#ifdef FIRE4NIX_NATIVE_KEYBOARD
+    f4_native_keyboard_stop(keyboard);
+#endif
     g_object_unref(view);
     g_main_loop_unref(loop);
     return EXIT_SUCCESS;

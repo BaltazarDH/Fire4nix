@@ -57,6 +57,13 @@ O perfil `input/fire4nix.gptk` reaproveita o mapeamento lógico SDL do projeto h
 
 Na página inicial, abra **Teclado virtual**. O direcional move o foco, A insere a tecla e Escape/B fecha o teclado. Termos de pesquisa simples vão ao DuckDuckGo; endereços reconhecidos recebem HTTPS por padrão.
 
+## Teclado nativo WPE (candidato experimental, desligado)
+
+F4N-07O prepara a conexão opcional ao launcher WPE existente. O caminho normal de
+Chromium/Brave/Firefox e gptokeyb permanece igual. O novo código **ainda não foi
+compilado contra o SDK WPE/ROCKNIX nem validado no R36H**. Veja o
+[handoff F4N-07O](docs/F4N-07O-HANDOFF.md) antes de tentar ativar.
+
 ## Segurança
 
 - TLS/certificados permanecem habilitados.

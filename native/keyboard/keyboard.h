@@ -28,7 +28,7 @@ static inline void f4_keyboard_result(F4Keyboard *k,F4Result result,F4KeyRow *ro
     case 0:case 1:{unsigned layer=(unsigned)c+1;k->control.layer=k->control.layer==layer?0:layer;k->control.focus=(F4KeyFocus){0,0};break;}
     case 2:f4_text_dispatch(k->sink,k->context,F4_TEXT_INSERT," ");break;
     case 3:f4_text_dispatch(k->sink,k->context,F4_TEXT_BACKSPACE,NULL);break;
-    case 4:f4_text_dispatch(k->sink,k->context,F4_TEXT_ENTER,NULL);break;
+    case 4:if(f4_text_dispatch(k->sink,k->context,F4_TEXT_ENTER,NULL))f4_keyboard_hide(k);break;
     case 5:f4_keyboard_hide(k);break;
     }
 }

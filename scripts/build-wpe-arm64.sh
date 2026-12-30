@@ -13,6 +13,22 @@ pkg-config --atleast-version=2.54 wpe-webkit-2.0
 pkg-config --exists wpe-platform-2.0 wpe-platform-wayland-2.0
 BUILD="${FIRE4NIX_BUILD_DIR:-$APP/build/wpe-arm64}"
 mkdir -p "$BUILD"
+set --
+case "${FIRE4NIX_NATIVE_KEYBOARD:-0}" in
+  0) ;;
+  1)
+    : "${FIRE4NIX_LAYER_SHELL_XML:?Set path to wlr-layer-shell protocol XML}"
+    : "${FIRE4NIX_XDG_SHELL_XML:?Set path to xdg-shell protocol XML}"
+    set -- -DFIRE4NIX_NATIVE_KEYBOARD=ON \
+      "-DFIRE4NIX_LAYER_SHELL_XML=$FIRE4NIX_LAYER_SHELL_XML" \
+      "-DFIRE4NIX_XDG_SHELL_XML=$FIRE4NIX_XDG_SHELL_XML"
+    ;;
+  *) echo "FIRE4NIX_NATIVE_KEYBOARD must be 0 or 1" >&2; exit 2;;
+esac
+# Explicit OFF prevents reusing a build directory configured previously ON.
+if [ "${FIRE4NIX_NATIVE_KEYBOARD:-0}" = 0 ]; then
+  set -- -DFIRE4NIX_NATIVE_KEYBOARD=OFF
+fi
 cmake -S "$APP/native/wpe" -B "$BUILD" \
  -DCMAKE_SYSTEM_NAME=Linux -DCMAKE_SYSTEM_PROCESSOR=aarch64 \
  -DCMAKE_C_COMPILER="$FIRE4NIX_CC" -DCMAKE_SYSROOT="$SYSROOT" \
@@ -21,7 +37,7 @@ cmake -S "$APP/native/wpe" -B "$BUILD" \
  -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY \
  -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY \
  -DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY \
- -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/storage/Fire4Nix/runtime
+ -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/storage/Fire4Nix/runtime "$@"
 cmake --build "$BUILD" --parallel "${FIRE4NIX_JOBS:-2}"
 readelf -h "$BUILD/fire4nix-wpe" | grep -q AArch64
 readelf -d "$BUILD/fire4nix-wpe"

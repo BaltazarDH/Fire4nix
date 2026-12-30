@@ -1,7 +1,7 @@
 #ifndef F4_WPE_ADDRESS_INPUT_H
 #define F4_WPE_ADDRESS_INPUT_H
 #include <wpe/webkit.h>
-#include "../keyboard/text_input.h"
+#include "../keyboard/address_buffer.h"
 typedef struct {
     WebKitWebView *view;
     char text[2048];
@@ -12,11 +12,7 @@ static inline int f4_address_sink(void *context,F4TextAction action,const char *
     if(!a || !a->view) return 0;
     if(action==F4_TEXT_BACKSPACE) return f4_text_backspace(a->text,sizeof a->text);
     if(action==F4_TEXT_INSERT) {
-        if(!f4_utf8_valid(utf8)) return 0;
-        size_t n=strlen(a->text), m=strlen(utf8);
-        if(m>=sizeof a->text-n) return 0;
-        memcpy(a->text+n,utf8,m+1);
-        return 1;
+        return f4_address_insert(a->text,sizeof a->text,utf8);
     }
     if(action!=F4_TEXT_ENTER || !a->text[0]) return 0;
     gchar *uri=NULL;

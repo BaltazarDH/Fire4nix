@@ -10,6 +10,7 @@ typedef struct {
     F4LayerPanel panel;
     F4ShmBuffer buffers[2];
     uint64_t now;
+    const char *(*preview)(void *);
 } F4KeyboardRuntime;
 static inline void f4_runtime_event(void *ctx,F4Control key,int pressed) {
     F4KeyboardRuntime *r=ctx;
@@ -40,7 +41,30 @@ static inline int f4_runtime_step(F4KeyboardRuntime *r,uint64_t now) {
         if(cairo_image_surface_get_width(b->surface)!=(int)r->panel.width ||
            cairo_image_surface_get_height(b->surface)!=(int)r->panel.height)continue;
         cairo_t *cr=cairo_create(b->surface);
-        f4_keyboard_render(&r->keyboard,cr,r->panel.width,r->panel.height);
+        double header=0;
+        if(r->preview && r->panel.height>=64) {
+            const char *text=r->preview(r->keyboard.context);
+            header=28;
+            cairo_save(cr);
+            cairo_rectangle(cr,0,0,r->panel.width,header);
+            cairo_clip(cr);
+            cairo_set_source_rgb(cr,.04,.06,.08);
+            cairo_paint(cr);
+            cairo_set_source_rgb(cr,.94,.96,.98);
+            cairo_select_font_face(cr,"sans",CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);
+            cairo_set_font_size(cr,15);
+            cairo_text_extents_t ext;
+            const char *label=text && *text ? text : "Endereço ou pesquisa";
+            cairo_text_extents(cr,label,&ext);
+            double x=8;
+            if(ext.x_advance>r->panel.width-16)
+                x=r->panel.width-8-ext.x_advance;
+            cairo_move_to(cr,x,19);
+            cairo_show_text(cr,label);
+            cairo_restore(cr);
+        }
+        cairo_translate(cr,0,header);
+        f4_keyboard_render(&r->keyboard,cr,r->panel.width,r->panel.height-header);
         cairo_status_t status=cairo_status(cr);
         cairo_destroy(cr);
         if(status==CAIRO_STATUS_SUCCESS && f4_shm_present(b,r->panel.surface)){
