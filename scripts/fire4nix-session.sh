@@ -38,7 +38,12 @@ case "${1:-}" in
 esac
 
 if [ "${FIRE4NIX_GAMEPAD:-auto}" != 0 ]; then
-  PROFILE="${FIRE4NIX_GAMEPAD_PROFILE:-$APP_DIR/input/fire4nix.gptk}"
+  case "${FIRE4NIX_CONTROL_MODE:-focus}" in
+    focus) DEFAULT_PROFILE="$APP_DIR/input/fire4nix.gptk" ;;
+    cursor) DEFAULT_PROFILE="$APP_DIR/input/fire4nix-digital.gptk" ;;
+    *) echo "Fire4Nix: invalid control mode (focus|cursor)" >&2; exit 2 ;;
+  esac
+  PROFILE="${FIRE4NIX_GAMEPAD_PROFILE:-$DEFAULT_PROFILE}"
   KEYBIN="${FIRE4NIX_GPTOKEYB:-}"
   if [ -z "$KEYBIN" ]; then KEYBIN=$(command -v gptokeyb 2>/dev/null || true); fi
   if [ -z "$KEYBIN" ]; then
